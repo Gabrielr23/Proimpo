@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sin noupdate: se re-ejecuta en cada actualización. -->
+    <function model="mrp.hoja.hora.setup" name="fix_menu_placement" eval="[[]]"/>
+</odoo>

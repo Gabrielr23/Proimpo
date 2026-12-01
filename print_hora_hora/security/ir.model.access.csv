@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_mrp_hoja_hora_user,mrp.hoja.hora.user,model_mrp_hoja_hora,base.group_user,1,1,1,0
+access_mrp_hoja_hora_imprimir_user,mrp.hoja.hora.imprimir.user,model_mrp_hoja_hora_imprimir,base.group_user,1,1,1,1
+access_mrp_hoja_hora_imprimir_linea_user,mrp.hoja.hora.imprimir.linea.user,model_mrp_hoja_hora_imprimir_linea,base.group_user,1,1,1,1

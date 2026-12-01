@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_mrp_hoja_hora_list" model="ir.ui.view">
+        <field name="name">mrp.hoja.hora.list</field>
+        <field name="model">mrp.hoja.hora</field>
+        <field name="arch" type="xml">
+            <list string="Hojas hora a hora" decoration-muted="state == 'anulada'" decoration-info="state == 'impresa'" decoration-success="state == 'cargada'">
+                <field name="name"/>
+                <field name="workcenter_id"/>
+                <field name="tipo_centro_trabajo" optional="hide"/>
+                <field name="fecha"/>
+                <field name="turno"/>
+                <field name="production_id"/>
+                <field name="workorder_id" optional="hide"/>
+                <field name="es_reserva"/>
+                <field name="state" widget="badge"/>
+                <field name="impresiones" optional="hide"/>
+                <field name="impresa_el" optional="hide"/>
+                <field name="impresa_por" optional="hide"/>
+                <field name="lote" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mrp_hoja_hora_form" model="ir.ui.view">
+        <field name="name">mrp.hoja.hora.form</field>
+        <field name="model">mrp.hoja.hora</field>
+        <field name="arch" type="xml">
+            <form string="Hoja hora a hora">
+                <header>
+                    <button name="action_reimprimir" type="object" string="Reimprimir (copia)" invisible="state == 'anulada'"/>
+                    <button name="action_anular" type="object" string="Anular" invisible="state in ('anulada', 'cargada')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="impresa,escaneada,leida,revisada,cargada"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="workcenter_id"/>
+                            <field name="tipo_centro_trabajo"/>
+                            <field name="fecha"/>
+                            <field name="turno"/>
+                            <field name="es_reserva"/>
+                        </group>
+                        <group>
+                            <field name="production_id"/>
+                            <field name="workorder_id"/>
+                            <field name="impresiones"/>
+                            <field name="impresa_el"/>
+                            <field name="impresa_por"/>
+                            <field name="lote"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="link_escaneo" widget="url"/>
+                        <field name="motivo_anulacion" invisible="state == 'cargada'"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_mrp_hoja_hora_search" model="ir.ui.view">
+        <field name="name">mrp.hoja.hora.search</field>
+        <field name="model">mrp.hoja.hora</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="workcenter_id"/>
+                <field name="production_id"/>
+                <field name="lote"/>
+                <filter name="pendientes" string="Por volver (impresas)" domain="[('state', '=', 'impresa')]"/>
+                <filter name="reservas" string="Reservas" domain="[('es_reserva', '=', True)]"/>
+                <filter name="anuladas" string="Anuladas" domain="[('state', '=', 'anulada')]"/>
+                <separator/>
+                <filter name="fecha" string="Fecha" date="fecha"/>
+                <group>
+                    <filter name="g_ct" string="Centro de trabajo" context="{'group_by': 'workcenter_id'}"/>
+                    <filter name="g_estado" string="Estado" context="{'group_by': 'state'}"/>
+                    <filter name="g_fecha" string="Fecha" context="{'group_by': 'fecha:day'}"/>
+                    <filter name="g_lote" string="Lote de impresión" context="{'group_by': 'lote'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hojas_hora" model="ir.actions.act_window">
+        <field name="name">Hojas impresas</field>
+        <field name="res_model">mrp.hoja.hora</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_mrp_hoja_hora_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aún no se ha impreso ninguna hoja</p>
+            <p>Use Fabricación → Hora a hora → Imprimir hojas.</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="param_mostrar_qr" model="ir.config_parameter">
+            <field name="key">print_hora_hora.mostrar_qr</field>
+            <field name="value">True</field>
+        </record>
+        <record id="param_mostrar_contador" model="ir.config_parameter">
+            <field name="key">print_hora_hora.mostrar_contador</field>
+            <field name="value">True</field>
+        </record>
+        <record id="param_max_hojas" model="ir.config_parameter">
+            <field name="key">print_hora_hora.max_hojas_por_impresion</field>
+            <field name="value">60</field>
+        </record>
+        <record id="param_turnos_defecto" model="ir.config_parameter">
+            <field name="key">print_hora_hora.turnos_defecto</field>
+            <field name="value">6-13,13-21.5,21.5-6</field>
+        </record>
+    </data>
+</odoo>

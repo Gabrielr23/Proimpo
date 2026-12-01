@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_hoja_hora" model="report.paperformat">
+        <field name="name">Hoja hora a hora (carta, márgenes mínimos)</field>
+        <field name="format">Letter</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">6</field>
+        <field name="margin_bottom">6</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+    </record>
+
+    <record id="action_report_hoja_hora" model="ir.actions.report">
+        <field name="name">Hoja hora a hora</field>
+        <field name="model">mrp.hoja.hora</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">print_hora_hora.report_hoja</field>
+        <field name="report_file">print_hora_hora.report_hoja</field>
+        <field name="print_report_name">'Hojas hora a hora - %s' % (object.lote or object.name)</field>
+        <field name="paperformat_id" ref="paperformat_hoja_hora"/>
+    </record>
+</odoo>
