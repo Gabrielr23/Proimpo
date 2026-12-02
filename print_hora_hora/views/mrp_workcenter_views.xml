@@ -13,6 +13,7 @@
                 <field name="resource_calendar_id" readonly="1"/>
                 <field name="hh_turnos_texto"/>
                 <field name="hh_prefijo"/>
+                <field name="hh_serie"/>
                 <field name="hh_sequence_id" readonly="1"/>
             </list>
         </field>

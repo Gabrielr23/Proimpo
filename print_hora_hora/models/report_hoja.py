@@ -99,7 +99,7 @@ class ReportHojaHora(models.AbstractModel):
     @api.model
     def _metas(self, hoja):
         """Cantidad a producir, und/hora y und/turno. Solo si la hoja tiene
-        OP; en reservas y hojas sin OP salen en blanco."""
+        OP; en hojas sin OP salen en blanco."""
         mo = hoja.production_id
         if not mo:
             return '', '', ''
@@ -152,14 +152,13 @@ class ReportHojaHora(models.AbstractModel):
         # Alto de las filas para usar toda la hoja carta sin pasarse:
         # más alto = más espacio para escribir. Entre 5,5 y 8 mm.
         alto_av = max(5.5, min(8.0, 156.0 / max(len(averias), 1)))
-        alto_par = max(4.8, min(8.0, 150.0 / max(len(planeadas) + len(paradas), 1)))
+        alto_par = max(5.4, min(8.0, 160.0 / max(len(planeadas) + len(paradas), 1)))
         return {
             'alto_av': '%.1fmm' % alto_av,
             'alto_par': '%.1fmm' % alto_par,
             'ct': wc.name,
             'numero': hoja.name,
-            'copia': hoja.impresiones > 1,
-            'reserva': hoja.es_reserva,
+            'tipo_nombre': dict(hoja._fields['tipo_centro_trabajo']._description_selection(self.env)).get(tipo, '') or '',
             'turno': hoja.turno or '',
             'dia': fecha.strftime('%d') if fecha else '',
             'mes': fecha.strftime('%m') if fecha else '',

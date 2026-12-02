@@ -46,11 +46,15 @@ class MrpWorkcenter(models.Model):
     hh_prefijo = fields.Char(
         string="Prefijo de la hoja hora a hora",
         help="Prefijo del consecutivo de las hojas de esta máquina, por "
-             "ejemplo INY06 para INY06-000142. Si se deja vacío se usa el "
+             "ejemplo INY06 para INY06-A000142. Si se deja vacío se usa el "
              "código del centro de trabajo.")
     hh_sequence_id = fields.Many2one(
         'ir.sequence', string="Consecutivo de hojas", copy=False,
         readonly=True, ondelete='set null')
+    hh_serie = fields.Char(
+        string="Serie", default='A', copy=False, readonly=True,
+        help="Letra del consecutivo: INY06-A000001 … INY06-A999999, luego "
+             "INY06-B000001. Cambia sola.")
     hh_turnos_texto = fields.Char(
         string="Turnos en la hoja", compute='_compute_hh_turnos_texto',
         help="Horas de los 3 turnos que se imprimen, leídas del calendario del CT.")
@@ -65,20 +69,39 @@ class MrpWorkcenter(models.Model):
             base = re.sub(r'[^A-Za-z0-9]', '', self.name or '')[:8] or 'CT%s' % self.id
         return base.upper()
 
+    def _hh_prefijo_secuencia(self):
+        self.ensure_one()
+        return '%s-%s' % (self._hh_prefijo(), (self.hh_serie or 'A').upper())
+
     def _hh_siguiente_consecutivo(self):
+        """Siguiente número de hoja de la máquina: INY06-A000001.
+        Cada número sale una sola vez (no hay reimpresión). Al pasar de
+        999999 la serie avanza a la letra siguiente y vuelve a 000001."""
         self.ensure_one()
         wc = self.sudo()
+        if not wc.hh_serie:
+            wc.hh_serie = 'A'
         if not wc.hh_sequence_id:
             wc.hh_sequence_id = self.env['ir.sequence'].sudo().create({
                 'name': _("Hoja hora a hora %s", wc.name),
                 'code': 'mrp.hoja.hora.%s' % wc.id,
-                'prefix': '%s-' % wc._hh_prefijo(),
+                'prefix': wc._hh_prefijo_secuencia(),
                 'padding': 6,
                 'number_increment': 1,
                 'implementation': 'no_gap',
                 'company_id': False,
             })
-        return wc.hh_sequence_id.next_by_id()
+        secuencia = wc.hh_sequence_id
+        if secuencia.number_next_actual > 999999:
+            siguiente = chr(ord(wc.hh_serie.upper()) + 1)
+            if siguiente > 'Z':
+                raise UserError(_("La máquina %s agotó las series A–Z.", wc.name))
+            wc.hh_serie = siguiente
+            secuencia.number_next_actual = 1
+        if secuencia.prefix != wc._hh_prefijo_secuencia() or secuencia.padding != 6:
+            # Secuencias creadas por versiones anteriores (INY06-000013).
+            secuencia.write({'prefix': wc._hh_prefijo_secuencia(), 'padding': 6})
+        return secuencia.next_by_id()
 
     # ------------------------------------------------------------------
     # Turnos desde el calendario del CT
@@ -189,5 +212,5 @@ class MrpWorkcenter(models.Model):
         res = super().write(vals)
         if 'hh_prefijo' in vals or 'code' in vals:
             for wc in self.filtered('hh_sequence_id'):
-                wc.hh_sequence_id.sudo().prefix = '%s-' % wc._hh_prefijo()
+                wc.hh_sequence_id.sudo().prefix = wc._hh_prefijo_secuencia()
         return res

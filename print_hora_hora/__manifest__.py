@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': "Print hora a hora",
-    'version': '18.0.1.2.0',
+    'version': '18.0.1.4.1',
     'category': 'Manufacturing',
     'summary': "Imprime las hojas hora a hora por centro de trabajo, con "
                "consecutivo de control y los códigos de averías y paradas "
@@ -11,7 +11,7 @@ Primera parte del módulo de la hoja hora a hora (formato v5, opción C2).
 
 Ventana "Imprimir hojas hora a hora": uno o varios centros de trabajo (o
 todos los de un tipo), rango de fechas, turnos, excluir domingos y
-festivos, hojas de reserva por CT, y órdenes (WH/MO) u operaciones
+festivos, impresión sin fecha, cantidad por línea, y órdenes (WH/MO) u operaciones
 opcionales, a mano o traídas del plan.
 
 Cada hoja impresa queda registrada con su consecutivo por máquina (por

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Hoja hora a hora v5 (opción C2). Frente: producción y averías.
-         Reverso: paradas en minutos y cierre. Maquetado con tablas (no
+    <!-- Hoja hora a hora v5. Frente: producción y averías por hora.
+         Reverso: paradas con hora de inicio y fin (Odoo calcula los minutos) y cierre. Maquetado con tablas (no
          flex): wkhtmltopdf usa un WebKit viejo. -->
     <template id="report_hoja_estilos">
         <style>
@@ -30,18 +30,18 @@
             .hh .top { border-bottom: 2px solid #000; padding-bottom: 1mm; }
             .hh .top td { border: 0; padding: 0 1mm 1mm 0; vertical-align: middle; }
             .hh .ast { font-weight: bold; font-size: 10pt; }
-            .hh .copia { border: 2px solid #000; padding: 0 2mm; font-weight: bold; font-size: 10pt; }
+            .hh .cc { display: inline-block; width: 5.4mm; height: 4.8mm; border: 1px solid #000; margin: 0 0.2mm; vertical-align: middle; }
+            .hh .cs { display: inline-block; width: 1.8mm; text-align: center; font-weight: bold; vertical-align: middle; font-size: 8pt; }
+            .hh .grid td.hm { padding: 0; text-align: center; }
+            .hh .grid th.par { font-size: 7.6pt; }
         </style>
     </template>
 
     <template id="report_hoja_encabezado">
         <table class="top"><tr>
             <td style="width: 31mm; font-weight: bold; font-size: 14pt; letter-spacing: 1px; white-space: nowrap;">PROIMPO</td>
-            <td style="font-weight: bold; font-size: 10pt;"><t t-out="titulo"/>
-                <t t-if="d['copia']"> <span class="copia">COPIA</span></t>
-                <t t-if="d['reserva']"> <span class="copia">RESERVA</span></t>
-            </td>
-            <td style="width: 46mm; text-align: right; font-size: 7.6pt;">FTO-IN-002 · v5<br/>Hoja N.º <b style="font-size: 11pt;" t-out="d['numero']"/></td>
+            <td style="font-weight: bold; font-size: 9pt; line-height: 1.15;"><t t-out="titulo"/></td>
+            <td style="width: 52mm; text-align: right; font-size: 7.6pt;">FTO-IN-002 · v5<br/>Hoja N.º <b style="font-size: 11pt;"><t t-out="d['numero']"/>-<t t-out="cara"/></b></td>
             <td t-if="qr" style="width: 17mm; text-align: right;">
                 <img t-att-src="qr" style="width: 15mm; height: 15mm;"/>
             </td>
@@ -85,8 +85,9 @@
 
                 <!-- ===================== FRENTE ===================== -->
                 <div class="page hh" style="page-break-after: always;">
-                    <t t-set="titulo">REGISTRO HORA A HORA · FRENTE · Producción y averías</t>
+                    <t t-set="titulo">REGISTRO HORA A HORA · <t t-out="d['tipo_nombre']"/> · Producción y averías</t>
                     <t t-set="qr" t-value="d['qr_f']"/>
+                    <t t-set="cara">F</t>
                     <t t-call="print_hora_hora.report_hoja_encabezado"/>
 
                     <!-- Encabezado compacto: 4 filas en un solo marco -->
@@ -125,7 +126,7 @@
                     </table>
                     <table class="marco" style="border-top: 0;">
                         <tr><td style="white-space: nowrap; border-top: 0;">
-                            Esta OP en el turno:
+                            Esta OP en el turno (<b>formato 24h</b>):
                             <b style="margin-left: 2mm;">Empezó <span class="ast">*</span></b>&#160;<t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="2"/><t t-set="valores" t-value="[]"/></t><span class="sep">:</span><t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="2"/><t t-set="valores" t-value="[]"/></t>
                             <b style="margin-left: 3mm;">Terminó <span class="ast">*</span></b>&#160;<t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="2"/><t t-set="valores" t-value="[]"/></t><span class="sep">:</span><t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="2"/><t t-set="valores" t-value="[]"/></t>
                             <span style="margin-left: 6mm;"><span class="c"/> <b>En esta hoja se terminó la OP</b></span>
@@ -159,22 +160,37 @@
 
                 <!-- ===================== REVERSO ===================== -->
                 <div class="page hh" t-att-style="'' if hoja_last else 'page-break-after: always;'">
-                    <t t-set="titulo">REVERSO · Paradas en minutos y cierre · <t t-out="d['ct']"/></t>
+                    <t t-set="titulo">REGISTRO HORA A HORA · <t t-out="d['tipo_nombre']"/> · Paradas y cierre · <t t-out="d['ct']"/></t>
                     <t t-set="qr" t-value="d['qr_r']"/>
+                    <t t-set="cara">R</t>
                     <t t-call="print_hora_hora.report_hoja_encabezado"/>
                     <div class="reg">
-                        Escriba los <b>minutos que estuvo parada</b> la máquina en la fila del motivo y la columna de la hora. Dos motivos en la misma hora: minutos en las dos filas. <b>Paradas de menos de 5 minutos no se escriben.</b>&#160;No sume: Odoo suma. Use la fila de horas de su turno.
+                        <b>Formato 24h.</b>&#160;En la fila del motivo escriba la hora en que paró y la hora en que arrancó la máquina: 2:35 de la tarde se escribe 14:35; 9:10 de la noche, 21:10. Si el mismo motivo se repite en el turno, use la 2.ª vez; si pasa una 3.ª vez, anótela en observaciones. <b>Paradas de menos de 5 minutos no se escriben.</b>&#160;No calcule minutos: Odoo los calcula.
                     </div>
                     <table class="grid" style="margin-top: 1.6mm;">
-                        <t t-call="print_hora_hora.report_hoja_horas"/>
+                        <colgroup>
+                            <col style="width: 7mm;"/><col style="width: 58mm;"/>
+                            <t t-foreach="range(4)" t-as="c"><col style="width: 27mm;"/></t>
+                            <col style="width: 7mm;"/>
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th class="t par" colspan="2" rowspan="2">Código y motivo</th>
+                                <th class="par" colspan="2">1.ª vez</th><th class="par" colspan="2">2.ª vez</th>
+                                <th rowspan="2"/>
+                            </tr>
+                            <tr>
+                                <th>Paró (24h)</th><th>Arrancó (24h)</th><th>Paró (24h)</th><th>Arrancó (24h)</th>
+                            </tr>
+                        </thead>
                         <tbody>
-                            <tr class="sec" t-if="d['planeadas']"><td colspan="12">PARADAS PLANEADAS</td></tr>
+                            <tr class="sec" t-if="d['planeadas']"><td colspan="7">PARADAS PLANEADAS</td></tr>
                             <t t-foreach="d['planeadas']" t-as="p">
-                                <tr t-att-class="'r z' if p_index % 2 else 'r'"><td class="cod" t-att-style="'height: %s;' % d['alto_par']" t-out="p[0]"/><td class="nom" t-out="p[1]"/><t t-foreach="range(9)" t-as="i"><td/></t><td class="cod2" t-out="p[0]"/></tr>
+                                <tr t-att-class="'r z' if p_index % 2 else 'r'"><td class="cod" t-att-style="'height: %s;' % d['alto_par']" t-out="p[0]"/><td class="nom" t-out="p[1]"/><td class="hm"><span class="cc"/><span class="cc"/><span class="cs">:</span><span class="cc"/><span class="cc"/></td><td class="hm"><span class="cc"/><span class="cc"/><span class="cs">:</span><span class="cc"/><span class="cc"/></td><td class="hm"><span class="cc"/><span class="cc"/><span class="cs">:</span><span class="cc"/><span class="cc"/></td><td class="hm"><span class="cc"/><span class="cc"/><span class="cs">:</span><span class="cc"/><span class="cc"/></td><td class="cod2" t-out="p[0]"/></tr>
                             </t>
-                            <tr class="sec"><td colspan="12">PARADAS NO PLANEADAS</td></tr>
+                            <tr class="sec"><td colspan="7">PARADAS NO PLANEADAS</td></tr>
                             <t t-foreach="d['paradas']" t-as="p">
-                                <tr t-att-class="'r z' if p_index % 2 else 'r'"><td class="cod" t-att-style="'height: %s;' % d['alto_par']" t-out="p[0]"/><td class="nom" t-out="p[1]"/><t t-foreach="range(9)" t-as="i"><td/></t><td class="cod2" t-out="p[0]"/></tr>
+                                <tr t-att-class="'r z' if p_index % 2 else 'r'"><td class="cod" t-att-style="'height: %s;' % d['alto_par']" t-out="p[0]"/><td class="nom" t-out="p[1]"/><td class="hm"><span class="cc"/><span class="cc"/><span class="cs">:</span><span class="cc"/><span class="cc"/></td><td class="hm"><span class="cc"/><span class="cc"/><span class="cs">:</span><span class="cc"/><span class="cc"/></td><td class="hm"><span class="cc"/><span class="cc"/><span class="cs">:</span><span class="cc"/><span class="cc"/></td><td class="hm"><span class="cc"/><span class="cc"/><span class="cs">:</span><span class="cc"/><span class="cc"/></td><td class="cod2" t-out="p[0]"/></tr>
                             </t>
                         </tbody>
                     </table>

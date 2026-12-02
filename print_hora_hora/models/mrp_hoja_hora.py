@@ -34,15 +34,13 @@ class MrpHojaHora(models.Model):
     tipo_centro_trabajo = fields.Selection(
         selection=opciones_tipo_ct, string="Tipo de CT", readonly=True)
     fecha = fields.Date(string="Fecha", readonly=True, index=True,
-                        help="Vacía en las hojas de reserva.")
+                        help="Vacía si se imprimió sin fecha (se escribe a mano).")
     turno = fields.Selection(TURNOS, string="Turno", readonly=True,
-                             help="Vacío en las hojas de reserva.")
+                             help="Vacío si se imprimió sin fecha ni turno.")
     production_id = fields.Many2one(
         'mrp.production', string="Orden (WH/MO)", readonly=True, ondelete='set null')
     workorder_id = fields.Many2one(
         'mrp.workorder', string="Operación", readonly=True, ondelete='set null')
-    es_reserva = fields.Boolean(string="Reserva", readonly=True,
-                                help="Hoja extra para cambios de OP o de máquina no planeados.")
     state = fields.Selection(ESTADOS, string="Estado", default='impresa', required=True,
                              index=True)
     impresiones = fields.Integer(string="Veces impresa", default=1, readonly=True)
@@ -63,14 +61,6 @@ class MrpHojaHora(models.Model):
     _sql_constraints = [
         ('name_unico', 'unique(name)', "Ese número de hoja ya existe."),
     ]
-
-    def action_reimprimir(self):
-        """Reimprime con el MISMO consecutivo; el PDF dice COPIA."""
-        if any(h.state == 'anulada' for h in self):
-            raise UserError(_("Una hoja anulada no se reimprime: imprima una nueva."))
-        for hoja in self:
-            hoja.impresiones += 1
-        return self.env.ref('print_hora_hora.action_report_hoja_hora').report_action(self, config=False)
 
     def action_anular(self):
         sin_motivo = self.filtered(lambda h: not h.motivo_anulacion)

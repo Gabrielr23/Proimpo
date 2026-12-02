@@ -12,7 +12,6 @@
                 <field name="turno"/>
                 <field name="production_id"/>
                 <field name="workorder_id" optional="hide"/>
-                <field name="es_reserva"/>
                 <field name="state" widget="badge"/>
                 <field name="impresiones" optional="hide"/>
                 <field name="impresa_el" optional="hide"/>
@@ -28,7 +27,6 @@
         <field name="arch" type="xml">
             <form string="Hoja hora a hora">
                 <header>
-                    <button name="action_reimprimir" type="object" string="Reimprimir (copia)" invisible="state == 'anulada'"/>
                     <button name="action_anular" type="object" string="Anular" invisible="state in ('anulada', 'cargada')"/>
                     <field name="state" widget="statusbar" statusbar_visible="impresa,escaneada,leida,revisada,cargada"/>
                 </header>
@@ -40,8 +38,7 @@
                             <field name="tipo_centro_trabajo"/>
                             <field name="fecha"/>
                             <field name="turno"/>
-                            <field name="es_reserva"/>
-                        </group>
+                                    </group>
                         <group>
                             <field name="production_id"/>
                             <field name="workorder_id"/>
@@ -70,7 +67,6 @@
                 <field name="production_id"/>
                 <field name="lote"/>
                 <filter name="pendientes" string="Por volver (impresas)" domain="[('state', '=', 'impresa')]"/>
-                <filter name="reservas" string="Reservas" domain="[('es_reserva', '=', True)]"/>
                 <filter name="anuladas" string="Anuladas" domain="[('state', '=', 'anulada')]"/>
                 <separator/>
                 <filter name="fecha" string="Fecha" date="fecha"/>

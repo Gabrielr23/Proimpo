@@ -8,24 +8,26 @@
                 <group>
                     <group string="1 · Máquinas">
                         <field name="tipo_centro_trabajo"/>
+                        <field name="excluir_externos"/>
                         <field name="workcenter_ids" widget="many2many_tags" options="{'no_create': True}"/>
                     </group>
                     <group string="2 · Días y turnos">
-                        <field name="fecha_desde"/>
-                        <field name="fecha_hasta"/>
-                        <field name="excluir_domingos"/>
-                        <field name="excluir_festivos"/>
-                        <field name="turno_1"/>
-                        <field name="turno_2"/>
-                        <field name="turno_3"/>
+                        <field name="sin_fecha"/>
+                        <field name="fecha_desde" invisible="sin_fecha"/>
+                        <field name="fecha_hasta" invisible="sin_fecha"/>
+                        <field name="excluir_domingos" invisible="sin_fecha"/>
+                        <field name="excluir_festivos" invisible="sin_fecha"/>
+                        <field name="turno_1" invisible="sin_fecha"/>
+                        <field name="turno_2" invisible="sin_fecha"/>
+                        <field name="turno_3" invisible="sin_fecha"/>
                     </group>
                 </group>
                 <group>
                     <group string="3 · Órdenes (opcional)">
                         <field name="production_ids" widget="many2many_tags" options="{'no_create': True}"/>
                     </group>
-                    <group string="4 · Reservas">
-                        <field name="reservas_por_ct"/>
+                    <group string="4 · Cantidad">
+                        <field name="cantidad_por_linea"/>
                         <field name="total_hojas"/>
                     </group>
                 </group>
@@ -40,9 +42,12 @@
                         <field name="turno"/>
                         <field name="production_id" options="{'no_create': True}"/>
                         <field name="workorder_id" options="{'no_create': True}"/>
+                        <field name="cantidad" sum="Total"/>
                     </list>
                 </field>
-                <p class="text-muted">Una hoja por máquina, día, turno y OP. Sin OP, la hoja sale con la OP en cajitas para escribirla a mano. Las reservas salen sin fecha ni turno.</p>
+                <p class="text-muted">Cada hoja sale con su propio número (por ejemplo INY06-A000142): ninguna se repite. Sin OP, la OP va en cajitas para escribirla a mano; sin fecha, la fecha y el turno también.</p>
+                <separator string="Así sale la hoja"/>
+                <field name="vista_previa" nolabel="1" readonly="1"/>
                 <footer>
                     <button name="action_imprimir" type="object" string="Imprimir" class="btn-primary"/>
                     <button string="Cancelar" special="cancel" class="btn-secondary"/>

@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from datetime import timedelta
+from markupsafe import Markup, escape
 
 import pytz
 
@@ -34,10 +35,20 @@ class MrpHojaHoraImprimir(models.TransientModel):
         string="Excluir festivos", default=True,
         help="Días marcados como ausencia general (festivo o cierre) en el "
              "calendario del centro de trabajo.")
-    reservas_por_ct = fields.Integer(
-        string="Hojas de reserva por CT", default=2,
-        help="Hojas sin fecha ni turno, con su consecutivo, para cambios de "
-             "OP o de máquina que no estaban planeados.")
+    excluir_externos = fields.Boolean(
+        string="Sin CT externos", default=True,
+        help="Al agregar todos los CT de un tipo, deja por fuera los centros "
+             "de trabajo externos (maquila), marcados en el campo 'CT externo'.")
+    sin_fecha = fields.Boolean(
+        string="Imprimir sin fecha ni turno",
+        help="Las hojas salen con fecha y turno en blanco para escribirlos a "
+             "mano. Una línea por máquina; ponga la cantidad en cada línea.")
+    cantidad_por_linea = fields.Integer(
+        string="Cantidad a imprimir por línea", default=1,
+        help="Cuántas hojas salen por cada línea al generar. Cada hoja tiene "
+             "su propio número: ninguna se repite.")
+    vista_previa = fields.Html(
+        string="Así sale la hoja", compute='_compute_vista_previa', sanitize=False)
     production_ids = fields.Many2many(
         'mrp.production', string="Órdenes (WH/MO)",
         domain=[('state', 'not in', ('done', 'cancel'))],
@@ -46,18 +57,83 @@ class MrpHojaHoraImprimir(models.TransientModel):
     linea_ids = fields.One2many('mrp.hoja.hora.imprimir.linea', 'wizard_id', string="Hojas")
     total_hojas = fields.Integer(string="Hojas a imprimir", compute='_compute_total')
 
-    @api.depends('linea_ids', 'reservas_por_ct', 'workcenter_ids')
+    @api.depends('linea_ids.cantidad')
     def _compute_total(self):
         for wiz in self:
-            wiz.total_hojas = len(wiz.linea_ids) + max(wiz.reservas_por_ct, 0) * len(wiz.workcenter_ids)
+            wiz.total_hojas = sum(max(l.cantidad, 0) for l in wiz.linea_ids)
 
     @api.onchange('tipo_centro_trabajo')
     def _onchange_tipo(self):
         if self.tipo_centro_trabajo:
-            nuevos = self.env['mrp.workcenter'].search(
-                [('tipo_centro_trabajo', '=', self.tipo_centro_trabajo)])
-            self.workcenter_ids = self.workcenter_ids | nuevos
+            dominio = [('tipo_centro_trabajo', '=', self.tipo_centro_trabajo)]
+            Workcenter = self.env['mrp.workcenter']
+            campo_externo = self._campo_externo()
+            if self.excluir_externos and campo_externo:
+                dominio.append((campo_externo, '=', False))
+            self.workcenter_ids = self.workcenter_ids | Workcenter.search(dominio)
             self.tipo_centro_trabajo = False
+
+    @api.model
+    def _campo_externo(self):
+        """Campo booleano que marca los CT externos (hecho con Studio en
+        PROIMPO: x_studio_ct_externo). Sin el campo no se filtra."""
+        campos = self.env['mrp.workcenter']._fields
+        for nombre in ('x_studio_ct_externo', 'x_ct_externo', 'ct_externo'):
+            if nombre in campos and campos[nombre].type == 'boolean':
+                return nombre
+        return False
+
+    # ------------------------------------------------------------------
+    # Vista previa: qué imprime Odoo y qué se escribe a mano
+    # ------------------------------------------------------------------
+    @api.depends('sin_fecha', 'linea_ids.production_id', 'linea_ids.fecha', 'linea_ids.turno')
+    def _compute_vista_previa(self):
+        for wiz in self:
+            lineas = wiz.linea_ids
+            con_op = len(lineas.filtered('production_id'))
+            con_fecha = len(lineas.filtered('fecha'))
+            total = len(lineas)
+
+            def estado(n):
+                if not total:
+                    return 'mano'
+                if n == total:
+                    return 'odoo'
+                return 'mano' if not n else 'mixto'
+
+            fecha = 'mano' if wiz.sin_fecha else (estado(con_fecha) if total else 'odoo')
+            op = estado(con_op)
+
+            def celda(texto, como, ancho=''):
+                estilos = {
+                    'odoo': 'background:#d8ecd8;border:1px solid #6a9f6a;',
+                    'mano': 'background:#fff;border:1px dashed #888;',
+                    'mixto': 'background:repeating-linear-gradient(45deg,#d8ecd8 0 6px,#fff 6px 12px);border:1px solid #6a9f6a;',
+                }
+                marca = {'odoo': ' ✓', 'mano': ' ✍', 'mixto': ' ✓/✍'}[como]
+                return Markup('<td style="%spadding:4px 6px;font-size:12px;%s">%s<b>%s</b></td>') % (
+                    estilos[como], Markup('width:%s;' % ancho) if ancho else '', escape(texto), marca)
+
+            filas = [
+                [('Máquina', 'odoo', '40%'), ('Fecha', fecha, ''), ('Turno', fecha, ''), ('Hoja N.º + QR', 'odoo', '')],
+                [('OP', op, ''), ('Producto', op, ''), ('A producir · Und/hora · Und/turno', op, '')],
+                [('Empezó · Terminó', 'mano', ''), ('Cédula · Nombre', 'mano', ''), ('Operarios', 'mano', '')],
+                [('Piezas buenas y averías por hora', 'mano', '')],
+                [('Reverso: paradas con hora de inicio y fin · cajas · contador · firmas', 'mano', '')],
+            ]
+            html = Markup('<div style="max-width:640px">')
+            for fila in filas:
+                html += Markup('<table style="width:100%;border-collapse:separate;border-spacing:3px"><tr>')
+                for texto, como, ancho in fila:
+                    html += celda(texto, como, ancho)
+                html += Markup('</tr></table>')
+            html += Markup(
+                '<p style="font-size:11px;color:#555;margin:4px 0 0">'
+                '<span style="background:#d8ecd8;border:1px solid #6a9f6a;padding:0 6px">✓ lo imprime Odoo</span> '
+                '<span style="border:1px dashed #888;padding:0 6px">✍ se escribe a mano</span> '
+                '<span style="background:repeating-linear-gradient(45deg,#d8ecd8 0 6px,#fff 6px 12px);border:1px solid #6a9f6a;padding:0 6px">✓/✍ en unas hojas sí y en otras no</span>'
+                '</p></div>')
+            wiz.vista_previa = html
 
     # ------------------------------------------------------------------
     def _turnos(self):
@@ -93,7 +169,7 @@ class MrpHojaHoraImprimir(models.TransientModel):
     def _validar(self):
         if not self.workcenter_ids:
             raise UserError(_("Escoja al menos un centro de trabajo."))
-        if not self._turnos():
+        if not self.sin_fecha and not self._turnos():
             raise UserError(_("Marque al menos un turno."))
         for wc in self.workcenter_ids:
             wc._hh_tipo()
@@ -105,16 +181,21 @@ class MrpHojaHoraImprimir(models.TransientModel):
         }
 
     def action_generar(self):
-        """Una hoja por CT, día y turno, sin OP (el plan no está al día)."""
+        """Una línea por CT, día y turno, sin OP (el plan no está al día).
+        Sin fecha: una línea por CT. Cada línea imprime 'cantidad' hojas."""
         self.ensure_one()
         self._validar()
         self.linea_ids.unlink()
+        cantidad = max(self.cantidad_por_linea, 1)
         lineas = []
         for wc in self.workcenter_ids.sorted('name'):
+            if self.sin_fecha:
+                lineas.append({'wizard_id': self.id, 'workcenter_id': wc.id, 'cantidad': cantidad})
+                continue
             for dia in self._dias(wc):
                 for turno in self._turnos():
                     lineas.append({'wizard_id': self.id, 'workcenter_id': wc.id,
-                                   'fecha': dia, 'turno': turno})
+                                   'fecha': dia, 'turno': turno, 'cantidad': cantidad})
         self.env['mrp.hoja.hora.imprimir.linea'].create(lineas)
         return self._reabrir()
 
@@ -124,6 +205,8 @@ class MrpHojaHoraImprimir(models.TransientModel):
         hay varias OP, sale una hoja por OP."""
         self.ensure_one()
         self._validar()
+        if self.sin_fecha:
+            raise UserError(_("Sin fecha no hay plan que traer: escoja la orden en cada línea."))
         if not self.linea_ids:
             self.action_generar()
         dominio = [('workcenter_id', 'in', self.workcenter_ids.ids),
@@ -155,7 +238,7 @@ class MrpHojaHoraImprimir(models.TransientModel):
         self._validar()
         maximo = int(self.env['ir.config_parameter'].sudo().get_param(
             'print_hora_hora.max_hojas_por_impresion', MAX_HOJAS_DEFECTO))
-        if not self.linea_ids and not self.reservas_por_ct:
+        if not self.total_hojas:
             raise UserError(_("No hay hojas para imprimir: use 'Generar hojas' primero."))
         if self.total_hojas > maximo:
             raise UserError(_(
@@ -165,23 +248,16 @@ class MrpHojaHoraImprimir(models.TransientModel):
         Hoja = self.env['mrp.hoja.hora']
         lote = fields.Datetime.now().strftime('%Y%m%d-%H%M%S') + '-%s' % self.env.uid
         valores = []
-        for linea in self.linea_ids.sorted(lambda l: (l.workcenter_id.name, l.fecha, l.turno, l.id)):
-            valores.append({
-                'name': linea.workcenter_id._hh_siguiente_consecutivo(),
-                'workcenter_id': linea.workcenter_id.id,
-                'tipo_centro_trabajo': linea.workcenter_id.tipo_centro_trabajo,
-                'fecha': linea.fecha, 'turno': linea.turno,
-                'production_id': linea.production_id.id,
-                'workorder_id': linea.workorder_id.id,
-                'lote': lote,
-            })
-        for wc in self.workcenter_ids.sorted('name'):
-            for _i in range(max(self.reservas_por_ct, 0)):
+        for linea in self.linea_ids.sorted(lambda l: (l.workcenter_id.name, l.fecha or fields.Date.today(), l.turno or '', l.id)):
+            for _i in range(max(linea.cantidad, 0)):
                 valores.append({
-                    'name': wc._hh_siguiente_consecutivo(),
-                    'workcenter_id': wc.id,
-                    'tipo_centro_trabajo': wc.tipo_centro_trabajo,
-                    'es_reserva': True, 'lote': lote,
+                    'name': linea.workcenter_id._hh_siguiente_consecutivo(),
+                    'workcenter_id': linea.workcenter_id.id,
+                    'tipo_centro_trabajo': linea.workcenter_id.tipo_centro_trabajo,
+                    'fecha': linea.fecha, 'turno': linea.turno,
+                    'production_id': linea.production_id.id,
+                    'workorder_id': linea.workorder_id.id,
+                    'lote': lote,
                 })
         hojas = Hoja.create(valores)
         return self.env.ref('print_hora_hora.action_report_hoja_hora').report_action(hojas, config=False)
@@ -194,8 +270,10 @@ class MrpHojaHoraImprimirLinea(models.TransientModel):
 
     wizard_id = fields.Many2one('mrp.hoja.hora.imprimir', required=True, ondelete='cascade')
     workcenter_id = fields.Many2one('mrp.workcenter', string="Centro de trabajo", required=True)
-    fecha = fields.Date(string="Fecha", required=True)
-    turno = fields.Selection(TURNOS, string="Turno", required=True)
+    fecha = fields.Date(string="Fecha", help="Vacía = se escribe a mano.")
+    turno = fields.Selection(TURNOS, string="Turno", help="Vacío = se escribe a mano.")
+    cantidad = fields.Integer(string="Cantidad a imprimir", default=1,
+                              help="Hojas que salen de esta línea, cada una con su número.")
     production_id = fields.Many2one(
         'mrp.production', string="Orden (WH/MO)",
         domain=[('state', 'not in', ('done', 'cancel'))])
