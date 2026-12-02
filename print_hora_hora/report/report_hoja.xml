@@ -11,6 +11,7 @@
         <field name="header_line" eval="False"/>
         <field name="header_spacing">0</field>
         <field name="dpi">96</field>
+        <field name="disable_shrinking" eval="True"/>
     </record>
 
     <record id="action_report_hoja_hora" model="ir.actions.report">

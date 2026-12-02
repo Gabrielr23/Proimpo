@@ -5,22 +5,30 @@
          flex): wkhtmltopdf usa un WebKit viejo. -->
     <template id="report_hoja_estilos">
         <style>
-            .hh { font-family: Arial, Helvetica, sans-serif; color: #000; font-size: 9pt; line-height: 1.25; }
-            .hh table { border-collapse: collapse; width: 100%; }
+            .hh { font-family: 'Liberation Sans', 'Nimbus Sans', Arial, sans-serif; color: #000; font-size: 9pt; line-height: 1.25; }
+            .hh table { border-collapse: collapse; width: 100%; margin: 0; }
+            .hh table.grid { table-layout: fixed; }
+            .hh table, .hh td, .hh th, .hh div, .hh span, .hh b { font-family: 'Liberation Sans', 'Nimbus Sans', Arial, sans-serif; }
+            .hh td, .hh th { font-size: 9pt; line-height: 1.2; color: #000; }
             .hh .marco td { border: 1px solid #000; padding: 1.2mm 2mm; vertical-align: top; }
             .hh .lbl { font-size: 7.4pt; }
             .hh .big { font-weight: bold; font-size: 15pt; line-height: 1.1; }
-            .hh .c { display: inline-block; width: 4.3mm; height: 5.4mm; border: 1px solid #000; margin-right: 0.6mm; vertical-align: middle; text-align: center; font-weight: bold; font-size: 10pt; line-height: 5.4mm; }
+            .hh .c { display: inline-block; width: 4.3mm; height: 5.4mm; border: 1px solid #000; margin-left: 0.8mm; margin-right: 0.3mm; vertical-align: middle; text-align: center; font-weight: bold; font-size: 10pt; line-height: 5.4mm; }
             .hh .sep { display: inline-block; width: 2mm; text-align: center; font-weight: bold; vertical-align: middle; }
             .hh .reg { border: 1.5px solid #000; padding: 1.2mm 2mm; margin-top: 1.6mm; }
             .hh .grid th, .hh .grid td { border: 1px solid #000; padding: 0 1mm; }
             .hh .grid th { font-size: 7.4pt; font-weight: bold; text-align: center; white-space: nowrap; height: 4.4mm; }
             .hh .grid th.t { text-align: left; font-size: 7.2pt; }
             .hh .grid td.cod { width: 7mm; text-align: center; font-weight: bold; font-size: 7.6pt; }
-            .hh .grid td.nom { width: 56mm; white-space: nowrap; font-size: 8.2pt; }
+            .hh .grid td.cod2 { width: 6mm; text-align: center; font-weight: bold; font-size: 6.8pt; }
+            .hh .grid tr.z td { background-color: #ececec; }
+            .hh .grid td { vertical-align: middle; }
+            .hh .grid th.col { font-size: 8pt; height: 4mm; }
+            .hh .grid td.nom { overflow: hidden; white-space: nowrap; font-size: 7.8pt; }
             .hh .grid tr.f td { height: 5.5mm; }
                         .hh .grid tr.sec td { font-weight: bold; border-top: 2px solid #000; height: 5mm; }
             .hh .top { border-bottom: 2px solid #000; padding-bottom: 1mm; }
+            .hh .top td { border: 0; padding: 0 1mm 1mm 0; vertical-align: middle; }
             .hh .ast { font-weight: bold; font-size: 10pt; }
             .hh .copia { border: 2px solid #000; padding: 0 2mm; font-weight: bold; font-size: 10pt; }
         </style>
@@ -28,14 +36,14 @@
 
     <template id="report_hoja_encabezado">
         <table class="top"><tr>
-            <td style="width: 26mm; font-weight: bold; font-size: 14pt; letter-spacing: 1px;">PROIMPO</td>
+            <td style="width: 31mm; font-weight: bold; font-size: 14pt; letter-spacing: 1px; white-space: nowrap;">PROIMPO</td>
             <td style="font-weight: bold; font-size: 10pt;"><t t-out="titulo"/>
                 <t t-if="d['copia']"> <span class="copia">COPIA</span></t>
                 <t t-if="d['reserva']"> <span class="copia">RESERVA</span></t>
             </td>
             <td style="width: 46mm; text-align: right; font-size: 7.6pt;">FTO-IN-002 · v5<br/>Hoja N.º <b style="font-size: 11pt;" t-out="d['numero']"/></td>
-            <td t-if="d['qr']" style="width: 17mm; text-align: right;">
-                <img t-att-src="'/report/barcode/?barcode_type=QR&amp;value=%s&amp;width=150&amp;height=150' % d['numero']" style="width: 15mm; height: 15mm;"/>
+            <td t-if="qr" style="width: 17mm; text-align: right;">
+                <img t-att-src="qr" style="width: 15mm; height: 15mm;"/>
             </td>
         </tr></table>
     </template>
@@ -45,11 +53,22 @@
     </template>
 
     <template id="report_hoja_horas">
+        <colgroup>
+            <col style="width: 7mm;"/><col style="width: 58mm;"/>
+            <t t-foreach="range(9)" t-as="c"><col style="width: 13.5mm;"/></t>
+            <col style="width: 7mm;"/>
+        </colgroup>
         <thead>
+            <tr>
+                <th class="t col" colspan="2">Columna</th>
+                <t t-foreach="range(1, 10)" t-as="c"><th class="col" t-out="c"/></t>
+                <th class="col"/>
+            </tr>
             <t t-foreach="d['filas_horas']" t-as="fila">
                 <tr>
                     <th class="t" colspan="2"><t t-out="fila[0]"/></th>
                     <t t-foreach="fila[1]" t-as="h"><th><t t-out="h"/></th></t>
+                    <th/>
                 </tr>
             </t>
         </thead>
@@ -57,6 +76,9 @@
 
     <template id="report_hoja">
         <t t-call="web.html_container">
+          <!-- class="article": sin ella Odoo manda el cuerpo a wkhtmltopdf sin
+               <head> ni <meta charset> y salen caracteres extraños. -->
+          <div class="article">
             <t t-call="print_hora_hora.report_hoja_estilos"/>
             <t t-foreach="docs" t-as="hoja">
                 <t t-set="d" t-value="datos[hoja.id]"/>
@@ -64,76 +86,73 @@
                 <!-- ===================== FRENTE ===================== -->
                 <div class="page hh" style="page-break-after: always;">
                     <t t-set="titulo">REGISTRO HORA A HORA · FRENTE · Producción y averías</t>
+                    <t t-set="qr" t-value="d['qr_f']"/>
                     <t t-call="print_hora_hora.report_hoja_encabezado"/>
 
-                    <table class="marco" style="margin-top: 1.6mm;"><tr>
-                        <td style="width: 44%;">
-                            <div class="lbl">MÁQUINA</div>
-                            <div class="big" t-out="d['ct']"/>
-                            <div class="lbl" style="margin-top: 1mm;">¿Corrió en otra? Tache y escriba N.º
-                                <t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="2"/><t t-set="valores" t-value="[]"/></t></div>
-                        </td>
-                        <td style="width: 34%;">
-                            <div class="lbl">FECHA (día / mes) <span class="ast">*</span></div>
-                            <div style="margin-top: 1.5mm;">
-                                <t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="2"/><t t-set="valores" t-value="list(d['dia'])"/></t><span class="sep">/</span><t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="2"/><t t-set="valores" t-value="list(d['mes'])"/></t>
-                                <b style="font-size: 11pt;"> / <t t-out="d['anio']"/></b>
-                            </div>
-                        </td>
-                        <td>
-                            <div class="lbl">TURNO <span class="ast">*</span></div>
-                            <div style="margin-top: 1mm;"><b style="font-size: 16pt; vertical-align: middle;">T</b>
-                                <span class="c" style="width: 6mm; height: 7mm; line-height: 7mm; font-size: 12pt;" t-out="d['turno']"/>
-                                <span class="lbl">1, 2 o 3</span></div>
-                        </td>
-                    </tr></table>
-
+                    <!-- Encabezado compacto: 4 filas en un solo marco -->
                     <table class="marco" style="margin-top: 1.6mm;">
-                        <tr><td>
-                            <b style="font-size: 10pt;">OP N.º <span class="ast">*</span></b>
-                            <t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="5"/><t t-set="valores" t-value="d['op']"/></t>
-                            <b style="margin-left: 4mm;">Producto</b>
-                            <span t-if="d['producto']" t-out="d['producto']"/>
-                            <span t-if="not d['producto']" style="display: inline-block; width: 90mm; border-bottom: 1px solid #000;">&#160;</span>
-                            <span t-if="d['operacion']" class="lbl"> · <t t-out="d['operacion']"/></span>
+                        <tr>
+                            <td style="vertical-align: middle;">
+                                <span class="big" t-out="d['ct']"/>
+                                <span class="lbl" style="margin-left: 3mm;">¿Corrió en otra? Tache y escriba N.º</span>
+                                <t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="2"/><t t-set="valores" t-value="[]"/></t>
+                            </td>
+                            <td style="width: 58mm; vertical-align: middle; white-space: nowrap;">
+                                <b>Fecha <span class="ast">*</span></b>
+                                <t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="2"/><t t-set="valores" t-value="list(d['dia'])"/></t><span class="sep">/</span><t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="2"/><t t-set="valores" t-value="list(d['mes'])"/></t>
+                                <b style="font-size: 10.5pt;"> / <t t-out="d['anio']"/></b>
+                            </td>
+                            <td style="width: 27mm; vertical-align: middle; white-space: nowrap;">
+                                <b>Turno <span class="ast">*</span></b>
+                                <b style="font-size: 13pt; vertical-align: middle;">T</b><span class="c" style="width: 5.5mm; height: 6.5mm; line-height: 6.5mm; font-size: 12pt;" t-out="d['turno']"/>
+                            </td>
+                        </tr>
+                    </table>
+                    <table class="marco" style="border-top: 0;">
+                        <tr>
+                            <td style="width: 46mm; vertical-align: middle; white-space: nowrap; border-top: 0;">
+                                <b style="font-size: 10pt;">OP <span class="ast">*</span></b>
+                                <t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="5"/><t t-set="valores" t-value="d['op']"/></t>
+                            </td>
+                            <td style="border-top: 0;">
+                                <div class="lbl">Producto<t t-if="d['operacion']"> · <t t-out="d['operacion']"/></t></div>
+                                <b style="font-size: 8.4pt;" t-out="d['producto']"/>
+                            </td>
+                            <td style="width: 20mm; text-align: center; border-top: 0;"><div class="lbl" style="white-space: nowrap;">A producir</div><b style="font-size: 10pt;" t-out="d['cantidad']"/></td>
+                            <td style="width: 19mm; text-align: center; border-top: 0;"><div class="lbl" style="white-space: nowrap;">Und/hora</div><b style="font-size: 10pt;" t-out="d['und_hora']"/></td>
+                            <td style="width: 19mm; text-align: center; border-top: 0;"><div class="lbl" style="white-space: nowrap;">Und/turno</div><b style="font-size: 10pt;" t-out="d['und_turno']"/></td>
+                        </tr>
+                    </table>
+                    <table class="marco" style="border-top: 0;">
+                        <tr><td style="white-space: nowrap; border-top: 0;">
+                            Esta OP en el turno:
+                            <b style="margin-left: 2mm;">Empezó <span class="ast">*</span></b>&#160;<t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="2"/><t t-set="valores" t-value="[]"/></t><span class="sep">:</span><t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="2"/><t t-set="valores" t-value="[]"/></t>
+                            <b style="margin-left: 3mm;">Terminó <span class="ast">*</span></b>&#160;<t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="2"/><t t-set="valores" t-value="[]"/></t><span class="sep">:</span><t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="2"/><t t-set="valores" t-value="[]"/></t>
+                            <span style="margin-left: 6mm;"><span class="c"/> <b>En esta hoja se terminó la OP</b></span>
                         </td></tr>
-                        <tr><td>
-                            Hora en que trabajó <b>esta OP</b> en el turno:
-                            <b style="margin-left: 3mm;">Empezó <span class="ast">*</span></b>
-                            <t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="2"/><t t-set="valores" t-value="[]"/></t><span class="sep">:</span><t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="2"/><t t-set="valores" t-value="[]"/></t>
-                            <b style="margin-left: 3mm;">Terminó <span class="ast">*</span></b>
-                            <t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="2"/><t t-set="valores" t-value="[]"/></t><span class="sep">:</span><t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="2"/><t t-set="valores" t-value="[]"/></t>
+                        <tr><td style="white-space: nowrap;">
+                            <b>Cédula <span class="ast">*</span></b>&#160;<t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="10"/><t t-set="valores" t-value="[]"/></t>
+                            <b style="margin-left: 2mm;">Nombre</b>
+                            <span style="display: inline-block; width: 52mm; border-bottom: 1px solid #000; font-size: 6.5pt; vertical-align: bottom;">en MAYÚSCULA</span>
+                            <b style="margin-left: 2mm;">Operarios en esta OP</b>&#160;<t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="2"/><t t-set="valores" t-value="[]"/></t>
                         </td></tr>
-                        <tr><td><span class="c"/> <b>En esta hoja se terminó la OP</b></td></tr>
-                        <tr><td><b>¿Cambió de OP o de molde?</b> Siga en una hoja nueva. <b>Una hoja = una máquina, un turno y una OP.</b></td></tr>
                     </table>
 
-                    <div style="margin-top: 1.8mm;">
-                        <b>Cédula <span class="ast">*</span></b>
-                        <t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="10"/><t t-set="valores" t-value="[]"/></t>
-                        <b style="margin-left: 3mm;">Nombre (MAYÚSCULA)</b>
-                        <span style="display: inline-block; width: 62mm; border-bottom: 1px solid #000;">&#160;</span>
-                    </div>
-                    <div t-if="d['contador']" style="margin-top: 1.6mm;">
-                        <b>Contador al iniciar</b> (si la máquina tiene)
-                        <t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="7"/><t t-set="valores" t-value="[]"/></t>
-                    </div>
-
                     <div class="reg">
-                        <b>Al final de cada hora:</b> 1) escriba las <b>piezas buenas</b> (0 si no hubo); 2) escriba las <b>piezas malas</b> en la fila de su código; 3) si la máquina <b>no trabajó</b> esa hora, marque X en "No operó" y anote la parada al reverso. <b>No sume nada: Odoo suma.</b> Use la fila de horas de su turno. <b>* = obligatorio.</b>
+                        <b>Cada hora</b>&#160;escriba las <b>piezas buenas</b>&#160;y las <b>malas</b>&#160;en la fila de su código. <b>Si no hubo, deje en blanco</b>&#160;(sin 0, raya ni tachón). Si no trabajó, X en "No operó" y la parada al reverso. No sume: Odoo suma. ¿Cambió de OP o de molde? Hoja nueva. <b>* = obligatorio.</b>
                     </div>
 
                     <table class="grid" style="margin-top: 1.6mm;">
                         <t t-call="print_hora_hora.report_hoja_horas"/>
                         <tbody>
                             <tr style="height: 7mm;"><td colspan="2" style="font-weight: bold; font-size: 9.5pt; border-top: 2px solid #000;">PIEZAS BUENAS</td>
-                                <t t-foreach="range(9)" t-as="i"><td style="border-top: 2px solid #000;"/></t></tr>
-                            <tr class="f"><td colspan="2"><b>No operó esta hora (X)</b></td><t t-foreach="range(9)" t-as="i"><td/></t></tr>
-                            <tr class="sec"><td colspan="11">AVERÍAS · número de piezas malas en la fila de su código</td></tr>
+                                <t t-foreach="range(9)" t-as="i"><td style="border-top: 2px solid #000;"/></t><td class="cod2" style="border-top: 2px solid #000;">B</td></tr>
+                            <tr class="f"><td colspan="2"><b>No operó esta hora (X)</b></td><t t-foreach="range(9)" t-as="i"><td/></t><td class="cod2">NO</td></tr>
+                            <tr class="sec"><td colspan="12">AVERÍAS · número de piezas malas en la fila de su código</td></tr>
                             <t t-foreach="d['averias']" t-as="a">
-                                <tr class="f"><td class="cod" t-att-style="'height: %s;' % d['alto_av']" t-out="a[0]"/><td class="nom" t-out="a[1]"/><t t-foreach="range(9)" t-as="i"><td/></t></tr>
+                                <tr t-att-class="'f z' if a_index % 2 else 'f'"><td class="cod" t-att-style="'height: %s;' % d['alto_av']" t-out="a[0]"/><td class="nom" t-out="a[1]"/><t t-foreach="range(9)" t-as="i"><td/></t><td class="cod2" t-out="a[0]"/></tr>
                             </t>
-                            <tr t-if="not d['averias']"><td colspan="11" style="padding: 2mm;">Este tipo de centro de trabajo no tiene averías en el catálogo de Odoo.</td></tr>
+                            <tr t-if="not d['averias']"><td colspan="12" style="padding: 2mm;">Este tipo de centro de trabajo no tiene averías en el catálogo de Odoo.</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -141,44 +160,49 @@
                 <!-- ===================== REVERSO ===================== -->
                 <div class="page hh" t-att-style="'' if hoja_last else 'page-break-after: always;'">
                     <t t-set="titulo">REVERSO · Paradas en minutos y cierre · <t t-out="d['ct']"/></t>
+                    <t t-set="qr" t-value="d['qr_r']"/>
                     <t t-call="print_hora_hora.report_hoja_encabezado"/>
                     <div class="reg">
-                        <b>Escriba los minutos que estuvo parada la máquina</b> en la fila del motivo y la columna de la hora. Dos motivos en la misma hora: minutos en las dos filas. <b>Paradas de menos de 5 minutos no se escriben.</b> No sume: Odoo suma. Use la fila de horas de su turno.
+                        Escriba los <b>minutos que estuvo parada</b> la máquina en la fila del motivo y la columna de la hora. Dos motivos en la misma hora: minutos en las dos filas. <b>Paradas de menos de 5 minutos no se escriben.</b>&#160;No sume: Odoo suma. Use la fila de horas de su turno.
                     </div>
                     <table class="grid" style="margin-top: 1.6mm;">
                         <t t-call="print_hora_hora.report_hoja_horas"/>
                         <tbody>
-                            <tr class="sec" t-if="d['planeadas']"><td colspan="11">PARADAS PLANEADAS</td></tr>
+                            <tr class="sec" t-if="d['planeadas']"><td colspan="12">PARADAS PLANEADAS</td></tr>
                             <t t-foreach="d['planeadas']" t-as="p">
-                                <tr class="r"><td class="cod" t-att-style="'height: %s;' % d['alto_par']" t-out="p[0]"/><td class="nom" t-out="p[1]"/><t t-foreach="range(9)" t-as="i"><td/></t></tr>
+                                <tr t-att-class="'r z' if p_index % 2 else 'r'"><td class="cod" t-att-style="'height: %s;' % d['alto_par']" t-out="p[0]"/><td class="nom" t-out="p[1]"/><t t-foreach="range(9)" t-as="i"><td/></t><td class="cod2" t-out="p[0]"/></tr>
                             </t>
-                            <tr class="sec"><td colspan="11">PARADAS NO PLANEADAS</td></tr>
+                            <tr class="sec"><td colspan="12">PARADAS NO PLANEADAS</td></tr>
                             <t t-foreach="d['paradas']" t-as="p">
-                                <tr class="r"><td class="cod" t-att-style="'height: %s;' % d['alto_par']" t-out="p[0]"/><td class="nom" t-out="p[1]"/><t t-foreach="range(9)" t-as="i"><td/></t></tr>
+                                <tr t-att-class="'r z' if p_index % 2 else 'r'"><td class="cod" t-att-style="'height: %s;' % d['alto_par']" t-out="p[0]"/><td class="nom" t-out="p[1]"/><t t-foreach="range(9)" t-as="i"><td/></t><td class="cod2" t-out="p[0]"/></tr>
                             </t>
                         </tbody>
                     </table>
 
                     <div class="reg">
-                        <b>AL TERMINAR · cuente las cajas</b> (no multiplique): Cajas llenas
+                        <b>AL TERMINAR · cuente las cajas</b>&#160;(no multiplique): Cajas llenas
                         <t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="3"/><t t-set="valores" t-value="[]"/></t>
                         Piezas por caja <t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="4"/><t t-set="valores" t-value="[]"/></t>
                         Sueltas <t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="4"/><t t-set="valores" t-value="[]"/></t>
                         <div style="margin-top: 1.4mm;">
-                            <t t-if="d['contador']"><b>Contador al terminar</b> (si tiene)
-                                <t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="7"/><t t-set="valores" t-value="[]"/></t></t>
-                            <t t-if="d['peso_purga']"><b style="margin-left: 6mm;">Peso tortas y purgas (kg)</b>
+                            <t t-if="d['contador']"><b>Contador</b>&#160;(si tiene) · al iniciar
+                                <t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="7"/><t t-set="valores" t-value="[]"/></t>
+                                al terminar <t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="7"/><t t-set="valores" t-value="[]"/></t></t>
+                        </div>
+                        <div t-if="d['peso_purga']" style="margin-top: 1.4mm;">
+                            <t><b>Peso tortas y purgas (kg)</b>
                                 <t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="3"/><t t-set="valores" t-value="[]"/></t><span class="sep">,</span><t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="1"/><t t-set="valores" t-value="[]"/></t></t>
                         </div>
                     </div>
 
-                    <table class="marco" style="margin-top: 1.6mm;"><tr style="height: 24mm;">
-                        <td style="width: 50%;"><b>Observaciones</b> (qué pasó, en pocas palabras)</td>
+                    <table class="marco" style="margin-top: 1.6mm;"><tr style="height: 18mm;">
+                        <td style="width: 50%;"><b>Observaciones</b>&#160;(qué pasó, en pocas palabras)</td>
                         <td style="width: 22%;"><b>Firma del operario</b></td>
                         <td><b>Vo. Bo. supervisor</b><br/><span class="lbl">&#9744; Cada hora tiene piezas o parada</span></td>
                     </tr></table>
                 </div>
             </t>
+          </div>
         </t>
     </template>
 </odoo>

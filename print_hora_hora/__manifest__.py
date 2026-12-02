@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': "Print hora a hora",
-    'version': '18.0.1.0.0',
+    'version': '18.0.1.2.0',
     'category': 'Manufacturing',
     'summary': "Imprime las hojas hora a hora por centro de trabajo, con "
                "consecutivo de control y los códigos de averías y paradas "

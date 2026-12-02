@@ -11,6 +11,7 @@
                 <field name="code" readonly="1"/>
                 <field name="tipo_centro_trabajo" readonly="1"/>
                 <field name="resource_calendar_id" readonly="1"/>
+                <field name="hh_turnos_texto"/>
                 <field name="hh_prefijo"/>
                 <field name="hh_sequence_id" readonly="1"/>
             </list>

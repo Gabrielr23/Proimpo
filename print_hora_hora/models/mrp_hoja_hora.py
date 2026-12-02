@@ -53,6 +53,12 @@ class MrpHojaHora(models.Model):
                        help="Identifica las hojas que salieron en la misma impresión.")
     link_escaneo = fields.Char(string="Link del escaneo (Drive)")
     motivo_anulacion = fields.Char(string="Motivo de anulación")
+    mapa_codigos = fields.Text(
+        string="Códigos impresos", readonly=True, copy=False,
+        help="Averías y paradas tal como salieron en la hoja (código, nombre "
+             "y registro de Odoo), guardadas la primera vez que se imprime. "
+             "La lectura con IA y la carga usan este mapa: si el catálogo "
+             "cambia después, la hoja se sigue entendiendo igual.")
 
     _sql_constraints = [
         ('name_unico', 'unique(name)', "Ese número de hoja ya existe."),

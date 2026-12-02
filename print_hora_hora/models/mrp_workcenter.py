@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import re
+from collections import Counter
 from datetime import datetime, time
 
 import pytz
@@ -50,6 +51,9 @@ class MrpWorkcenter(models.Model):
     hh_sequence_id = fields.Many2one(
         'ir.sequence', string="Consecutivo de hojas", copy=False,
         readonly=True, ondelete='set null')
+    hh_turnos_texto = fields.Char(
+        string="Turnos en la hoja", compute='_compute_hh_turnos_texto',
+        help="Horas de los 3 turnos que se imprimen, leídas del calendario del CT.")
 
     # ------------------------------------------------------------------
     # Consecutivo por máquina
@@ -97,37 +101,58 @@ class MrpWorkcenter(models.Model):
     def _hh_turnos(self):
         """{1: (inicio, fin), 2: ..., 3: ...} en horas decimales.
 
-        Lee las líneas del calendario cuyo nombre trae "Turno N" (patrón
-        "{Día} TurnoN" de PROIMPO; el day_period no sirve en calendarios
-        de 3 turnos). Un turno que cruza la medianoche viene partido en
-        dos líneas (…–24 y 0–…): se juntan. Lo que falte sale del
-        parámetro de turnos por defecto.
+        Lee las líneas VIGENTES del calendario (date_from / date_to) cuyo
+        nombre trae "Turno N" (patrón "{Día} Turno N" de PROIMPO; el
+        day_period no sirve). Toma el horario MÁS COMÚN de la semana (no el
+        mínimo ni el máximo: un sábado distinto o una línea vieja no
+        cambian la hoja). Un turno que cruza la medianoche viene partido en
+        dos líneas (…–24 y 0–…): se juntan. Un turno sin líneas, o con un
+        resultado raro (0 h o más de 12 h), sale del parámetro de turnos
+        por defecto.
         """
         self.ensure_one()
         turnos = dict(self._hh_turnos_defecto())
         calendario = self.resource_calendar_id
         if not calendario:
             return turnos
+        hoy = fields.Date.context_today(self)
         por_turno = {}
         for linea in calendario.attendance_ids:
+            if getattr(linea, 'display_type', False):
+                continue
+            desde = getattr(linea, 'date_from', False)
+            hasta = getattr(linea, 'date_to', False)
+            if (desde and desde > hoy) or (hasta and hasta < hoy):
+                continue
             m = re.search(r'turno\s*(\d)', linea.name or '', re.IGNORECASE)
-            if not m or getattr(linea, 'display_type', False):
+            if not m:
                 continue
             por_turno.setdefault(int(m.group(1)), []).append(
-                (linea.hour_from, linea.hour_to))
+                (round(linea.hour_from, 2), round(linea.hour_to, 2)))
+
+        def mas_comun(valores):
+            return Counter(valores).most_common(1)[0][0]
+
         for numero, tramos in por_turno.items():
             if numero not in (1, 2, 3):
                 continue
-            hasta_medianoche = [t for t in tramos if t[1] >= 23.99 and t[0] > 0]
-            desde_medianoche = [t for t in tramos if t[0] <= 0.01 and t[1] < 23.99]
-            if hasta_medianoche and desde_medianoche:
-                inicio = min(t[0] for t in hasta_medianoche)
-                fin = max(t[1] for t in desde_medianoche)
-            else:
-                inicio = min(t[0] for t in tramos)
-                fin = max(t[1] for t in tramos)
-            turnos[numero] = (inicio, fin)
+            inicios = [t[0] for t in tramos if t[0] > 0.01] or [t[0] for t in tramos]
+            inicio = mas_comun(inicios)
+            fin = mas_comun([t[1] for t in tramos if t[0] == inicio])
+            if fin >= 23.99:
+                madrugada = [t[1] for t in tramos if t[0] <= 0.01 and t[1] < 23.99]
+                fin = mas_comun(madrugada) if madrugada else 0.0
+            horas = (fin - inicio) % 24
+            if 0 < horas <= 12:
+                turnos[numero] = (inicio, fin)
         return turnos
+
+    @api.depends('resource_calendar_id')
+    def _compute_hh_turnos_texto(self):
+        for wc in self:
+            turnos = wc._hh_turnos()
+            wc.hh_turnos_texto = " · ".join(
+                "T%s %s–%s" % (n, _hhmm(turnos[n][0]), _hhmm(turnos[n][1])) for n in (1, 2, 3))
 
     def _hh_filas_horas(self):
         self.ensure_one()

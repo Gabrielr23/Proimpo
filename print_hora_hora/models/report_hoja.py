@@ -1,7 +1,12 @@
 # -*- coding: utf-8 -*-
+import base64
+import json
+import logging
 import re
 
 from odoo import api, models
+
+_logger = logging.getLogger(__name__)
 
 CODIGO = re.compile(r'^\s*([A-Za-z]{1,6}\s?\d{1,3})\s*[-·.:]?\s+(.*)$')
 
@@ -29,11 +34,14 @@ class ReportHojaHora(models.AbstractModel):
 
     @api.model
     def _catalogo(self, tipo):
+        """Listas (código, nombre, id) del catálogo de Odoo para el tipo de CT.
+        Un motivo sin código recibe X1, X2… para que cada fila tenga un
+        código único (la IA devuelve códigos, no nombres)."""
         averias = []
         for cat in self.env['mrp.averia.categoria'].sudo().search(
                 [('tipo_centro_trabajo', '=', tipo)]):
             codigo, texto = separar_codigo(cat.name)
-            averias.append((codigo, texto))
+            averias.append((codigo, texto, cat.id))
         averias.sort(key=lambda a: (_clave(a[0]), a[1]))
 
         Loss = self.env['mrp.workcenter.productivity.loss'].sudo()
@@ -42,20 +50,96 @@ class ReportHojaHora(models.AbstractModel):
         for loss in Loss.search([('tipo_centro_trabajo', '=', tipo)], order='sequence, name'):
             codigo, texto = separar_codigo(loss.name)
             if loss[campo_autorizada]:
-                planeadas.append(texto if not codigo else '%s %s' % (codigo, texto))
+                planeadas.append((texto if not codigo else '%s %s' % (codigo, texto), loss.id))
             else:
-                paradas.append((codigo, texto))
-        planeadas = [('A%s' % i, t) for i, t in enumerate(planeadas, start=1)]
-        paradas.sort(key=lambda p: (_clave(p[0]), p[1]))
+                paradas.append((codigo, texto, loss.id))
+        planeadas = [('A%s' % i, t, i_d) for i, (t, i_d) in enumerate(planeadas, start=1)]
+        paradas.sort(key=lambda p: (not p[0], _clave(p[0]), p[1]))
+        sin_codigo = 0
+        for i, (codigo, texto, i_d) in enumerate(paradas):
+            if not codigo:
+                sin_codigo += 1
+                paradas[i] = ('X%s' % sin_codigo, texto, i_d)
+        for i, (codigo, texto, i_d) in enumerate(averias):
+            if not codigo:
+                sin_codigo += 1
+                averias[i] = ('X%s' % sin_codigo, texto, i_d)
         return averias, planeadas, paradas
+
+    @api.model
+    def _qr(self, valor):
+        """QR como imagen incrustada (data URI). No depende de que
+        wkhtmltopdf alcance /report/barcode por red."""
+        try:
+            png = self.env['ir.actions.report'].barcode('QR', valor, width=240, height=240)
+            return 'data:image/png;base64,%s' % base64.b64encode(png).decode()
+        except Exception:  # sin librería de QR: la hoja sale sin QR
+            _logger.warning("No se pudo generar el QR de %s", valor, exc_info=True)
+            return ''
+
+    @api.model
+    def _num(self, valor):
+        """6614.0 -> '6.614' (miles con punto, como en planta)."""
+        return '{:,.0f}'.format(valor).replace(',', '.')
+
+    @api.model
+    def _und_hora(self, wo):
+        """Unidades por hora del estándar de Odoo: capacidad del CT (por
+        producto) x 60 / minutos por ciclo de la operación, con la eficiencia
+        del CT. 0 si la operación no tiene ciclo."""
+        op = wo.operation_id
+        ciclo = op.time_cycle if op else 0.0
+        if not ciclo:
+            return 0.0
+        wc = wo.workcenter_id
+        capacidad = wc._get_capacity(wo.product_id) or 1.0
+        eficiencia = (wc.time_efficiency or 100.0) / 100.0
+        return capacidad * 60.0 / ciclo * eficiencia
+
+    @api.model
+    def _metas(self, hoja):
+        """Cantidad a producir, und/hora y und/turno. Solo si la hoja tiene
+        OP; en reservas y hojas sin OP salen en blanco."""
+        mo = hoja.production_id
+        if not mo:
+            return '', '', ''
+        cantidad = self._num(mo.product_qty)
+        wo = hoja.workorder_id
+        if not wo:
+            wo = mo.workorder_ids.filtered(lambda w: w.workcenter_id == hoja.workcenter_id)[:1]
+        und_hora = self._und_hora(wo) if wo else 0.0
+        if not und_hora:
+            return cantidad, '', ''
+        und_turno = ''
+        if hoja.turno:
+            inicio, fin = hoja.workcenter_id._hh_turnos().get(int(hoja.turno), (0.0, 0.0))
+            horas = (fin - inicio) % 24
+            if horas:
+                und_turno = self._num(und_hora * horas)
+        return cantidad, self._num(und_hora), und_turno
 
     @api.model
     def _datos_hoja(self, hoja, cache):
         wc = hoja.workcenter_id
         tipo = hoja.tipo_centro_trabajo or wc.tipo_centro_trabajo
-        if tipo not in cache:
-            cache[tipo] = self._catalogo(tipo)
-        averias, planeadas, paradas = cache[tipo]
+        mapa = {}
+        if hoja.mapa_codigos:
+            try:
+                mapa = json.loads(hoja.mapa_codigos)
+            except ValueError:
+                mapa = {}
+        if mapa:
+            averias = [tuple(x) for x in mapa.get('averias', [])]
+            planeadas = [tuple(x) for x in mapa.get('planeadas', [])]
+            paradas = [tuple(x) for x in mapa.get('paradas', [])]
+        else:
+            if tipo not in cache:
+                cache[tipo] = self._catalogo(tipo)
+            averias, planeadas, paradas = cache[tipo]
+            hoja.sudo().mapa_codigos = json.dumps({
+                'v': 1, 'tipo': tipo,
+                'averias': averias, 'planeadas': planeadas, 'paradas': paradas,
+            }, ensure_ascii=False)
         param = self.env['ir.config_parameter'].sudo()
         op = ''
         producto = ''
@@ -63,10 +147,12 @@ class ReportHojaHora(models.AbstractModel):
             op = ''.join(ch for ch in (hoja.production_id.name or '').split('/')[-1] if ch.isdigit())
             producto = hoja.production_id.product_id.display_name or ''
         fecha = hoja.fecha
+        cantidad, und_hora, und_turno = self._metas(hoja)
+        mostrar_qr = param.get_param('print_hora_hora.mostrar_qr', 'True') == 'True'
         # Alto de las filas para usar toda la hoja carta sin pasarse:
         # más alto = más espacio para escribir. Entre 5,5 y 8 mm.
-        alto_av = max(5.5, min(8.0, 140.0 / max(len(averias), 1)))
-        alto_par = max(5.5, min(8.0, 170.0 / max(len(planeadas) + len(paradas), 1)))
+        alto_av = max(5.5, min(8.0, 156.0 / max(len(averias), 1)))
+        alto_par = max(4.8, min(8.0, 150.0 / max(len(planeadas) + len(paradas), 1)))
         return {
             'alto_av': '%.1fmm' % alto_av,
             'alto_par': '%.1fmm' % alto_par,
@@ -81,13 +167,17 @@ class ReportHojaHora(models.AbstractModel):
             'op': list(op[-5:].rjust(5)) if op else [''] * 5,
             'operacion': hoja.workorder_id.name or '',
             'producto': producto,
+            'cantidad': cantidad,
+            'und_hora': und_hora,
+            'und_turno': und_turno,
             'filas_horas': wc._hh_filas_horas(),
             'averias': averias,
             'planeadas': planeadas,
             'paradas': paradas,
             'contador': param.get_param('print_hora_hora.mostrar_contador', 'True') == 'True',
             'peso_purga': tipo in ('inyectoras', 'sopladoras'),
-            'qr': param.get_param('print_hora_hora.mostrar_qr', 'True') == 'True',
+            'qr_f': self._qr('%s-F' % hoja.name) if mostrar_qr else '',
+            'qr_r': self._qr('%s-R' % hoja.name) if mostrar_qr else '',
         }
 
     @api.model
