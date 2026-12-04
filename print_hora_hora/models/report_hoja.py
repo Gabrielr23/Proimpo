@@ -151,10 +151,12 @@ class ReportHojaHora(models.AbstractModel):
         mostrar_qr = param.get_param('print_hora_hora.mostrar_qr', 'True') == 'True'
         # Alto de las filas para usar toda la hoja carta sin pasarse:
         # más alto = más espacio para escribir. Entre 5,5 y 8 mm.
-        alto_av = max(5.5, min(8.0, 156.0 / max(len(averias), 1)))
-        alto_par = max(5.4, min(8.0, 160.0 / max(len(planeadas) + len(paradas), 1)))
+        alto_av = max(5.4, min(8.0, 146.0 / max(len(averias), 1)))
+        alto_par = max(5.2, min(8.0, 156.0 / max(len(planeadas) + len(paradas), 1)))
         return {
             'alto_av': '%.1fmm' % alto_av,
+            # Códigos largos (CID01, PSL01) no caben en 7 mm y se parten en dos renglones.
+            'ancho_cod': 7 if max([len(x[0]) for x in averias + planeadas + paradas] or [0]) <= 3 else 11,
             'alto_par': '%.1fmm' % alto_par,
             'ct': wc.name,
             'numero': hoja.name,

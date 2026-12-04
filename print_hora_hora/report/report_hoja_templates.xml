@@ -13,38 +13,45 @@
             .hh .marco td { border: 1px solid #000; padding: 1.2mm 2mm; vertical-align: top; }
             .hh .lbl { font-size: 7.4pt; }
             .hh .big { font-weight: bold; font-size: 15pt; line-height: 1.1; }
-            .hh .c { display: inline-block; width: 4.3mm; height: 5.4mm; border: 1px solid #000; margin-left: 0.8mm; margin-right: 0.3mm; vertical-align: middle; text-align: center; font-weight: bold; font-size: 10pt; line-height: 5.4mm; }
+            .hh .c { display: inline-block; width: 5.0mm; height: 6.0mm; border: 1px solid #a6a6a6; margin-left: 0.9mm; margin-right: 0.5mm; vertical-align: middle; text-align: center; font-weight: bold; font-size: 10pt; line-height: 6.0mm; }
             .hh .sep { display: inline-block; width: 2mm; text-align: center; font-weight: bold; vertical-align: middle; }
             .hh .reg { border: 1.5px solid #000; padding: 1.2mm 2mm; margin-top: 1.6mm; }
             .hh .grid th, .hh .grid td { border: 1px solid #000; padding: 0 1mm; }
             .hh .grid th { font-size: 7.4pt; font-weight: bold; text-align: center; white-space: nowrap; height: 4.4mm; }
             .hh .grid th.t { text-align: left; font-size: 7.2pt; }
-            .hh .grid td.cod { width: 7mm; text-align: center; font-weight: bold; font-size: 7.6pt; }
-            .hh .grid td.cod2 { width: 6mm; text-align: center; font-weight: bold; font-size: 6.8pt; }
+            .hh .grid td.cod { text-align: center; white-space: nowrap; font-weight: bold; font-size: 7.6pt; }
+            .hh .grid td.cod2 { text-align: center; white-space: nowrap; font-weight: bold; font-size: 6.8pt; }
             .hh .grid tr.z td { background-color: #ececec; }
             .hh .grid td { vertical-align: middle; }
-            .hh .grid th.col { font-size: 8pt; height: 4mm; }
+            .hh .grid th.col { font-size: 6.5pt; font-weight: bold; height: 2.8mm; line-height: 1; padding: 0; color: #444; }
             .hh .grid td.nom { overflow: hidden; white-space: nowrap; font-size: 7.8pt; }
             .hh .grid tr.f td { height: 5.5mm; }
                         .hh .grid tr.sec td { font-weight: bold; border-top: 2px solid #000; height: 5mm; }
             .hh .top { border-bottom: 2px solid #000; padding-bottom: 1mm; }
             .hh .top td { border: 0; padding: 0 1mm 1mm 0; vertical-align: middle; }
             .hh .ast { font-weight: bold; font-size: 10pt; }
-            .hh .cc { display: inline-block; width: 5.4mm; height: 4.8mm; border: 1px solid #000; margin: 0 0.2mm; vertical-align: middle; }
+            .hh .cc { display: inline-block; width: 5.0mm; height: 4.8mm; border: 1px solid #a6a6a6; margin: 0 0.5mm; vertical-align: middle; }
             .hh .cs { display: inline-block; width: 1.8mm; text-align: center; font-weight: bold; vertical-align: middle; font-size: 8pt; }
             .hh .grid td.hm { padding: 0; text-align: center; }
             .hh .grid th.par { font-size: 7.6pt; }
+            .hh .grid tbody td { border-color: #8c8c8c; }
+            .hh .grid tbody td.cod, .hh .grid tbody td.nom, .hh .grid tbody td.cod2, .hh .grid tr.sec td { border-color: #000; }
+            .hh .grid tr.colrep td { font-weight: bold; font-size: 6.5pt; text-align: center; height: 2.8mm; line-height: 1; padding: 0; color: #444; border-color: #8c8c8c; }
+            .hh .mk { display: block; width: 4mm; height: 4mm; background-color: #000; }
+            .hh table.marcas td { border: 0; padding: 0; }
         </style>
     </template>
 
     <template id="report_hoja_encabezado">
         <table class="top"><tr>
+            <td style="width: 6mm;"><span class="mk"/></td>
             <td style="width: 31mm; font-weight: bold; font-size: 14pt; letter-spacing: 1px; white-space: nowrap;">PROIMPO</td>
             <td style="font-weight: bold; font-size: 9pt; line-height: 1.15;"><t t-out="titulo"/></td>
-            <td style="width: 52mm; text-align: right; font-size: 7.6pt;">FTO-IN-002 · v5<br/>Hoja N.º <b style="font-size: 11pt;"><t t-out="d['numero']"/>-<t t-out="cara"/></b></td>
+            <td style="width: 52mm; text-align: right; font-size: 7.6pt;">FTO-IN-002 · v5<br/>Hoja N.º <b style="font-size: 11pt;"><t t-out="d['numero']"/>-<t t-out="cara"/></b><br/><span style="font-size: 7pt;">Formato: <t t-out="d['tipo_nombre']"/></span></td>
             <td t-if="qr" style="width: 17mm; text-align: right;">
                 <img t-att-src="qr" style="width: 15mm; height: 15mm;"/>
             </td>
+            <td style="width: 6mm; text-align: right;"><span class="mk" style="margin-left: 2mm;"/></td>
         </tr></table>
     </template>
 
@@ -54,13 +61,13 @@
 
     <template id="report_hoja_horas">
         <colgroup>
-            <col style="width: 7mm;"/><col style="width: 58mm;"/>
+            <col t-att-style="'width: %smm;' % d['ancho_cod']"/><col t-att-style="'width: %smm;' % (58 - 2 * (d['ancho_cod'] - 7))"/>
             <t t-foreach="range(9)" t-as="c"><col style="width: 13.5mm;"/></t>
-            <col style="width: 7mm;"/>
+            <col t-att-style="'width: %smm;' % d['ancho_cod']"/>
         </colgroup>
         <thead>
             <tr>
-                <th class="t col" colspan="2">Columna</th>
+                <th class="t col" colspan="2">Col.</th>
                 <t t-foreach="range(1, 10)" t-as="c"><th class="col" t-out="c"/></t>
                 <th class="col"/>
             </tr>
@@ -85,7 +92,7 @@
 
                 <!-- ===================== FRENTE ===================== -->
                 <div class="page hh" style="page-break-after: always;">
-                    <t t-set="titulo">REGISTRO HORA A HORA · <t t-out="d['tipo_nombre']"/> · Producción y averías</t>
+                    <t t-set="titulo">REGISTRO HORA A HORA · Producción y averías</t>
                     <t t-set="qr" t-value="d['qr_f']"/>
                     <t t-set="cara">F</t>
                     <t t-call="print_hora_hora.report_hoja_encabezado"/>
@@ -129,12 +136,12 @@
                             Esta OP en el turno (<b>formato 24h</b>):
                             <b style="margin-left: 2mm;">Empezó <span class="ast">*</span></b>&#160;<t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="2"/><t t-set="valores" t-value="[]"/></t><span class="sep">:</span><t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="2"/><t t-set="valores" t-value="[]"/></t>
                             <b style="margin-left: 3mm;">Terminó <span class="ast">*</span></b>&#160;<t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="2"/><t t-set="valores" t-value="[]"/></t><span class="sep">:</span><t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="2"/><t t-set="valores" t-value="[]"/></t>
-                            <span style="margin-left: 6mm;"><span class="c"/> <b>En esta hoja se terminó la OP</b></span>
+                            <b style="margin-left: 3mm; vertical-align: middle;">Se terminó la OP</b><span class="c"/>
                         </td></tr>
                         <tr><td style="white-space: nowrap;">
                             <b>Cédula <span class="ast">*</span></b>&#160;<t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="10"/><t t-set="valores" t-value="[]"/></t>
                             <b style="margin-left: 2mm;">Nombre</b>
-                            <span style="display: inline-block; width: 52mm; border-bottom: 1px solid #000; font-size: 6.5pt; vertical-align: bottom;">en MAYÚSCULA</span>
+                            <span style="display: inline-block; width: 36mm; height: 5mm; border-bottom: 1px solid #000; vertical-align: bottom;"/>
                             <b style="margin-left: 2mm;">Operarios en esta OP</b>&#160;<t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="2"/><t t-set="valores" t-value="[]"/></t>
                         </td></tr>
                     </table>
@@ -150,17 +157,19 @@
                                 <t t-foreach="range(9)" t-as="i"><td style="border-top: 2px solid #000;"/></t><td class="cod2" style="border-top: 2px solid #000;">B</td></tr>
                             <tr class="f"><td colspan="2"><b>No operó esta hora (X)</b></td><t t-foreach="range(9)" t-as="i"><td/></t><td class="cod2">NO</td></tr>
                             <tr class="sec"><td colspan="12">AVERÍAS · número de piezas malas en la fila de su código</td></tr>
+                            <tr class="colrep"><td colspan="2" style="text-align: left; padding-left: 1mm;">Col.</td><t t-foreach="range(1, 10)" t-as="c"><td t-out="c"/></t><td/></tr>
                             <t t-foreach="d['averias']" t-as="a">
                                 <tr t-att-class="'f z' if a_index % 2 else 'f'"><td class="cod" t-att-style="'height: %s;' % d['alto_av']" t-out="a[0]"/><td class="nom" t-out="a[1]"/><t t-foreach="range(9)" t-as="i"><td/></t><td class="cod2" t-out="a[0]"/></tr>
                             </t>
                             <tr t-if="not d['averias']"><td colspan="12" style="padding: 2mm;">Este tipo de centro de trabajo no tiene averías en el catálogo de Odoo.</td></tr>
                         </tbody>
                     </table>
+                    <table class="marcas" style="margin-top: 1mm;"><tr><td style="height: 4mm;"><span class="mk" style="float: left;"/><span class="mk" style="float: right;"/></td></tr></table>
                 </div>
 
                 <!-- ===================== REVERSO ===================== -->
                 <div class="page hh" t-att-style="'' if hoja_last else 'page-break-after: always;'">
-                    <t t-set="titulo">REGISTRO HORA A HORA · <t t-out="d['tipo_nombre']"/> · Paradas y cierre · <t t-out="d['ct']"/></t>
+                    <t t-set="titulo">REGISTRO HORA A HORA · Paradas y cierre · <t t-out="d['ct']"/></t>
                     <t t-set="qr" t-value="d['qr_r']"/>
                     <t t-set="cara">R</t>
                     <t t-call="print_hora_hora.report_hoja_encabezado"/>
@@ -169,9 +178,9 @@
                     </div>
                     <table class="grid" style="margin-top: 1.6mm;">
                         <colgroup>
-                            <col style="width: 7mm;"/><col style="width: 58mm;"/>
+                            <col t-att-style="'width: %smm;' % d['ancho_cod']"/><col style="width: 58mm;"/>
                             <t t-foreach="range(4)" t-as="c"><col style="width: 27mm;"/></t>
-                            <col style="width: 7mm;"/>
+                            <col t-att-style="'width: %smm;' % d['ancho_cod']"/>
                         </colgroup>
                         <thead>
                             <tr>
@@ -194,6 +203,7 @@
                             </t>
                         </tbody>
                     </table>
+                    <table class="marcas" style="margin-top: 1mm;"><tr><td style="height: 4mm;"><span class="mk" style="float: left;"/><span class="mk" style="float: right;"/></td></tr></table>
 
                     <div class="reg">
                         <b>AL TERMINAR · cuente las cajas</b>&#160;(no multiplique): Cajas llenas
@@ -211,7 +221,7 @@
                         </div>
                     </div>
 
-                    <table class="marco" style="margin-top: 1.6mm;"><tr style="height: 18mm;">
+                    <table class="marco" style="margin-top: 1.6mm;"><tr style="height: 14mm;">
                         <td style="width: 50%;"><b>Observaciones</b>&#160;(qué pasó, en pocas palabras)</td>
                         <td style="width: 22%;"><b>Firma del operario</b></td>
                         <td><b>Vo. Bo. supervisor</b><br/><span class="lbl">&#9744; Cada hora tiene piezas o parada</span></td>
