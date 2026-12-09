@@ -1,0 +1,2166 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* nexprint_l10n_do_accounting
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 16.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2023-09-24 14:07+0000\n"
+"PO-Revision-Date: 2023-09-24 10:18-0400\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es_DO\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: \n"
+"X-Generator: Poedit 3.0.1\n"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_fiscal_sequence.py:0
+#, python-format
+msgid "%s %s Sequence"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-javascript
+#: code:addons/nexprint_l10n_do_accounting/static/src/xml/fiscal_sequence_warning_template.xml:0
+#, python-format
+msgid "- Remains:"
+msgstr "- Restante:"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "01 - Operational Incomes"
+msgstr "01 - Ingresos por Operaciones (No Financieros)"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/res_partner.py:0
+#, python-format
+msgid "01 - Personal"
+msgstr "01 - Gastos de Personal"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "01 - Pre-printed Invoice Impairment"
+msgstr "01 - Deterioro de Factura Pre-impresa"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "01 - Total Cancellation"
+msgstr "01 - Anulación total"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "02 - Financial Incomes"
+msgstr "02 - Ingresos Financieros"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "02 - Printing Errors (Pre-printed Invoice)"
+msgstr "02 - Errores de Impresión (Factura Pre-impresa)"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "02 - Text Correction"
+msgstr "02 - Corrección de Texto"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/res_partner.py:0
+#, python-format
+msgid "02 - Work, Supplies and Services"
+msgstr "02 - Gastos por Trabajo, Suministros y Servicio"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "03 - Amount correction"
+msgstr "03 - Corrección de Monto"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "03 - Defective Printing"
+msgstr "03 - Impresión Defectuosa"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "03 - Extraordinary Incomes"
+msgstr "03 - Ingresos Extraordinarios"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/res_partner.py:0
+#, python-format
+msgid "03 - Leasing"
+msgstr "03 - Arrendamientos"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "04 - Correction of Product Information"
+msgstr "04 - Corrección de la Información"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/res_partner.py:0
+#, python-format
+msgid "04 - Fixed Assets"
+msgstr "04 - Gastos de Activos Fijos"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "04 - Leasing Incomes"
+msgstr "04 - Ingresos por Arrendamientos"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "04 - NCF replacement issued in contingency"
+msgstr "04 - Reemplazo NCF emitido en contingencia"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "05 - Income for Selling Depreciable Assets"
+msgstr "05 - Ingresos por Venta de Activo Depreciable"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "05 - Product Change"
+msgstr "05 - Cambio de Productos"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "05 - Reference Electronic Consumer Invoice"
+msgstr "05 - Referencia Factura Consumo Electrónica"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/res_partner.py:0
+#, python-format
+msgid "05 - Representation"
+msgstr "05 - Gastos de Representación"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/res_partner.py:0
+#, python-format
+msgid "06 - Admitted Deductions"
+msgstr "06 - Otras Deducciones Admitidas"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "06 - Other Incomes"
+msgstr "06 - Otros Ingresos"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "06 - Product Return"
+msgstr "06 - Devolución de Productos"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/res_partner.py:0
+#, python-format
+msgid "07 - Financial Expenses"
+msgstr "07 - Gastos Financieros"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "07 - Product Omission"
+msgstr "07 - Omisión de Productos"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/res_partner.py:0
+#, python-format
+msgid "08 - Extraordinary Expenses"
+msgstr "08 - Gastos Extraordinarios"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "08 - NCF Sequence Errors"
+msgstr "08 - Errores en Secuencia de NCF"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/res_partner.py:0
+#, python-format
+msgid "09 - Cost & Expenses part of Sales"
+msgstr "09 - Compras y Gastos que forman parte del Costo de Venta"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "09 - For Cessation of Operations"
+msgstr "09 - Por Cese de Operaciones"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/res_partner.py:0
+#, python-format
+msgid "10 - Assets Acquisitions"
+msgstr "10 - Adquisiciones de Activos"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "10 - Lossing or Hurting Of Counterfoil"
+msgstr "10 - Pérdida o Hurto de Talonarios"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/res_partner.py:0
+#, python-format
+msgid "11 - Insurance Expenses"
+msgstr "11 - Gastos de Seguros"
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.l10n_do_report_invoice_document
+msgid ""
+"<br/>\n"
+"                            <strong>Código Modificación:</strong>"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.l10n_do_report_invoice_document
+msgid ""
+"<br/>\n"
+"                    <strong>Contacto:</strong>"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.view_move_form
+msgid ""
+"<span attrs=\"{'invisible': ['|', ('move_type', '!=', 'out_refund'), '|', ('state', '!"
+"=', 'cancel'), ('l10n_latam_country_code', '!=', 'DO')]}\">\n"
+"                    Cancelled Credit Note\n"
+"                </span>\n"
+"                <span attrs=\"{'invisible': ['|', ('move_type', '!=', 'in_refund'), '|', "
+"('state', '!=', 'cancel'), ('l10n_latam_country_code', '!=', 'DO')]}\">\n"
+"                    Cancelled Refund\n"
+"                </span>"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.account_fiscal_sequence_validate_wizard_form
+msgid ""
+"<span class=\"fa fa-warning fa-lg\" title=\"Warning\" aria-label=\"Warning\"/>\n"
+"                    <br/>"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.account_fiscal_sequence_form
+msgid "<span class=\"o_stat_text\">Sequence</span>"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.l10n_do_report_invoice_document
+msgid ""
+"<span>\n"
+"                    <strong>Original:</strong>\n"
+"                    Cliente\n"
+"                </span>\n"
+"                <br/>\n"
+"                <span>\n"
+"                    <strong>Copia:</strong>\n"
+"                    Vendedor\n"
+"                </span>\n"
+"                <br/>\n"
+"                <br/>"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.l10n_do_report_invoice_document
+msgid "<span> / </span>"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.account_fiscal_sequence_form
+msgid "<span>%</span>"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.l10n_do_report_invoice_document
+msgid "<span>/</span>"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.l10n_do_report_invoice_document
+msgid "<span><strong>E</strong></span>"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.l10n_do_report_invoice_document
+msgid "<span>Monto descuento</span>"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.l10n_do_report_invoice_document
+msgid "<strong>Cel.:</strong>"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.l10n_do_report_invoice_document
+msgid "<strong>Fecha Emisión:</strong>"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.l10n_do_report_invoice_document
+msgid "<strong>NCF modificado:</strong>"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.l10n_do_report_invoice_document
+msgid "<strong>RNC:</strong>"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.l10n_do_report_invoice_document
+msgid "<strong>Tel.:</strong>"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.l10n_do_report_invoice_document
+msgid "<strong>Vence:</strong>"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "A Type Of Taxpayers is Mandatory. Please set the current Type of this contact"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "A VAT is mandatory for this type of NCF. Please set the current VAT of this client"
+msgstr ""
+"El RNC es obligatorio para este tipo de NCF. Por favor establezca un RNC para este "
+"cliente"
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.account_fiscal_sequence_validate_wizard_form
+msgid "Accept"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_debit_note__l10n_do_account_id
+msgid "Account"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model,name:nexprint_l10n_do_accounting.model_account_fiscal_sequence
+msgid "Account Fiscal Sequence"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model,name:nexprint_l10n_do_accounting.model_account_fiscal_sequence_validate_wizard
+msgid "Account Fiscal Sequence Validate Wizard"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_tax__move_id
+msgid "Account Move"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model,name:nexprint_l10n_do_accounting.model_account_move_reversal
+msgid "Account Move Reversal"
+msgstr "Revocación de movimiento en cuenta"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_debit_note__l10n_do_debit_action
+msgid "Action"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_l10n_latam_document_type__active
+#: model:ir.model.fields.selection,name:nexprint_l10n_do_accounting.selection__account_fiscal_sequence__state__active
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.account_fiscal_sequence_search
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.view_document_type_filter
+msgid "Active"
+msgstr "Activo"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__activity_ids
+msgid "Activities"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_res_company__l10n_do_dgii_start_date
+msgid "Activities Start Date"
+msgstr "Fecha de Inicio de Actividades"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model,name:nexprint_l10n_do_accounting.model_account_debit_note
+msgid "Add Debit Note wizard"
+msgstr "Asistente para agregar nota débito"
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.account_fiscal_sequence_form
+msgid "Advertencia de Restante"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields.selection,name:nexprint_l10n_do_accounting.selection__account_move__l10n_do_fiscal_sequence_status__almost_no_sequence
+msgid "Almost no sequence"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields.selection,name:nexprint_l10n_do_accounting.selection__account_tax__isr_retention_type__01
+msgid "Alquileres"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/wizard/account_debit_note.py:0
+#: code:addons/nexprint_l10n_do_accounting/wizard/account_move_reversal.py:0
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_debit_note__l10n_do_amount
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_reversal__amount
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_tax__amount
+#, python-format
+msgid "Amount"
+msgstr "Importe"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_tax__amount_rounding
+msgid "Amount Rounding"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_tax__amount_total
+msgid "Amount Total"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_l10n_latam_document_type__internal_type
+msgid ""
+"Analog to odoo account.move.move_type but with more options allowing to identify the "
+"kind of document we are working with. (not only related to account.move, could be for "
+"documents of other models like stock.picking)"
+msgstr ""
+"Análogo a account.move.type de Odoo pero con más opciones, permitiendo identificar el "
+"tipo de documento sobre el que estamos trabajando. (no solamente relativo a account."
+"move, podría ser relativo a otros modelos, como por ejemplo stock.picking)"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_tax__account_analytic_id
+msgid "Analytic account"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_fiscal_sequence.py:0
+#, python-format
+msgid "Another sequence is active for this type."
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/wizard/account_debit_note.py:0
+#, python-format
+msgid "Apply debit"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.view_document_type_filter
+msgid "Archived"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_fiscal_sequence.py:0
+#, python-format
+msgid ""
+"Are you sure want to cancel this Fiscal Sequence? Once you cancel this Fiscal Sequence "
+"cannot be used."
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_fiscal_sequence.py:0
+#, python-format
+msgid ""
+"Are you sure want to confirm this Fiscal Sequence? Once you confirm this Fiscal Sequence "
+"cannot be edited."
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__name
+msgid "Authorization number"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.res_config_settings_view_form_dgii_autocomplete
+msgid "Automatically Get Data From DGII"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_journal.py:0
+#, python-format
+msgid "Bonds or Gift Certificate"
+msgstr "Bonos o Certificados de Regalo"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__can_be_queue
+msgid "Can Be Queue"
+msgstr "Puede ser cola"
+
+#. module: nexprint_l10n_do_accounting
+#: model:res.groups,name:nexprint_l10n_do_accounting.group_l10n_do_fiscal_invoice_cancel
+msgid "Can cancel Fiscal Invoices"
+msgstr "Puede cancelar Facturas Fiscales"
+
+#. module: nexprint_l10n_do_accounting
+#: model:res.groups,name:nexprint_l10n_do_accounting.group_l10n_do_debit_note
+msgid "Can create Debit Notes"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:res.groups,name:nexprint_l10n_do_accounting.group_l10n_do_fiscal_credit_note
+msgid "Can create Fiscal Credit Notes"
+msgstr "Puede crear Notas de Crédito Fiscales"
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.account_fiscal_sequence_form
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.account_fiscal_sequence_validate_wizard_form
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.account_move_cancel_view
+msgid "Cancel"
+msgstr "Cancelar"
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.account_move_cancel_view
+msgid "Cancel Invoice"
+msgstr "Cancelar Factura"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.actions.act_window,name:nexprint_l10n_do_accounting.action_account_move_cancel
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.account_move_cancel_view
+msgid "Cancel Selected Invoice"
+msgstr "Cancelar Facturas Seleccionadas"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model,name:nexprint_l10n_do_accounting.model_account_move_cancel
+msgid "Cancel the Selected Invoice"
+msgstr "Cancelar las Facturas Seleccionadas"
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.view_move_form
+msgid ""
+"Cancellation Reason:\n"
+"                    <br/>"
+msgstr ""
+"Tipo de anulación:\n"
+"                    <br/>"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_bank_statement_line__l10n_do_cancellation_type
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move__l10n_do_cancellation_type
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_cancel__l10n_do_cancellation_type
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_payment__l10n_do_cancellation_type
+msgid "Cancellation Type"
+msgstr "Tipo de anulación"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields.selection,name:nexprint_l10n_do_accounting.selection__account_fiscal_sequence__state__cancelled
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.account_fiscal_sequence_search
+msgid "Cancelled"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_fiscal_sequence.py:0
+#: code:addons/nexprint_l10n_do_accounting/models/account_journal.py:0
+#, python-format
+msgid "Cannot create chart of account until you configure your VAT."
+msgstr "No puede crear un Catálogo de Cuentas hasta no establecer su RNC."
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_journal.py:0
+#, python-format
+msgid "Cash"
+msgstr "Efectivo"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_journal.py:0
+#, python-format
+msgid "Check / Transfer"
+msgstr "Cheque / Transferencia"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/res_partner.py:0
+#, python-format
+msgid "Check Vat Format or should not have any Caracter like '-'"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_l10n_latam_document_type__code
+msgid "Code"
+msgstr "Código"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_l10n_latam_document_type__code
+msgid "Code used by different localizations"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model,name:nexprint_l10n_do_accounting.model_res_company
+msgid "Companies"
+msgstr "Compañías"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__company_id
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_tax__company_id
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.account_fiscal_sequence_search
+msgid "Company"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_bank_statement_line__l10n_do_company_in_contingency
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move__l10n_do_company_in_contingency
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_payment__l10n_do_company_in_contingency
+msgid "Company in contingency"
+msgstr "Compañía en contingencia"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model,name:nexprint_l10n_do_accounting.model_res_config_settings
+msgid "Config Settings"
+msgstr "Opciones de configuración"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.ui.menu,name:nexprint_l10n_do_accounting.account_fiscal_sequence_menu_parent
+msgid "Configuración Fiscal"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.account_fiscal_sequence_form
+msgid "Confirm"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model,name:nexprint_l10n_do_accounting.model_res_partner
+msgid "Contact"
+msgstr "Contacto"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_bank_statement_line__l10n_do_expense_type
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move__l10n_do_expense_type
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_payment__l10n_do_expense_type
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_res_partner__l10n_do_expense_type
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_res_users__l10n_do_expense_type
+msgid "Cost & Expense Type"
+msgstr "Tipo de Costos y Gastos"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_l10n_latam_document_type__country_id
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_res_partner__country_id
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_res_users__country_id
+msgid "Country"
+msgstr "País"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_bank_statement_line__l10n_latam_country_code
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move__l10n_latam_country_code
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_reversal__l10n_latam_country_code
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_payment__l10n_latam_country_code
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_res_company__l10n_do_country_code
+msgid "Country Code"
+msgstr "Código de País"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_l10n_latam_document_type__country_id
+msgid "Country in which this type of document is valid"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__create_uid
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence_validate_wizard__create_uid
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_cancel__create_uid
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_tax__create_uid
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_l10n_latam_document_type__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__create_date
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence_validate_wizard__create_date
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_cancel__create_date
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_tax__create_date
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_l10n_latam_document_type__create_date
+msgid "Created on"
+msgstr "Creado el"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_journal.py:0
+#, python-format
+msgid "Credit"
+msgstr "Crédito"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_journal.py:0
+#, python-format
+msgid "Credit Card"
+msgstr "Tarjeta Crédito / Débito"
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.account_fiscal_sequence_search
+msgid "Credit Note"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields.selection,name:nexprint_l10n_do_accounting.selection__l10n_latam_document_type__internal_type__credit_note
+msgid "Credit Notes"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_tax__currency_id
+msgid "Currency"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.l10n_do_report_invoice_document
+msgid "Cédula:"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_res_config_settings__partner_dgii_autocomplete
+msgid "DGII Autocomplete"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-javascript
+#: code:addons/nexprint_l10n_do_accounting/static/src/js/fiscal_sequence_warning.js:0
+#, python-format
+msgid "Dashboard"
+msgstr "Tablero"
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.account_fiscal_sequence_search
+msgid "Debit Note"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_account_debit_note__l10n_do_amount
+msgid "Debit Note based fixed amount"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_account_debit_note__l10n_do_percentage
+msgid "Debit Note based on origin invoice percentage"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields.selection,name:nexprint_l10n_do_accounting.selection__l10n_latam_document_type__internal_type__debit_note
+msgid "Debit Notes"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/wizard/account_move_reversal.py:0
+#, python-format
+msgid "Debit Notes must be type B03 or E33, this NCF structure does not comply."
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_debit_note__l10n_do_debit_type
+msgid "Debit Type"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.view_account_debit_note_inherited
+msgid "Debit type"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_res_company__l10n_do_default_client
+msgid "Default Customer"
+msgstr "Cliente predeterminado"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_res_company__nexprint_l10n_do_ecf_deferred_submissions
+msgid "Deferred submissions"
+msgstr "Envío diferido"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields.selection,name:nexprint_l10n_do_accounting.selection__account_fiscal_sequence__state__depleted
+#: model:ir.model.fields.selection,name:nexprint_l10n_do_accounting.selection__account_move__l10n_do_fiscal_sequence_status__no_sequence
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.account_fiscal_sequence_search
+msgid "Depleted"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__display_name
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence_validate_wizard__display_name
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_cancel__display_name
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_tax__display_name
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_l10n_latam_document_type__display_name
+msgid "Display Name"
+msgstr "Nombre mostrado"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_l10n_latam_document_type__doc_code_prefix
+msgid "Document Code Prefix"
+msgstr "Prefijo del código de documento"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_bank_statement_line__l10n_latam_document_number
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_debit_note__l10n_latam_document_number
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move__l10n_latam_document_number
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_reversal__l10n_latam_document_number
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_payment__l10n_latam_document_number
+msgid "Document Number"
+msgstr "Número de documento"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_bank_statement_line__l10n_latam_document_type_id
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_debit_note__l10n_latam_document_type_id
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move__l10n_latam_document_type_id
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_line__l10n_latam_document_type_id
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_reversal__l10n_latam_document_type_id
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_payment__l10n_latam_document_type_id
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_ir_sequence__l10n_latam_document_type_id
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.view_account_move_line_filter
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.view_document_type_filter
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.view_document_type_form
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.view_document_type_tree
+msgid "Document Type"
+msgstr "Tipo de comprobante"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.actions.act_window,name:nexprint_l10n_do_accounting.action_document_type
+#: model:ir.ui.menu,name:nexprint_l10n_do_accounting.menu_document_type
+msgid "Document Types"
+msgstr "Tipos de comprobante"
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.view_document_type_filter
+msgid "Dominican Documents"
+msgstr "Documento Fiscal"
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.res_config_settings_view_form
+msgid "Dominican Localization"
+msgstr "Localización dominicana"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields.selection,name:nexprint_l10n_do_accounting.selection__account_fiscal_sequence__state__draft
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.account_fiscal_sequence_search
+msgid "Draft"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/wizard/account_debit_note.py:0
+#, python-format
+msgid "Draft debit"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.account_fiscal_sequence_form
+msgid "Eg : 8001695033"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_fiscal_sequence.py:0
+#, python-format
+msgid "End sequence must be greater than start sequence."
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__expiration_date
+msgid "Expiration Date"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields.selection,name:nexprint_l10n_do_accounting.selection__account_fiscal_sequence__state__expired
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.account_fiscal_sequence_search
+msgid "Expired"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.account_fiscal_sequence_form
+msgid "Fecha de Expiración"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields.selection,name:nexprint_l10n_do_accounting.selection__res_company__l10n_do_default_client__non_payer
+msgid "Final Consumer"
+msgstr "Cliente de Consumo"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields.selection,name:nexprint_l10n_do_accounting.selection__res_company__l10n_do_default_client__taxpayer
+msgid "Fiscal Consumer"
+msgstr "Cliente Fiscal"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.actions.act_window,name:nexprint_l10n_do_accounting.account_fiscal_sequence_validate_wizard_action
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_bank_statement_line__l10n_do_fiscal_sequence_id
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move__l10n_do_fiscal_sequence_id
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_payment__l10n_do_fiscal_sequence_id
+msgid "Fiscal Sequence"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_account_fiscal_sequence__remaining_percentage
+msgid "Fiscal Sequence remaining percentage to reach to start warning notifications."
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.actions.act_window,name:nexprint_l10n_do_accounting.account_fiscal_sequence_action
+msgid "Fiscal Sequences"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/res_partner.py:0
+#, python-format
+msgid "Fiscal Tax Payer"
+msgstr "Contribuyente"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__fiscal_type_id
+msgid "Fiscal Type"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "Fiscal invoices require partner fiscal type"
+msgstr "Las Facturas Fiscales requieren un Tipo de Contribuyente en el contacto"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence_validate_wizard__fiscal_sequence_id
+msgid "Fiscal sequence"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_account_fiscal_sequence__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/res_partner.py:0
+#, python-format
+msgid "Foreigner"
+msgstr "Extranjero"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/wizard/account_move_reversal.py:0
+#, python-format
+msgid "Full Refund"
+msgstr "Reembolso completo"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_account_move_tax__sequence
+msgid "Gives the sequence order when displaying a list of invoice tax."
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_fiscal_sequence.py:0
+#: code:addons/nexprint_l10n_do_accounting/models/account_journal.py:0
+#, python-format
+msgid "Go to Companies"
+msgstr "Ir a Compañías"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-javascript
+#: code:addons/nexprint_l10n_do_accounting/static/src/xml/fiscal_sequence_warning_template.xml:0
+#, python-format
+msgid "Go to Fiscal Sequences"
+msgstr "Ir a Secuencias Fiscales"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "Goods sales to overseas customers must have Exportaciones Fiscal Type"
+msgstr ""
+"La venta de bienes a clientes en el exterior deben ser emitidas con Tipo Fiscal "
+"*Exportaciones*"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/res_partner.py:0
+#, python-format
+msgid "Governmental"
+msgstr "Gubernamental"
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.account_fiscal_sequence_search
+msgid "Group By"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.view_document_type_filter
+msgid "Group By..."
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields.selection,name:nexprint_l10n_do_accounting.selection__account_tax__isr_retention_type__02
+msgid "Honorarios por Servicios"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__id
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence_validate_wizard__id
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_cancel__id
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_tax__id
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_l10n_latam_document_type__id
+msgid "ID"
+msgstr "ID (identificación)"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields.selection,name:nexprint_l10n_do_accounting.selection__account_tax__purchase_tax_type__isr
+msgid "ISR Retenido"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_line__l10n_do_itbis_amount
+msgid "ITBIS Amount"
+msgstr "Monto ITBIS"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields.selection,name:nexprint_l10n_do_accounting.selection__account_tax__purchase_tax_type__itbis
+msgid "ITBIS Pagado"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields.selection,name:nexprint_l10n_do_accounting.selection__account_tax__purchase_tax_type__ritbis
+msgid "ITBIS Retenido"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_account_fiscal_sequence__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_res_company__nexprint_l10n_do_ecf_deferred_submissions
+msgid ""
+"Identify taxpayers who have been previously authorized to have sales through offline "
+"mobile devices such as sales with Handheld, enter others."
+msgstr ""
+"Identifica los contribuyentes que han sido previamente autorizados para tener ventas a "
+"través de dispositivos Offline, como Handheld, entre otros."
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_account_bank_statement_line__l10n_latam_use_documents
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_account_journal__l10n_latam_use_documents
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_account_move__l10n_latam_use_documents
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_account_payment__l10n_latam_use_documents
+msgid ""
+"If active: will be using for legal invoicing (invoices, debit/credit notes). If not set "
+"means that will be used to register accounting entries not related to invoicing legal "
+"documents. For Example: Receipts, Tax Payments, Register journal entries"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_account_fiscal_sequence__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_account_fiscal_sequence__message_has_error
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_account_fiscal_sequence__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/res_partner.py:0
+#, python-format
+msgid "If is a Foreigner, Please Select the correct Country"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid ""
+"If the invoice amount is greater than RD$250,000.00 the customer should have a VAT to "
+"validate the invoice"
+msgstr ""
+"Si el monto de la factura es mayor que RD$250,000.00 el cliente debe tener un RNC para "
+"validar la factura"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_bank_statement_line__l10n_do_income_type
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move__l10n_do_income_type
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_payment__l10n_do_income_type
+msgid "Income Type"
+msgstr "Tipo de Ingreso"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields.selection,name:nexprint_l10n_do_accounting.selection__account_tax__isr_retention_type__06
+msgid "Intereses Pagados a Personas Físicas"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields.selection,name:nexprint_l10n_do_accounting.selection__account_tax__isr_retention_type__05
+msgid "Intereses Pagados a Personas Jurídicas"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__sequence_id
+msgid "Internal Sequence"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_l10n_latam_document_type__internal_type
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.view_document_type_filter
+msgid "Internal Type"
+msgstr "Tipo interno"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model,name:nexprint_l10n_do_accounting.model_account_move_tax
+msgid "Invoice Tax"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields.selection,name:nexprint_l10n_do_accounting.selection__l10n_latam_document_type__internal_type__invoice
+msgid "Invoices"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_bank_statement_line__is_ecf_invoice
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move__is_ecf_invoice
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_payment__is_ecf_invoice
+msgid "Is Ecf Invoice"
+msgstr "Es Factura Electrónica"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_debit_note__is_ecf_invoice
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_reversal__is_ecf_invoice
+msgid "Is Electronic Invoice"
+msgstr "Es Factura Electrónica"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_res_partner__is_fiscal_info_required
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_res_users__is_fiscal_info_required
+msgid "Is Fiscal Info Required"
+msgstr "Información Fiscal requerida"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_l10n_latam_document_type__is_vat_required
+msgid "Is Vat Required"
+msgstr "RNC/Cédula Requerido"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_res_company__nexprint_l10n_do_ecf_issuer
+msgid "Is e-CF issuer"
+msgstr "Es Emisor Electrónico"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model,name:nexprint_l10n_do_accounting.model_account_journal
+msgid "Journal"
+msgstr "Diario"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model,name:nexprint_l10n_do_accounting.model_account_move
+msgid "Journal Entry"
+msgstr "Asiento contable"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model,name:nexprint_l10n_do_accounting.model_account_move_line
+msgid "Journal Item"
+msgstr "Apunte contable"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields.selection,name:nexprint_l10n_do_accounting.selection__account_tax__isr_retention_type__08
+msgid "Juegos Telefónicos"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_bank_statement_line__l10n_do_fiscal_sequence_status
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move__l10n_do_fiscal_sequence_status
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_payment__l10n_do_fiscal_sequence_status
+msgid "L10N Do Fiscal Sequence Status"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_bank_statement_line__l10n_latam_amount_untaxed
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move__l10n_latam_amount_untaxed
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_payment__l10n_latam_amount_untaxed
+msgid "L10N Latam Amount Untaxed"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_bank_statement_line__l10n_latam_available_document_type_ids
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move__l10n_latam_available_document_type_ids
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_reversal__l10n_latam_available_document_type_ids
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_payment__l10n_latam_available_document_type_ids
+msgid "L10N Latam Available Document Type"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_journal__l10n_latam_company_use_documents
+msgid "L10N Latam Company Use Documents"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_debit_note__l10n_latam_country_code
+msgid "L10N Latam Country Code"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_line__l10n_latam_price_net
+msgid "L10N Latam Price Net"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_line__l10n_latam_price_subtotal
+msgid "L10N Latam Price Subtotal"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_line__l10n_latam_price_unit
+msgid "L10N Latam Price Unit"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_bank_statement_line__l10n_latam_tax_ids
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move__l10n_latam_tax_ids
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_line__l10n_latam_tax_ids
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_payment__l10n_latam_tax_ids
+msgid "L10N Latam Tax"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_reversal__l10n_latam_use_documents
+msgid "L10N Latam Use Documents"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence____last_update
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence_validate_wizard____last_update
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_cancel____last_update
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_tax____last_update
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_l10n_latam_document_type____last_update
+msgid "Last Modified on"
+msgstr "Última modificación en"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__write_uid
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence_validate_wizard__write_uid
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_cancel__write_uid
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_tax__write_uid
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_l10n_latam_document_type__write_uid
+msgid "Last Updated by"
+msgstr "Última actualización de"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__write_date
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence_validate_wizard__write_date
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_cancel__write_date
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_tax__write_date
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_l10n_latam_document_type__write_date
+msgid "Last Updated on"
+msgstr "Última actualización en"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model,name:nexprint_l10n_do_accounting.model_l10n_latam_document_type
+msgid "Latam Document Type"
+msgstr "Tipo de Comprobante"
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.view_document_type_filter
+msgid "Localization"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__message_main_attachment_id
+msgid "Main Attachment"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_tax__manual
+msgid "Manual"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_bank_statement_line__l10n_latam_manual_document_number
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move__l10n_latam_manual_document_number
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_reversal__l10n_latam_manual_document_number
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_payment__l10n_latam_manual_document_number
+msgid "Manual Number"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_bank_statement_line__l10n_do_origin_ncf
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move__l10n_do_origin_ncf
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_payment__l10n_do_origin_ncf
+msgid "Modifies"
+msgstr "Afecta a"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_fiscal_sequence.py:0
+#, python-format
+msgid ""
+"NCF *{}* Check the next number, there an Invoice\n"
+"\n"
+"{} with contact {} please check"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_res_company__l10n_do_ncf_exp_date
+msgid "NCF Expiration date"
+msgstr "Fecha de Expiración NCF"
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.view_document_type_filter
+msgid "NCF Types"
+msgstr "Tipos de NCF"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_l10n_latam_document_type__l10n_do_ncf_type
+msgid "NCF types"
+msgstr "Tipos de NCF"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_l10n_latam_document_type__l10n_do_ncf_type
+msgid ""
+"NCF types defined by the DGII that can be used to identify the documents presented to "
+"the government and that depends on the operation type, the responsibility of both the "
+"issuer and the receptor of the document"
+msgstr ""
+"Los tipos de NCF definidos por la DGII que pueden ser usados para identificar los "
+"documentos presentados al gobierno y que dependen del tipo de operación, la "
+"responsabilidad tanto del emisor como del receptor del documento"
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.l10n_do_report_invoice_document
+msgid "NCF:"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__type
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence_validate_wizard__name
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_l10n_latam_document_type__name
+msgid "Name"
+msgstr "Nombre"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_l10n_latam_document_type__report_name
+msgid "Name on Reports"
+msgstr "Nombre en reportes"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_l10n_latam_document_type__report_name
+msgid "Name that will be printed in reports, for example \"CREDIT NOTE\""
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__next_fiscal_number
+msgid "Next Fiscal Number"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__number_next_actual
+msgid "Next Number"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_account_fiscal_sequence__number_next_actual
+msgid "Next number of this sequence"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields.selection,name:nexprint_l10n_do_accounting.selection__account_tax__purchase_tax_type__none
+msgid "No Deducible"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_fiscal_sequence.py:0
+#, python-format
+msgid "No Fiscal Sequence available for this type of document."
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.actions.act_window,help:nexprint_l10n_do_accounting.account_fiscal_sequence_action
+msgid "No Fiscal Sequence found!"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields.selection,name:nexprint_l10n_do_accounting.selection__account_move__l10n_do_fiscal_sequence_status__no_fiscal
+msgid "No fiscal"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/wizard/account_debit_note.py:0
+#, python-format
+msgid "No invoice found for this operation"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid ""
+"No puede validar una factura para Regímen Especial  con ITBIS/ISC.\n"
+"\n"
+"Consulte Norma General 05-19, Art. 3 de la DGII"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.view_partner_property_form_inherited
+msgid "Nombre, RNC o Cédula"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.l10n_do_report_invoice_document
+msgid "Nombre:"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/res_partner.py:0
+#, python-format
+msgid "Non Tax Payer"
+msgstr "Cliente de Consumo"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/res_partner.py:0
+#, python-format
+msgid "Nonprofit Organization"
+msgstr "Sin fines de lucro"
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.view_move_form
+msgid ""
+"Notice. This company is in a transient state of contingency for Electronic Invoice "
+"issuing. NCF\n"
+"                    issuing has been enabled."
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_account_fiscal_sequence__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_account_fiscal_sequence__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields.selection,name:nexprint_l10n_do_accounting.selection__account_move__l10n_do_fiscal_sequence_status__fiscal_ok
+msgid "Ok"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_journal.py:0
+#, python-format
+msgid "Other Sale Type"
+msgstr "Otras Formas de Venta"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields.selection,name:nexprint_l10n_do_accounting.selection__account_tax__isr_retention_type__03
+msgid "Otras Rentas"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields.selection,name:nexprint_l10n_do_accounting.selection__account_tax__purchase_tax_type__rext
+msgid "Pagos al Exterior (Ley 253-12)"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/wizard/account_move_reversal.py:0
+#, python-format
+msgid "Partial Refund"
+msgstr "Reembolso Parcial"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_journal__l10n_do_payment_form
+msgid "Payment Form"
+msgstr "Forma de Pago"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/wizard/account_debit_note.py:0
+#: code:addons/nexprint_l10n_do_accounting/wizard/account_move_reversal.py:0
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_debit_note__l10n_do_percentage
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_reversal__percentage
+#, python-format
+msgid "Percentage"
+msgstr "Porcentaje"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_l10n_latam_document_type__doc_code_prefix
+msgid ""
+"Prefix for Documents Codes on Invoices and Account Moves. For eg. 'FA ' will build 'FA "
+"0001-0000001' Document Number"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.account_fiscal_sequence_search
+msgid "Purchase"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields.selection,name:nexprint_l10n_do_accounting.selection__account_fiscal_sequence__state__queue
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.account_fiscal_sequence_form
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.account_fiscal_sequence_search
+msgid "Queue"
+msgstr "En Cola"
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.view_partner_property_form_inherited
+msgid "RNC/Cédula"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.constraint,message:nexprint_l10n_do_accounting.constraint_res_partner_vat_rnc__unique
+msgid "RNC/NIF must be unique"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.l10n_do_report_invoice_document
+msgid "RNC:"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.l10n_do_report_invoice_document
+msgid "Razón Social:"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_reversal__refund_action
+msgid "Refund Action"
+msgstr "Reembolso"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_reversal__refund_type
+msgid "Refund Type"
+msgstr "Tipo de Reembolso"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__sequence_remaining
+msgid "Remaining"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__remaining_percentage
+msgid "Remaining Percentage"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields.selection,name:nexprint_l10n_do_accounting.selection__account_tax__isr_retention_type__04
+msgid "Rentas Presuntas"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields.selection,name:nexprint_l10n_do_accounting.selection__account_tax__isr_retention_type__07
+msgid "Retención por Proveedores del Estado"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.account_fiscal_sequence_search
+msgid "Sale"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-javascript
+#: code:addons/nexprint_l10n_do_accounting/static/src/xml/nexprint_l10n_do_accounting.xml:0
+#, python-format
+msgid "Search cities..."
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.account_fiscal_sequence_form
+msgid "Secuencia Fin"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.ui.menu,name:nexprint_l10n_do_accounting.account_fiscal_sequence_menu
+msgid "Secuencia Fiscal"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.account_fiscal_sequence_form
+msgid "Secuencia Inicio"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/wizard/account_move_cancel.py:0
+#, python-format
+msgid "Selected invoice(s) cannot be cancelled as they are already in 'Cancelled' state."
+msgstr ""
+"Las facturas seleccionadas no pueden ser cancelada pues ya se encuentran en estado "
+"Cancelado."
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/wizard/account_move_cancel.py:0
+#, python-format
+msgid "Selected invoice(s) cannot be cancelled as they are already in 'Paid' state."
+msgstr ""
+"Las facturas seleccionadas no pueden cancelarse ya que se encuentran en estado Pagadas."
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model,name:nexprint_l10n_do_accounting.model_ir_sequence
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_tax__sequence
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_l10n_latam_document_type__sequence
+msgid "Sequence"
+msgstr "Secuencia"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__sequence_end
+msgid "Sequence End"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__sequence_start
+msgid "Sequence Start"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_fiscal_sequence.py:0
+#, python-format
+msgid "Sequence values must be greater than zero."
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "Service sales to oversas customer must have Consumo Fiscal Type"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.view_document_type_filter
+msgid "Show active document types"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.view_document_type_filter
+msgid "Show archived document types"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__state
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.account_fiscal_sequence_search
+msgid "State"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_account_fiscal_sequence__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_journal.py:0
+#, python-format
+msgid "Swap"
+msgstr "Permuta"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model,name:nexprint_l10n_do_accounting.model_account_tax
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_tax__tax_id
+msgid "Tax"
+msgstr "Impuesto"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_tax__account_id
+msgid "Tax Account"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_tax__name
+msgid "Tax Description"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_bank_statement_line__tax_line_ids
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move__tax_line_ids
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_payment__tax_line_ids
+msgid "Tax Lines"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.inherit_account_move_form_view
+msgid "Taxes"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_res_partner__l10n_do_dgii_tax_payer_type
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_res_users__l10n_do_dgii_tax_payer_type
+msgid "Taxpayer Type"
+msgstr "Tipo de contribuyente"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_account_debit_note__l10n_latam_country_code
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_account_move_reversal__l10n_latam_country_code
+msgid "Technical field used to hide/show fields regarding the localization"
+msgstr "Campo técnico usado para mostrar/ocultar campos dependiendo la localización"
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_account_bank_statement_line__l10n_latam_country_code
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_account_move__l10n_latam_country_code
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_account_payment__l10n_latam_country_code
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_res_company__l10n_do_country_code
+msgid ""
+"The ISO country code in two chars. \n"
+"You can use this field for quick search."
+msgstr ""
+"El código del país ISO es de dos caracteres. \n"
+"Puede usar este campo para búsquedas rápidas."
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_account_fiscal_sequence__type
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_l10n_latam_document_type__name
+msgid "The document name"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/wizard/account_fiscal_sequence_validate_wizard.py:0
+#, python-format
+msgid "There is no Fiscal Sequence to perform this action."
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "There is not active Sequence for {}"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.account_fiscal_sequence_form
+msgid "Tipo de Comprobante"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_tax__purchase_tax_type
+msgid "Tipo de Impuesto en Compra"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_tax__isr_retention_type
+msgid "Tipo de Retención en ISR"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_l10n_latam_document_type__sequence
+msgid ""
+"To set in which order show the documents type taking into account the most commonly used "
+"first"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.account_fiscal_sequence_search
+msgid "Type"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_account_fiscal_sequence__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_debit_note__l10n_latam_use_documents
+msgid "Use Documents"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_bank_statement_line__l10n_latam_use_documents
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_journal__l10n_latam_use_documents
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move__l10n_latam_use_documents
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_payment__l10n_latam_use_documents
+msgid "Use Documents?"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.view_account_move_reversal_inherited
+msgid ""
+"Use this option if you want to fully apply a credit note.\n"
+"                        The credit note will be created, validated and reconciled\n"
+"                        with the invoice. You will not be able to modify the credit note."
+msgstr ""
+"Use esta opción si desea aplicar una Nota de Crédito por completo.\n"
+"                        La Nota de Crédito será creada, validada y conciliada\n"
+"                        con la factura. No podrá modificar la Nota de Crédito."
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.view_account_debit_note_inherited
+msgid ""
+"Use this option if you want to fully apply a debit note.\n"
+"                            The debit note will be created, validated and reconciled\n"
+"                            with the invoice. You will not be able to modify the debit\n"
+"                            note."
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_bank_statement_line__l10n_do_ncf_expiration_date
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move__l10n_do_ncf_expiration_date
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_payment__l10n_do_ncf_expiration_date
+msgid "Valid until"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.l10n_do_report_invoice_document
+msgid "Vencimiento e-NCF:"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "Vendor bill NCF must be unique per vendor and company."
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "Vendor bill number must be unique per vendor and company."
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.l10n_do_report_invoice_document
+msgid "Válida hasta:"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__warning_gap
+msgid "Warning Gap"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_fiscal_sequence__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_account_fiscal_sequence__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,help:nexprint_l10n_do_accounting.field_res_company__nexprint_l10n_do_ecf_issuer
+msgid "When activating this field, NCF issuance is disabled."
+msgstr "Cuando este campo es activado, la emisión de NCF es deshabilitada."
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.res_config_settings_view_form_dgii_autocomplete
+msgid "When populating your address book, Odoo is Connected with DGII Server"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "You are not allowed to cancel Fiscal Invoices"
+msgstr "No tiene permitido cancelar Facturas Fiscales"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/wizard/account_debit_note.py:0
+#, python-format
+msgid "You are not allowed to issue Debit Notes"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "You are not allowed to issue Fiscal Credit Notes"
+msgstr "No tiene permitido emitir Notas de Crédito Fiscales"
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.actions.act_window,help:nexprint_l10n_do_accounting.account_fiscal_sequence_action
+msgid "You can create your first Fiscal Sequence here."
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_journal.py:0
+#, python-format
+msgid ""
+"You can not modify the field \"Use Documents?\" if there are validated invoices in this "
+"journal!"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "You can not use a %s document type with a invoice"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "You can not use a %s document type with a refund invoice"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/wizard/account_move_reversal.py:0
+#, python-format
+msgid ""
+"You can only reverse documents with legal invoicing documents from Latin America one at "
+"a time.\n"
+"Problematic documents: %s"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "You cannot cancel multiple fiscal invoices at a time."
+msgstr "No puede cancelar múltiples facturas fiscales a la vez."
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/wizard/account_move_reversal.py:0
+#, python-format
+msgid "You cannot create Credit Notes from multiple documents at a time."
+msgstr "No puede crear Notas de Crédito desde múltiples documentos a la vez."
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/wizard/account_debit_note.py:0
+#, python-format
+msgid "You cannot create Debit Notes from multiple documents at a time."
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_fiscal_sequence.py:0
+#, python-format
+msgid "You cannot duplicate a Fiscal Sequence."
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/wizard/account_debit_note.py:0
+#, python-format
+msgid "You cannot issue Credit/Debit Notes for %s document type"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_fiscal_sequence.py:0
+#, python-format
+msgid "You cannot use another Fiscal Sequence range."
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/account_move.py:0
+#, python-format
+msgid "You must withhold 100% of ITBIS"
+msgstr "Debe retener el 100% del ITBIS"
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.view_account_debit_note_inherited
+msgid ""
+"You will be able to edit and validate this\n"
+"                            debit note directly or keep it draft."
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.view_account_move_reversal_inherited
+msgid ""
+"You will be able to edit and validate this\n"
+"                        credit note directly or keep it draft."
+msgstr ""
+"Podrá editar y validar esta\n"
+"                            Nota de Crédito directamente o mantenerla en borrador."
+
+#. module: nexprint_l10n_do_accounting
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_bank_statement_line__nexprint_l10n_do_ecf_modification_code
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_debit_note__nexprint_l10n_do_ecf_modification_code
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move__nexprint_l10n_do_ecf_modification_code
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_move_reversal__nexprint_l10n_do_ecf_modification_code
+#: model:ir.model.fields,field_description:nexprint_l10n_do_accounting.field_account_payment__nexprint_l10n_do_ecf_modification_code
+msgid "e-CF Modification Code"
+msgstr "Código Modificación e-CF"
+
+#. module: nexprint_l10n_do_accounting
+#: model_terms:ir.ui.view,arch_db:nexprint_l10n_do_accounting.l10n_do_report_invoice_document
+msgid "e-NCF:"
+msgstr ""
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-python
+#: code:addons/nexprint_l10n_do_accounting/models/res_partner.py:0
+#, python-format
+msgid "special from Tax Paying"
+msgstr "Exento"
+
+#. module: nexprint_l10n_do_accounting
+#. odoo-javascript
+#: code:addons/nexprint_l10n_do_accounting/static/src/xml/fiscal_sequence_warning_template.xml:0
+#, python-format
+msgid "¡NCF almost deplete!"
+msgstr "¡NCF casi agotado!"

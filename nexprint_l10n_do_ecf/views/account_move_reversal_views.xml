@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_account_move_reversal_inherit_ecf" model="ir.ui.view">
+        <field name="name">account.move.reversal.inherit.ecf</field>
+        <field name="model">account.move.reversal</field>
+        <field name="inherit_id" ref="account.view_account_move_reversal"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='reason']" position="after">
+                <field name="nexprint_l10n_do_ecf_required" invisible="1"/>
+                <field name="nexprint_l10n_do_ecf_modification_code"
+                       invisible="not nexprint_l10n_do_ecf_required"
+                       required="nexprint_l10n_do_ecf_required"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
