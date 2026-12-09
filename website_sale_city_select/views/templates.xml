@@ -13,6 +13,9 @@
             <attribute name="t-att-style">shop_city_select_active and 'display: none'</attribute>
         </xpath>
         <xpath expr="//div[@id='div_state']" position="after">
+            <!-- Evita que se vea un instante el selector de ciudad de otra localización
+                 (p. ej. l10n_co_edi_website_sale) antes de que el JS lo retire. -->
+            <style t-if="shop_city_select_enabled">#div_city_id { display: none !important; }</style>
             <div t-if="shop_city_select_enabled" id="div_shop_city_id" class="col-lg-6 mb-2"
                  t-att-style="not shop_city_select_active and 'display: none'">
                 <label class="col-form-label" for="o_shop_city_id">Municipio</label>

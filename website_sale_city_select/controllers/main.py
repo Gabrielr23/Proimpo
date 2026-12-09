@@ -55,19 +55,23 @@ class WebsiteSaleCitySelect(WebsiteSale):
         return invalid_fields, missing_fields, error_messages
 
     def _shop_adjust_mandatory_fields(self, field_names, country_sudo):
+        """Campos obligatorios cuando el selector de municipio aplica al país.
+
+        - Se agregan `city_id` y `state_id`.
+        - Se quita `zip`: el código postal no se usa para el flete (Colombia lo exige por
+          defecto en Odoo).
+        - NO se quita `city`: otras localizaciones (p. ej. l10n_co_edi_website_sale) hacen
+          `remove('city')` y fallarían si ya no está. No hace falta quitarla porque
+          `_parse_form_data` la completa con el nombre del municipio y el JS la marca como
+          no obligatoria en el navegador.
+        """
         if request.website._is_shop_city_select_active(country_sudo):
-            # El municipio del maestro reemplaza la ciudad en texto. El código postal deja de ser
-            # obligatorio (Colombia lo exige por defecto en Odoo) porque no se usa para el flete.
-            field_names = set(field_names) - {'city', 'zip'}
+            field_names = set(field_names)
+            field_names.discard('zip')
             field_names |= {'city_id', 'state_id'}
         return field_names
 
-    def _get_mandatory_address_fields(self, country_sudo):
-        field_names = super()._get_mandatory_address_fields(country_sudo)
-        return self._shop_adjust_mandatory_fields(field_names, country_sudo)
-
     def _get_mandatory_billing_address_fields(self, country_sudo):
-        # La facturación agrega los campos obligatorios del portal (incluye «city»).
         field_names = super()._get_mandatory_billing_address_fields(country_sudo)
         return self._shop_adjust_mandatory_fields(field_names, country_sudo)
 

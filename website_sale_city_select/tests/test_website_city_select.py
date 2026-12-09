@@ -194,3 +194,27 @@ class TestCitySelectTour(HttpCase):
             'order_line': [Command.create({'product_id': product.id})],
         })
         self.start_tour('/shop/address', 'website_sale_city_select_international', login='portal_intl')
+
+
+@tagged('post_install', '-at_install')
+class TestMandatoryFields(HttpCase):
+
+    def test_city_kept_for_other_localizations(self):
+        """Otras localizaciones (l10n_co_edi_website_sale) hacen remove('city') sobre el resultado:
+        el módulo no debe quitar 'city' antes que ellas."""
+        from odoo.addons.website.tools import MockRequest
+        from odoo.addons.website_sale_city_select.controllers.main import WebsiteSaleCitySelect
+        country = self.env['res.country'].create({'name': 'Colombia M', 'code': 'QM', 'enforce_cities': True})
+        website = self.env['website'].get_current_website()
+        website.shop_city_select = True
+        with MockRequest(self.env, website=website):
+            controller = WebsiteSaleCitySelect()
+            for method in ('_get_mandatory_address_fields',
+                           '_get_mandatory_billing_address_fields',
+                           '_get_mandatory_delivery_address_fields'):
+                fields = getattr(controller, method)(country)
+                self.assertIn('city', fields, method)
+            delivery = controller._get_mandatory_delivery_address_fields(country)
+            self.assertIn('city_id', delivery)
+            self.assertIn('state_id', delivery)
+            self.assertNotIn('zip', delivery)

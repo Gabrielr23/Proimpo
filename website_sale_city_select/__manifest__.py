@@ -1,6 +1,6 @@
 {
     'name': 'Selector de municipio en checkout',
-    'version': '18.0.1.1.0',
+    'version': '18.0.1.1.2',
     'summary': 'Checkout con Departamento → Municipio del maestro, país fijo u opción internacional, por sitio web.',
     'description': """
 Ajustes por sitio web (apagados por defecto):
