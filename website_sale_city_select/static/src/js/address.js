@@ -22,6 +22,9 @@ websiteSaleAddress.include({
             });
         }
         this._super(...arguments);
+        if (this.shopCitySelect) {
+            this._shopReorderFields();
+        }
     },
 
     start() {
@@ -48,6 +51,8 @@ websiteSaleAddress.include({
         if (!this.shopCitySelect || !this.shopCityElement) {
             return;
         }
+        // El estándar reubica Ciudad junto al Código postal al cambiar de país.
+        this._shopReorderFields();
         const countryId = parseInt(this.addressForm.country_id.value);
         if (!countryId) {
             return;
@@ -75,6 +80,31 @@ websiteSaleAddress.include({
                 this._showInput("city");
             }
         }
+    },
+
+    /**
+     * Orden de los campos: País → Departamento → Ciudad/Municipio → Código postal.
+     * Se mueven los elementos en el DOM (no solo visualmente) para que el orden de
+     * tabulación coincida con el orden en pantalla.
+     */
+    _shopReorderFields() {
+        const form = document.querySelector("form.checkout_autoformat");
+        if (!form) {
+            return;
+        }
+        const ids = ["div_country", "div_state", "div_shop_city_id", "div_city", "div_zip"];
+        const blocks = ids.map((id) => form.querySelector(`#${id}`)).filter(Boolean);
+        if (blocks.length < 2) {
+            return;
+        }
+        // Punto de inserción: el primero de estos bloques en el documento.
+        const first = blocks.reduce((a, b) =>
+            a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_PRECEDING ? b : a
+        );
+        const marker = document.createComment("shop-city-select");
+        first.before(marker);
+        marker.after(...blocks);
+        marker.remove();
     },
 
     /**

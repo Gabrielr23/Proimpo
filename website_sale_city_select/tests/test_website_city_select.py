@@ -170,3 +170,27 @@ class TestCitySelectTour(HttpCase):
         self.assertEqual(partner.state_id, valle)
         self.assertEqual(partner.country_id, country)
         self.assertFalse(partner.zip, "El código postal no es obligatorio")
+
+    def test_address_form_international_tour(self):
+        country = self.env['res.country'].create({'name': 'Colombia Tour', 'code': 'ZR', 'enforce_cities': True})
+        self.env['res.country'].create({'name': 'Otro Tour', 'code': 'ZQ', 'enforce_cities': False})
+        valle = self.env['res.country.state'].create({'name': 'Valle Tour', 'code': 'VTR', 'country_id': country.id})
+        self.env['res.city'].create({'name': 'Cali Tour', 'state_id': valle.id, 'country_id': country.id})
+        website = self.env['website'].get_current_website()
+        website.company_id.country_id = country
+        website.write({'shop_city_select': True, 'shop_allow_international_shipping': True})
+        portal = self.env['res.users'].create({
+            'name': 'Portal Intl', 'login': 'portal_intl', 'password': 'portal_intl',
+            'email': 'portal_intl@example.com',
+            'groups_id': [Command.set(self.env.ref('base.group_portal').ids)],
+        })
+        product = self.env['product.product'].create({
+            'name': 'Producto intl', 'type': 'consu', 'list_price': 100,
+            'website_published': True, 'sale_ok': True,
+        })
+        self.env['sale.order'].create({
+            'partner_id': portal.partner_id.id,
+            'website_id': website.id,
+            'order_line': [Command.create({'product_id': product.id})],
+        })
+        self.start_tour('/shop/address', 'website_sale_city_select_international', login='portal_intl')
