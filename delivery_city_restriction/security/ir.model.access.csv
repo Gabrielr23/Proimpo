@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_delivery_carrier_city_import,delivery.carrier.city.import,model_delivery_carrier_city_import,base.group_system,1,1,1,1
+access_delivery_carrier_city_import_line,delivery.carrier.city.import.line,model_delivery_carrier_city_import_line,base.group_system,1,1,1,1
+access_delivery_carrier_city_import_sale,delivery.carrier.city.import sale manager,model_delivery_carrier_city_import,sales_team.group_sale_manager,1,1,1,1
+access_delivery_carrier_city_import_line_sale,delivery.carrier.city.import.line sale manager,model_delivery_carrier_city_import_line,sales_team.group_sale_manager,1,1,1,1
