@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="delivery_carrier_city_import_view_form" model="ir.ui.view">
+        <field name="name">delivery.carrier.city.import.form</field>
+        <field name="model">delivery.carrier.city.import</field>
+        <field name="arch" type="xml">
+            <form string="Importar municipios">
+                <field name="state" invisible="1"/>
+                <group invisible="state != 'upload'">
+                    <p colspan="2" class="text-muted">
+                        Cargue un Excel o CSV con las columnas <b>Provincia</b> y <b>Ciudad</b>
+                        (por ejemplo «Provincia Odoo» y «Ciudad Odoo»), o una columna <b>ID</b>
+                        con el ID del municipio. La columna <b>Zona</b> es opcional.
+                    </p>
+                    <field name="carrier_id" readonly="1"/>
+                    <field name="file" filename="filename"/>
+                    <field name="filename" invisible="1"/>
+                    <field name="sheet_name" placeholder="Ej.: 15000 (vacío = primera hoja válida)"/>
+                    <field name="exclude_zone_z"/>
+                    <field name="mode" widget="radio"/>
+                </group>
+                <div invisible="state != 'preview'">
+                    <div class="d-flex gap-3 mb-2">
+                        <span class="badge text-bg-success"><field name="found_count" class="oe_inline"/> encontrados</span>
+                        <span class="badge text-bg-warning"><field name="issue_count" class="oe_inline"/> por revisar</span>
+                        <span class="badge text-bg-secondary"><field name="skipped_count" class="oe_inline"/> omitidos</span>
+                    </div>
+                    <p class="text-muted small">
+                        Solo se aplican las filas «Encontrado». Las demás se deben resolver a mano en el método de envío.
+                    </p>
+                    <field name="line_ids" readonly="1">
+                        <list decoration-success="status == 'found'"
+                              decoration-warning="status == 'ambiguous'"
+                              decoration-danger="status == 'not_found'"
+                              decoration-muted="status == 'skipped'">
+                            <field name="status"/>
+                            <field name="province_name"/>
+                            <field name="city_name"/>
+                            <field name="zone" optional="show"/>
+                            <field name="city_id"/>
+                            <field name="message"/>
+                        </list>
+                    </field>
+                </div>
+                <footer>
+                    <button name="action_preview" type="object" string="Vista previa" class="btn-primary"
+                            invisible="state != 'upload'"/>
+                    <button name="action_apply" type="object" string="Aplicar municipios encontrados" class="btn-primary"
+                            invisible="state != 'preview'"/>
+                    <button name="action_back" type="object" string="Volver" invisible="state != 'preview'"/>
+                    <button string="Cancelar" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

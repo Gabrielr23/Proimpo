@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Formulario de dirección: país oculto y Departamento → Municipio. -->
+    <template id="address" inherit_id="website_sale.address" name="Selector de municipio">
+        <xpath expr="//form[hasclass('checkout_autoformat')]" position="attributes">
+            <attribute name="t-att-data-shop-city-select">shop_city_select_enabled and '1' or None</attribute>
+            <attribute name="t-att-data-shop-allowed-states">shop_allowed_state_ids</attribute>
+            <attribute name="t-att-data-shop-allowed-cities">shop_allowed_city_ids</attribute>
+        </xpath>
+        <xpath expr="//div[@id='div_country']" position="attributes">
+            <attribute name="t-att-style">shop_hide_country and 'display: none'</attribute>
+        </xpath>
+        <xpath expr="//div[@id='div_city']" position="attributes">
+            <attribute name="t-att-style">shop_city_select_active and 'display: none'</attribute>
+        </xpath>
+        <xpath expr="//div[@id='div_state']" position="after">
+            <!-- Evita que se vea un instante el selector de ciudad de otra localización
+                 (p. ej. l10n_co_edi_website_sale) antes de que el JS lo retire. -->
+            <style t-if="shop_city_select_enabled">#div_city_id { display: none !important; }</style>
+            <div t-if="shop_city_select_enabled" id="div_shop_city_id" class="col-lg-6 mb-2"
+                 t-att-style="not shop_city_select_active and 'display: none'">
+                <label class="col-form-label" for="o_shop_city_id">Municipio</label>
+                <select id="o_shop_city_id" name="city_id" class="form-select o_shop_city_select"
+                        t-att-disabled="not state_id and 'disabled'">
+                    <option value="">Municipio...</option>
+                    <t t-foreach="shop_state_cities" t-as="c">
+                        <option t-att-value="c.id" t-att-selected="c == shop_selected_city">
+                            <t t-out="c.name"/>
+                        </option>
+                    </t>
+                </select>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- Paso de envío: mensaje claro cuando el municipio no tiene cobertura. -->
+    <template id="delivery_form" inherit_id="website_sale.delivery_form" name="Mensaje de municipio sin cobertura">
+        <xpath expr="//div[hasclass('alert-warning')]" position="replace">
+            <div t-else="" class="alert alert-warning o_shop_no_coverage">
+                <t t-set="shop_no_coverage_partner" t-value="order and order.partner_shipping_id"/>
+                <t t-if="shop_no_coverage_partner and shop_no_coverage_partner.city_id">
+                    <strong>
+                        Aún no realizamos envíos a
+                        <t t-out="shop_no_coverage_partner.city_id.name"/>
+                        (<t t-out="shop_no_coverage_partner.city_id.state_id.name"/>).
+                    </strong>
+                    <div>Puedes usar otra dirección de entrega en un municipio con cobertura.</div>
+                    <a class="btn btn-sm btn-outline-secondary mt-2"
+                       t-attf-href="/shop/address?partner_id=#{shop_no_coverage_partner.id}&amp;address_type=delivery">
+                        Cambiar dirección
+                    </a>
+                </t>
+                <t t-else="">
+                    <strong>No suitable delivery method could be found.</strong>
+                </t>
+            </div>
+        </xpath>
+    </template>
+
+</odoo>
