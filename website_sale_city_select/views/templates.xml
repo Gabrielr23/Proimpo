@@ -5,6 +5,8 @@
     <template id="address" inherit_id="website_sale.address" name="Selector de municipio">
         <xpath expr="//form[hasclass('checkout_autoformat')]" position="attributes">
             <attribute name="t-att-data-shop-city-select">shop_city_select_enabled and '1' or None</attribute>
+            <attribute name="t-att-data-shop-allowed-states">shop_allowed_state_ids</attribute>
+            <attribute name="t-att-data-shop-allowed-cities">shop_allowed_city_ids</attribute>
         </xpath>
         <xpath expr="//div[@id='div_country']" position="attributes">
             <attribute name="t-att-style">shop_hide_country and 'display: none'</attribute>

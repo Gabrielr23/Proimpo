@@ -31,6 +31,7 @@ websiteSaleAddress.include({
         const def = this._super(...arguments);
         if (this.shopCitySelect) {
             this.shopCityElement = this.addressForm.querySelector("select.o_shop_city_select");
+            this._shopSetupCoverageFilter();
             // Estado inicial según el servidor (la actualización por país llega con retardo).
             this.shopCityActive = Boolean(
                 this.shopCityElement && this.shopCityElement.parentElement.style.display !== "none"
@@ -59,6 +60,8 @@ websiteSaleAddress.include({
         }
         const data = await rpc(`/shop/country_info/${countryId}`, { address_type: this.addressType });
         this.shopCityActive = Boolean(data.shop_city_select);
+        // Los departamentos del país recién elegido ya se cargaron: aplicar la cobertura.
+        (this.shopPruners || []).forEach((apply) => apply());
         const cityInput = this.addressForm.city;
         if (this.shopCityActive) {
             if (cityInput) {
@@ -108,6 +111,48 @@ websiteSaleAddress.include({
     },
 
     /**
+     * Solo departamentos y municipios con cobertura (direcciones de entrega).
+     * El servidor ya pinta las listas filtradas; además se podan las opciones que
+     * agregue después cualquier otro código (p. ej. al cambiar de país, o la
+     * localización colombiana de Enterprise, que recarga todas las ciudades).
+     */
+    _shopSetupCoverageFilter() {
+        const parse = (value) => (value ? new Set(JSON.parse(value).map(String)) : null);
+        this.shopAllowedStates = parse(this.addressForm.dataset.shopAllowedStates);
+        this.shopAllowedCities = parse(this.addressForm.dataset.shopAllowedCities);
+        const prune = (select, allowed, onlyWhenActive) => {
+            if (!select || !allowed) {
+                return;
+            }
+            const apply = () => {
+                if (onlyWhenActive && !this.shopCityActive) {
+                    return;
+                }
+                [...select.options].forEach((option) => {
+                    if (option.value && !allowed.has(option.value)) {
+                        option.remove();
+                    }
+                });
+            };
+            apply();
+            this.shopPruners = this.shopPruners || [];
+            this.shopPruners.push(apply);
+            this.shopObservers = this.shopObservers || [];
+            const observer = new MutationObserver(apply);
+            observer.observe(select, { childList: true });
+            this.shopObservers.push(observer);
+        };
+        // Los departamentos se podan solo para países con municipios del maestro.
+        prune(this.addressForm.state_id, this.shopAllowedStates, true);
+        prune(this.shopCityElement, this.shopAllowedCities, false);
+    },
+
+    destroy() {
+        (this.shopObservers || []).forEach((observer) => observer.disconnect());
+        this._super(...arguments);
+    },
+
+    /**
      * Recarga los municipios del departamento seleccionado.
      */
     async _shopLoadCities() {
@@ -119,7 +164,9 @@ websiteSaleAddress.include({
             select.disabled = true;
             return;
         }
-        const data = await rpc(`/shop/city_select/state_cities/${stateId}`, {});
+        const data = await rpc(`/shop/city_select/state_cities/${stateId}`, {
+            covered_only: Boolean(this.shopAllowedCities),
+        });
         data.cities.forEach(([id, name]) => select.appendChild(new Option(name, id)));
         select.disabled = false;
     },

@@ -1,6 +1,6 @@
 {
     'name': 'Restricción de envío por municipio',
-    'version': '18.0.1.0.0',
+    'version': '18.0.1.0.1',
     'summary': 'Limita los métodos de envío a municipios (res.city) específicos.',
     'description': """
 Agrega el campo «Municipios» a los métodos de envío (pestaña Disponibilidad).

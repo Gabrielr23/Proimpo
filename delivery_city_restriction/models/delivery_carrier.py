@@ -63,7 +63,8 @@ class DeliveryCarrier(models.Model):
             if lines:
                 carrier.city_overlap_warning = _(
                     "Estos municipios también están en otros métodos publicados en el mismo sitio. "
-                    "El cliente verá ambos métodos para esas direcciones:\n%s",
+                    "Si el sitio usa «Un solo método por municipio», se ofrecerá el de mayor "
+                    "prioridad (menor secuencia); si no, el cliente verá ambos:\n%s",
                     '\n'.join(lines),
                 )
 

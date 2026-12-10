@@ -10,6 +10,14 @@
                 <setting id="shop_city_select_setting"
                          help="El cliente elige Departamento y luego Municipio de una lista (maestro de ciudades). El municipio es obligatorio; el código postal, opcional.">
                     <field name="shop_city_select"/>
+                    <div class="mt-2" invisible="not shop_city_select">
+                        <field name="shop_city_select_covered_only" class="oe_inline"/>
+                        <label for="shop_city_select_covered_only" class="o_light_label"/>
+                    </div>
+                    <div invisible="not shop_city_select">
+                        <field name="shop_single_method_per_city" class="oe_inline"/>
+                        <label for="shop_single_method_per_city" class="o_light_label"/>
+                    </div>
                 </setting>
                 <setting id="shop_international_shipping_setting"
                          help="Apagado: el campo País no se muestra y las direcciones quedan en el país de la compañía del sitio.">

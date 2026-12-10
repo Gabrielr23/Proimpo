@@ -105,3 +105,36 @@ registry.category("web_tour.tours").add("website_sale_city_select_international"
         checkOrder(["div_country", "div_state", "div_shop_city_id", "div_zip"]),
     ],
 });
+
+function checkOptions(selector, expected, forbidden) {
+    return {
+        content: `Opciones de ${selector}`,
+        trigger: `${selector}`,
+        run: function () {
+            const labels = [...this.anchor.options].map((o) => o.text.trim());
+            const missing = expected.filter((l) => !labels.some((x) => x.startsWith(l)));
+            const extra = forbidden.filter((l) => labels.some((x) => x.startsWith(l)));
+            if (missing.length || extra.length) {
+                throw new Error(`Faltan: ${missing} | Sobran: ${extra} | Lista: ${labels.join(", ")}`);
+            }
+        },
+    };
+}
+
+registry.category("web_tour.tours").add("website_sale_city_select_coverage", {
+    // Sin «url»: se abre la URL que indica la prueba (formulario de la dirección de entrega).
+    steps: () => [
+        { content: "Formulario de entrega", trigger: "form.checkout_autoformat:has(input[name='address_type'][value='delivery'])" },
+        checkOptions("select[name='state_id']", ["Valle Cob"], ["Antioquia Cob"]),
+        { trigger: "select[name='state_id']", run: "selectByLabel Valle Cob" },
+        { trigger: "select.o_shop_city_select:enabled:not(:has(option[value='']:only-child))" },
+        checkOptions("select.o_shop_city_select", ["Cali Cob", "Tulua Cob"], ["Buenaventura Cob", "Medellin Cob"]),
+        { trigger: "select.o_shop_city_select", run: "selectByLabel Cali Cob" },
+        { trigger: "input[name='name']", run: "edit Cliente Cob" },
+        { trigger: "input[name='email']", run: "edit cliente.cob@example.com" },
+        { trigger: "input[name='phone']", run: "edit 3001234567" },
+        { trigger: "input[name='street']", run: "edit Calle 5 # 1-2" },
+        { trigger: "#save_address", run: "click", expectUnloadPage: true },
+        { trigger: "body:not(:has(.is-invalid))" },
+    ],
+});
