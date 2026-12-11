@@ -1,6 +1,6 @@
 {
     'name': 'eCommerce: ocultar productos sin stock',
-    'version': '18.0.1.4.0',
+    'version': '18.0.1.4.1',
     'summary': 'Oculta de la tienda los productos sin stock (configurable por sitio web)',
     'description': """
 Oculta de la tienda los productos sin stock. Se activa por sitio web en
