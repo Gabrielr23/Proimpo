@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.website.sale.hide.out.of.stock</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="website_sale_stock.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@id='website_warehouse_setting']" position="after">
+                <div class="row mt16" id="hide_out_of_stock_products_setting"
+                     title="Oculta de la tienda los productos almacenables sin stock en el almacén del sitio web (o en todos los almacenes de la compañía si no tiene uno asignado). Si el producto no tiene 'Continuar vendiendo', su página responde 'Página no encontrada'.">
+                    <div class="col-12">
+                        <field name="website_hide_out_of_stock_products" class="w-auto"/>
+                        <label for="website_hide_out_of_stock_products" string="Ocultar productos sin stock" class="o_light_label"/>
+                        <div class="text-muted small">
+                            Oculta de la tienda los productos sin stock y los muestra de nuevo cuando entra inventario. Usa el almacén de este sitio o, si no tiene, todos los de la compañía.
+                        </div>
+                    </div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
