@@ -1,0 +1,38 @@
+# -*- coding: utf-8 -*-
+
+{
+    "name": "Localización Contable — República Dominicana",
+    "summary": "Localización y Base Contable Fiscal para la República Dominicana (Norma 06-18)",
+    "description": """Este módulo es la base contable requerida para la República Dominicana.
+        Dirección de Impuestos Internos en la República Dominicana.""",
+    "author": "SERVICIOS NEXPRINT, ELABORADO POR ING. MARY DEL VILLAR SAEZ",
+    "website": "https://www.gruponexprint.com",
+    "category": "Localization",
+    "license": "LGPL-3",
+    "version": "18.0.1.1.2",
+    "images": ["static/description/banner.png"],
+    "depends": ["l10n_do", "account_debit_note"],
+    "data": [
+        "security/res_groups.xml",
+        "security/ir.model.access.csv",
+        "data/l10n_latam.document.type.csv",
+        "data/ir_cron_data.xml",
+        "wizard/account_move_reversal_views.xml",
+        "views/account_move_tax_views.xml",
+        "views/account_tax_views.xml",
+        "wizard/account_debit_note_views.xml",
+        "wizard/account_move_cancel_views.xml",
+        "wizard/account_fiscal_sequence_validate_wizard_views.xml",
+        "views/account_fiscal_sequence_views.xml",
+        "views/res_config_settings_view.xml",
+        "views/account_move_views.xml",
+        "views/account_move_line_view.xml",
+        "views/res_partner_views.xml",
+        "views/res_company_views.xml",
+        "views/account_journal_views.xml",
+        "views/l10n_latam_document_type_views.xml",
+        "views/report_templates.xml",
+        "views/account_report.xml",
+        "views/report_invoice.xml",
+    ],
+}
