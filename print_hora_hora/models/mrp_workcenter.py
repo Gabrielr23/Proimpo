@@ -35,14 +35,24 @@ def rangos_horas(inicio, fin):
         siguiente = min(int(actual) + 1, fin)
         etiquetas.append("%s–%s" % (_hhmm(actual), _hhmm(siguiente)))
         actual = siguiente
+    # Hora extra: las columnas que sobran siguen con las horas de después
+    # del turno, marcadas con + (15-12-2026).
     while len(etiquetas) < COLUMNAS:
-        etiquetas.append("—")
+        siguiente = int(actual) + 1
+        etiquetas.append("+%s–%s" % (_hhmm(actual % 24), _hhmm(siguiente % 24)))
+        actual = siguiente
     return etiquetas
 
 
 class MrpWorkcenter(models.Model):
     _inherit = 'mrp.workcenter'
 
+    hh_tipo_operacion = fields.Selection([
+        ('automatica', "Automática"),
+        ('semiautomatica', "Semiautomática"),
+        ('manual', "Manual"),
+    ], string="Tipo de operación", help="Automática: la máquina tiene contador y la hoja hora a hora imprime "
+       "Contador al iniciar / al terminar. Semiautomática y manual: no se imprime.")
     hh_prefijo = fields.Char(
         string="Prefijo de la hoja hora a hora",
         help="Prefijo del consecutivo de las hojas de esta máquina, por "

@@ -136,15 +136,27 @@ class ReportHojaHora(models.AbstractModel):
             if tipo not in cache:
                 cache[tipo] = self._catalogo(tipo)
             averias, planeadas, paradas = cache[tipo]
-            hoja.sudo().mapa_codigos = json.dumps({
-                'v': 1, 'tipo': tipo,
+            # v2 (1.6.1): guarda también las horas de cada columna, tal como
+            # salen impresas, para que la app no las tome del calendario de
+            # hoy (puede haber cambiado desde que se imprimió la hoja).
+            filas = wc._hh_filas_horas()
+            mapa = {
+                'v': 2, 'tipo': tipo,
+                'turnos': {str(n): list(ini_fin) for n, ini_fin in wc._hh_turnos().items()},
+                'columnas': {str(i): etiquetas for i, (_t, etiquetas) in enumerate(filas, start=1)},
                 'averias': averias, 'planeadas': planeadas, 'paradas': paradas,
-            }, ensure_ascii=False)
+            }
+            hoja.sudo().mapa_codigos = json.dumps(mapa, ensure_ascii=False)
         param = self.env['ir.config_parameter'].sudo()
         op = ''
+        bo = ''
         producto = ''
         if hoja.production_id:
-            op = ''.join(ch for ch in (hoja.production_id.name or '').split('/')[-1] if ch.isdigit())
+            ultimo = (hoja.production_id.name or '').split('/')[-1]
+            # WH/MO/48079-002: 48079 es la OP y 002 el parcial (backorder).
+            base, _guion, parcial = ultimo.partition('-')
+            op = ''.join(ch for ch in base if ch.isdigit())
+            bo = ''.join(ch for ch in parcial if ch.isdigit())
             producto = hoja.production_id.product_id.display_name or ''
         fecha = hoja.fecha
         cantidad, und_hora, und_turno = self._metas(hoja)
@@ -152,12 +164,22 @@ class ReportHojaHora(models.AbstractModel):
         # Alto de las filas para usar toda la hoja carta sin pasarse:
         # más alto = más espacio para escribir. Entre 5,5 y 8 mm.
         alto_av = max(5.4, min(8.0, 146.0 / max(len(averias), 1)))
-        alto_par = max(5.2, min(8.0, 156.0 / max(len(planeadas) + len(paradas), 1)))
+        # 1.6.0: el reverso suma Total del turno y, en CID, los parámetros de setup.
+        espacio = 160.0 - (24.0 if self.SETUP_CAMPOS.get(tipo) else 0.0)
+        alto_par = max(5.0, min(8.0, espacio / max(len(planeadas) + len(paradas), 1)))
         return {
             'alto_av': '%.1fmm' % alto_av,
             # Códigos largos (CID01, PSL01) no caben en 7 mm y se parten en dos renglones.
             'ancho_cod': 7 if max([len(x[0]) for x in averias + planeadas + paradas] or [0]) <= 3 else 11,
             'alto_par': '%.1fmm' % alto_par,
+            # Cajitas de hora: tan altas como deje la fila (máx. 6 mm).
+            'alto_cc': '%.1fmm' % max(4.4, min(6.0, alto_par - 1.0)),
+            # Observaciones: 22 mm más lo que sobre del reverso.
+            'alto_obs': '%.0fmm' % (22.0 + max(0.0, espacio - alto_par * max(len(planeadas) + len(paradas), 1))
+                                     + (0.0 if (wc.hh_tipo_operacion == 'automatica' or tipo in ('inyectoras', 'sopladoras')) else 6.0)),
+            'ancho_fin': 6 if max([len(x[0]) for x in planeadas + paradas] or [0]) <= 3 else 8.5,
+            'ancho_nom': 74 - (7 if max([len(x[0]) for x in averias + planeadas + paradas] or [0]) <= 3 else 11)
+                         - (6 if max([len(x[0]) for x in planeadas + paradas] or [0]) <= 3 else 8.5),
             'ct': wc.name,
             'numero': hoja.name,
             'tipo_nombre': dict(hoja._fields['tipo_centro_trabajo']._description_selection(self.env)).get(tipo, '') or '',
@@ -166,20 +188,31 @@ class ReportHojaHora(models.AbstractModel):
             'mes': fecha.strftime('%m') if fecha else '',
             'anio': (fecha or hoja.impresa_el or hoja.create_date).strftime('%Y'),
             'op': list(op[-5:].rjust(5)) if op else [''] * 5,
+            'bo': list(bo[-3:].rjust(3, '0')) if bo else [''] * 3,
             'operacion': hoja.workorder_id.name or '',
             'producto': producto,
             'cantidad': cantidad,
             'und_hora': und_hora,
             'und_turno': und_turno,
-            'filas_horas': wc._hh_filas_horas(),
+            # Reimpresión: las horas guardadas en el mapa (v2); hojas v1, las de hoy.
+            'filas_horas': ([("Turno %s" % n, mapa['columnas'][str(n)]) for n in (1, 2, 3)]
+                            if mapa.get('columnas') else wc._hh_filas_horas()),
             'averias': averias,
             'planeadas': planeadas,
             'paradas': paradas,
-            'contador': param.get_param('print_hora_hora.mostrar_contador', 'True') == 'True',
+            'contador': wc.hh_tipo_operacion == 'automatica',
+            'setup_campos': self.SETUP_CAMPOS.get(tipo, []),
             'peso_purga': tipo in ('inyectoras', 'sopladoras'),
             'qr_f': self._qr('%s-F' % hoja.name) if mostrar_qr else '',
             'qr_r': self._qr('%s-R' % hoja.name) if mostrar_qr else '',
         }
+
+    # Parámetros de configuración que se anotan al hacer el setup, por tipo de
+    # centro (prototipo 15-12: CID). Más adelante salen de la ficha técnica.
+    SETUP_CAMPOS = {
+        'cid': ["Perfil asignado", "Resolución", "Altura eje Z", "Pasos de impresión",
+                "Metros", "H/F sellado", "H/F cortado"],
+    }
 
     @api.model
     def _get_report_values(self, docids, data=None):
@@ -192,3 +225,4 @@ class ReportHojaHora(models.AbstractModel):
             'docs': hojas,
             'datos': datos,
         }
+

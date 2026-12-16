@@ -21,6 +21,7 @@
             .hh .grid th.t { text-align: left; font-size: 7.2pt; }
             .hh .grid td.cod { text-align: center; white-space: nowrap; font-weight: bold; font-size: 7.6pt; }
             .hh .grid td.cod2 { text-align: center; white-space: nowrap; font-weight: bold; font-size: 6.8pt; }
+            .hh .grid tr.r td.cod2 { font-size: 5.8pt; padding: 0; }
             .hh .grid tr.z td { background-color: #ececec; }
             .hh .grid td { vertical-align: middle; }
             .hh .grid th.col { font-size: 6.5pt; font-weight: bold; height: 2.8mm; line-height: 1; padding: 0; color: #444; }
@@ -37,6 +38,8 @@
             .hh .grid tbody td { border-color: #8c8c8c; }
             .hh .grid tbody td.cod, .hh .grid tbody td.nom, .hh .grid tbody td.cod2, .hh .grid tr.sec td { border-color: #000; }
             .hh .grid tr.colrep td { font-weight: bold; font-size: 6.5pt; text-align: center; height: 2.8mm; line-height: 1; padding: 0; color: #444; border-color: #8c8c8c; }
+            .hh .grid td.vb { border-left: 1px solid #000; }
+            .hh .grid tr.r td.nom { font-size: 7pt; white-space: normal; line-height: 1.0; padding: 0 0.8mm; }
             .hh .mk { display: block; width: 4mm; height: 4mm; background-color: #000; }
             .hh table.marcas td { border: 0; padding: 0; }
         </style>
@@ -47,7 +50,7 @@
             <td style="width: 6mm;"><span class="mk"/></td>
             <td style="width: 31mm; font-weight: bold; font-size: 14pt; letter-spacing: 1px; white-space: nowrap;">PROIMPO</td>
             <td style="font-weight: bold; font-size: 9pt; line-height: 1.15;"><t t-out="titulo"/></td>
-            <td style="width: 52mm; text-align: right; font-size: 7.6pt;">FTO-IN-002 · v5<br/>Hoja N.º <b style="font-size: 11pt;"><t t-out="d['numero']"/>-<t t-out="cara"/></b><br/><span style="font-size: 7pt;">Formato: <t t-out="d['tipo_nombre']"/></span></td>
+            <td style="width: 52mm; text-align: right; font-size: 7.6pt;">FTO-IN-002 · v5<br/>Hoja N.º <b t-att-style="'font-size: %s; white-space: nowrap;' % ('11pt' if len(d['numero']) &lt;= 13 else '9pt')"><t t-out="d['numero']"/>-<t t-out="cara"/></b><br/><span style="font-size: 7pt;">Formato: <t t-out="d['tipo_nombre']"/></span></td>
             <td t-if="qr" style="width: 17mm; text-align: right;">
                 <img t-att-src="qr" style="width: 15mm; height: 15mm;"/>
             </td>
@@ -118,9 +121,9 @@
                     </table>
                     <table class="marco" style="border-top: 0;">
                         <tr>
-                            <td style="width: 46mm; vertical-align: middle; white-space: nowrap; border-top: 0;">
+                            <td style="width: 68mm; vertical-align: middle; white-space: nowrap; border-top: 0;">
                                 <b style="font-size: 10pt;">OP <span class="ast">*</span></b>
-                                <t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="5"/><t t-set="valores" t-value="d['op']"/></t>
+                                <t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="5"/><t t-set="valores" t-value="d['op']"/></t><span class="sep">-</span><t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="3"/><t t-set="valores" t-value="d['bo']"/></t>
                             </td>
                             <td style="border-top: 0;">
                                 <div class="lbl">Producto<t t-if="d['operacion']"> · <t t-out="d['operacion']"/></t></div>
@@ -156,7 +159,7 @@
                             <tr style="height: 7mm;"><td colspan="2" style="font-weight: bold; font-size: 9.5pt; border-top: 2px solid #000;">PIEZAS BUENAS</td>
                                 <t t-foreach="range(9)" t-as="i"><td style="border-top: 2px solid #000;"/></t><td class="cod2" style="border-top: 2px solid #000;">B</td></tr>
                             <tr class="f"><td colspan="2"><b>No operó esta hora (X)</b></td><t t-foreach="range(9)" t-as="i"><td/></t><td class="cod2">NO</td></tr>
-                            <tr class="sec"><td colspan="12">AVERÍAS · número de piezas malas en la fila de su código</td></tr>
+                            <tr class="sec"><td colspan="7">AVERÍAS · número de piezas malas en la fila de su código</td><td colspan="5" style="text-align: right; font-size: 7.6pt; white-space: nowrap;">Vo. Bo. calidad <span style="display: inline-block; width: 30mm; border-bottom: 1px solid #000; height: 3.5mm;"/></td></tr>
                             <tr class="colrep"><td colspan="2" style="text-align: left; padding-left: 1mm;">Col.</td><t t-foreach="range(1, 10)" t-as="c"><td t-out="c"/></t><td/></tr>
                             <t t-foreach="d['averias']" t-as="a">
                                 <tr t-att-class="'f z' if a_index % 2 else 'f'"><td class="cod" t-att-style="'height: %s;' % d['alto_av']" t-out="a[0]"/><td class="nom" t-out="a[1]"/><t t-foreach="range(9)" t-as="i"><td/></t><td class="cod2" t-out="a[0]"/></tr>
@@ -172,56 +175,65 @@
                     <t t-set="titulo">REGISTRO HORA A HORA · Paradas y cierre · <t t-out="d['ct']"/></t>
                     <t t-set="qr" t-value="d['qr_r']"/>
                     <t t-set="cara">R</t>
+                    <style t-out="'.hh .cc { height: %s; }' % d['alto_cc']"/>
                     <t t-call="print_hora_hora.report_hoja_encabezado"/>
                     <div class="reg">
-                        <b>Formato 24h.</b>&#160;En la fila del motivo escriba la hora en que paró y la hora en que arrancó la máquina: 2:35 de la tarde se escribe 14:35; 9:10 de la noche, 21:10. Si el mismo motivo se repite en el turno, use la 2.ª vez; si pasa una 3.ª vez, anótela en observaciones. <b>Paradas de menos de 5 minutos no se escriben.</b>&#160;No calcule minutos: Odoo los calcula.
+                        <b>Formato 24h</b>&#160;(2:35 de la tarde = 14:35). En la fila del motivo escriba la hora en que paró y en que arrancó. Si el motivo se repite, use la 2.ª vez; la 3.ª va en observaciones. No escriba paradas de menos de 5 minutos.
+                        <b>Falla:</b>&#160;cuando mantenimiento entregue la máquina, espere 15 min. Si funciona, escriba Arrancó; si no, llame otra vez al técnico y la parada sigue abierta.
                     </div>
                     <table class="grid" style="margin-top: 1.6mm;">
                         <colgroup>
-                            <col t-att-style="'width: %smm;' % d['ancho_cod']"/><col style="width: 58mm;"/>
-                            <t t-foreach="range(4)" t-as="c"><col style="width: 27mm;"/></t>
-                            <col t-att-style="'width: %smm;' % d['ancho_cod']"/>
+                            <col t-att-style="'width: %smm;' % d['ancho_cod']"/><col t-att-style="'width: %smm;' % d['ancho_nom']"/>
+                            <col style="width: 26.5mm;"/><col style="width: 26.5mm;"/><col style="width: 9mm;"/>
+                            <col style="width: 26.5mm;"/><col style="width: 26.5mm;"/><col style="width: 9mm;"/>
+                            <col t-att-style="'width: %smm;' % d['ancho_fin']"/>
                         </colgroup>
                         <thead>
                             <tr>
                                 <th class="t par" colspan="2" rowspan="2">Código y motivo</th>
-                                <th class="par" colspan="2">1.ª vez</th><th class="par" colspan="2">2.ª vez</th>
+                                <th class="par" colspan="3">1.ª vez</th><th class="par" colspan="3">2.ª vez</th>
                                 <th rowspan="2"/>
                             </tr>
                             <tr>
-                                <th>Paró (24h)</th><th>Arrancó (24h)</th><th>Paró (24h)</th><th>Arrancó (24h)</th>
+                                <th>Paró (24h)</th><th>Arrancó (24h)</th><th style="font-size: 6.4pt; line-height: 1;">Vo. Bo.<br/>Mtto.</th><th>Paró (24h)</th><th>Arrancó (24h)</th><th style="font-size: 6.4pt; line-height: 1;">Vo. Bo.<br/>Mtto.</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr class="sec" t-if="d['planeadas']"><td colspan="7">PARADAS PLANEADAS</td></tr>
+                            <tr class="sec" t-if="d['planeadas']"><td colspan="9">PARADAS PLANEADAS</td></tr>
                             <t t-foreach="d['planeadas']" t-as="p">
-                                <tr t-att-class="'r z' if p_index % 2 else 'r'"><td class="cod" t-att-style="'height: %s;' % d['alto_par']" t-out="p[0]"/><td class="nom" t-out="p[1]"/><td class="hm"><span class="cc"/><span class="cc"/><span class="cs">:</span><span class="cc"/><span class="cc"/></td><td class="hm"><span class="cc"/><span class="cc"/><span class="cs">:</span><span class="cc"/><span class="cc"/></td><td class="hm"><span class="cc"/><span class="cc"/><span class="cs">:</span><span class="cc"/><span class="cc"/></td><td class="hm"><span class="cc"/><span class="cc"/><span class="cs">:</span><span class="cc"/><span class="cc"/></td><td class="cod2" t-out="p[0]"/></tr>
+                                <tr t-att-class="'r z' if p_index % 2 else 'r'"><td class="cod" t-att-style="'height: %s;' % d['alto_par']" t-out="p[0]"/><td class="nom" t-out="p[1]"/><td class="hm"><span class="cc"/><span class="cc"/><span class="cs">:</span><span class="cc"/><span class="cc"/></td><td class="hm"><span class="cc"/><span class="cc"/><span class="cs">:</span><span class="cc"/><span class="cc"/></td><td class="vb"/><td class="hm"><span class="cc"/><span class="cc"/><span class="cs">:</span><span class="cc"/><span class="cc"/></td><td class="hm"><span class="cc"/><span class="cc"/><span class="cs">:</span><span class="cc"/><span class="cc"/></td><td class="vb"/><td class="cod2" t-out="p[0]"/></tr>
                             </t>
-                            <tr class="sec"><td colspan="7">PARADAS NO PLANEADAS</td></tr>
+                            <tr class="sec"><td colspan="9">PARADAS NO PLANEADAS</td></tr>
                             <t t-foreach="d['paradas']" t-as="p">
-                                <tr t-att-class="'r z' if p_index % 2 else 'r'"><td class="cod" t-att-style="'height: %s;' % d['alto_par']" t-out="p[0]"/><td class="nom" t-out="p[1]"/><td class="hm"><span class="cc"/><span class="cc"/><span class="cs">:</span><span class="cc"/><span class="cc"/></td><td class="hm"><span class="cc"/><span class="cc"/><span class="cs">:</span><span class="cc"/><span class="cc"/></td><td class="hm"><span class="cc"/><span class="cc"/><span class="cs">:</span><span class="cc"/><span class="cc"/></td><td class="hm"><span class="cc"/><span class="cc"/><span class="cs">:</span><span class="cc"/><span class="cc"/></td><td class="cod2" t-out="p[0]"/></tr>
+                                <tr t-att-class="'r z' if p_index % 2 else 'r'"><td class="cod" t-att-style="'height: %s;' % d['alto_par']" t-out="p[0]"/><td class="nom" t-out="p[1]"/><td class="hm"><span class="cc"/><span class="cc"/><span class="cs">:</span><span class="cc"/><span class="cc"/></td><td class="hm"><span class="cc"/><span class="cc"/><span class="cs">:</span><span class="cc"/><span class="cc"/></td><td class="vb"/><td class="hm"><span class="cc"/><span class="cc"/><span class="cs">:</span><span class="cc"/><span class="cc"/></td><td class="hm"><span class="cc"/><span class="cc"/><span class="cs">:</span><span class="cc"/><span class="cc"/></td><td class="vb"/><td class="cod2" t-out="p[0]"/></tr>
                             </t>
                         </tbody>
                     </table>
                     <table class="marcas" style="margin-top: 1mm;"><tr><td style="height: 4mm;"><span class="mk" style="float: left;"/><span class="mk" style="float: right;"/></td></tr></table>
 
-                    <div class="reg">
-                        <b>AL TERMINAR · cuente las cajas</b>&#160;(no multiplique): Cajas llenas
+                    <div class="reg" t-if="d['setup_campos']">
+                        <b>PARÁMETROS DE CONFIGURACIÓN</b>&#160;(anótelos al hacer el setup; quien tome la máquina la deja igual)
+                        <table style="margin-top: 1mm;"><tr>
+                            <t t-foreach="d['setup_campos']" t-as="sc">
+                                <td style="border: 0; padding: 0.8mm 1mm 0.8mm 0; white-space: nowrap; font-size: 7.6pt;"><t t-out="sc"/><br/><span style="display: inline-block; width: 22mm; height: 5mm; border-bottom: 1px solid #000;"/></td>
+                            </t>
+                        </tr></table>
+                        <div style="margin-top: 0.8mm; font-size: 7.6pt;">Limpio:&#160;&#9744; Sí&#160;&#160;&#9744; No</div>
+                    </div>
+                                        <div class="reg">
+                        <b>AL TERMINAR · cajas</b>&#160;(no multiplique): Cajas llenas
                         <t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="3"/><t t-set="valores" t-value="[]"/></t>
                         Piezas por caja <t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="4"/><t t-set="valores" t-value="[]"/></t>
                         Sueltas <t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="4"/><t t-set="valores" t-value="[]"/></t>
-                        <div style="margin-top: 1.4mm;">
-                            <t t-if="d['contador']"><b>Contador</b>&#160;(si tiene) · al iniciar
-                                <t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="7"/><t t-set="valores" t-value="[]"/></t>
-                                al terminar <t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="7"/><t t-set="valores" t-value="[]"/></t></t>
-                        </div>
-                        <div t-if="d['peso_purga']" style="margin-top: 1.4mm;">
-                            <t><b>Peso tortas y purgas (kg)</b>
-                                <t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="3"/><t t-set="valores" t-value="[]"/></t><span class="sep">,</span><t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="1"/><t t-set="valores" t-value="[]"/></t></t>
+                        <div t-if="d['contador'] or d['peso_purga']" style="margin-top: 1.4mm; white-space: nowrap;">
+                            <t t-if="d['contador']"><b>Contador</b>&#160;inicio <t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="6"/><t t-set="valores" t-value="[]"/></t>
+                                fin <t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="6"/><t t-set="valores" t-value="[]"/></t></t>
+                            <t t-if="d['peso_purga']"><b t-att-style="'margin-left: 3mm;' if d['contador'] else ''">Torta kg</b>&#160;<t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="3"/><t t-set="valores" t-value="[]"/></t><span class="sep">,</span><t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="1"/><t t-set="valores" t-value="[]"/></t>
+                                <b style="margin-left: 3mm;">Purga kg</b>&#160;<t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="3"/><t t-set="valores" t-value="[]"/></t><span class="sep">,</span><t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="1"/><t t-set="valores" t-value="[]"/></t></t>
                         </div>
                     </div>
 
-                    <table class="marco" style="margin-top: 1.6mm;"><tr style="height: 14mm;">
+                    <table class="marco" style="margin-top: 1.6mm;"><tr t-att-style="'height: %s;' % d['alto_obs']">
                         <td style="width: 50%;"><b>Observaciones</b>&#160;(qué pasó, en pocas palabras)</td>
                         <td style="width: 22%;"><b>Firma del operario</b></td>
                         <td><b>Vo. Bo. supervisor</b><br/><span class="lbl">&#9744; Cada hora tiene piezas o parada</span></td>
