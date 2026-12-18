@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- noupdate: una actualización del módulo no pisa lo configurado. -->
+<odoo noupdate="1">
+    <!-- Con menos de 32 caracteres la API queda apagada (503). -->
+    <record id="param_token" model="ir.config_parameter">
+        <field name="key">mrp_seguimiento_api.token</field>
+        <field name="value">DESACTIVADA</field>
+    </record>
+    <!-- Login del usuario de Odoo que firma las líneas. -->
+    <record id="param_usuario" model="ir.config_parameter">
+        <field name="key">mrp_seguimiento_api.usuario</field>
+        <field name="value">SIN_CONFIGURAR</field>
+    </record>
+    <!-- 1 = termino_op cierra la operación aunque falten buenas. -->
+    <record id="param_terminar_con_faltante" model="ir.config_parameter">
+        <field name="key">mrp_seguimiento_api.terminar_con_faltante</field>
+        <field name="value">0</field>
+    </record>
+</odoo>
