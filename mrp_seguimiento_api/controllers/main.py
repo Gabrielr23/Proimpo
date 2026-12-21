@@ -30,8 +30,8 @@ class SeguimientoTiempoApi(http.Controller):
             # Todo o nada: si algo falla se deshace lo ya escrito.
             with env.cr.savepoint():
                 respuesta = env['mrp.seguimiento.api']._cargar(datos)
-            _logger.info("API seguimiento: referencia %s, OT %s, %s líneas",
-                         respuesta['referencia'], respuesta['orden_trabajo']['id'],
+            _logger.info("API seguimiento: hoja %s %s, %s líneas",
+                         respuesta['hoja']['numero'], respuesta['hoja']['estado'],
                          len(respuesta['lineas']))
             return request.make_json_response(respuesta, status=201)
         except ApiError as error:
