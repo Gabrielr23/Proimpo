@@ -50,7 +50,7 @@
             <td style="width: 6mm;"><span class="mk"/></td>
             <td style="width: 31mm; font-weight: bold; font-size: 14pt; letter-spacing: 1px; white-space: nowrap;">PROIMPO</td>
             <td style="font-weight: bold; font-size: 9pt; line-height: 1.15;"><t t-out="titulo"/></td>
-            <td style="width: 52mm; text-align: right; font-size: 7.6pt;">FTO-IN-002 · v5<br/>Hoja N.º <b t-att-style="'font-size: %s; white-space: nowrap;' % ('11pt' if len(d['numero']) &lt;= 13 else '9pt')"><t t-out="d['numero']"/>-<t t-out="cara"/></b><br/><span style="font-size: 7pt;">Formato: <t t-out="d['tipo_nombre']"/></span></td>
+            <td style="width: 52mm; text-align: right; font-size: 7.6pt;">FTO-IN-002 · v5<br/>Hoja N.º <b t-att-style="'font-size: %s; white-space: nowrap;' % ('11pt' if len(d['numero']) &lt;= 13 else '9pt')"><t t-out="d['numero']"/>-<t t-out="cara"/></b><br/><span style="font-size: 7pt;">Formato: <t t-out="d['tipo_nombre']"/> · ID <b style="font-size: 8pt;" t-out="d['hoja_id']"/></span></td>
             <td t-if="qr" style="width: 17mm; text-align: right;">
                 <img t-att-src="qr" style="width: 15mm; height: 15mm;"/>
             </td>
@@ -105,13 +105,11 @@
                         <tr>
                             <td style="vertical-align: middle;">
                                 <span class="big" t-out="d['ct']"/>
-                                <span class="lbl" style="margin-left: 3mm;">¿Corrió en otra? Tache y escriba N.º</span>
-                                <t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="2"/><t t-set="valores" t-value="[]"/></t>
                             </td>
-                            <td style="width: 58mm; vertical-align: middle; white-space: nowrap;">
+                            <td style="width: 66mm; vertical-align: middle; white-space: nowrap;">
                                 <b>Fecha <span class="ast">*</span></b>
-                                <t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="2"/><t t-set="valores" t-value="list(d['dia'])"/></t><span class="sep">/</span><t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="2"/><t t-set="valores" t-value="list(d['mes'])"/></t>
-                                <b style="font-size: 10.5pt;"> / <t t-out="d['anio']"/></b>
+                                <span style="display: inline-block; text-align: center; vertical-align: middle; line-height: 1;"><t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="2"/><t t-set="valores" t-value="list(d['dia'])"/></t><br/><span style="font-size: 4.5pt; line-height: 1; font-weight: normal; color: #444; display: block; margin-top: -0.3mm;">día</span></span><span class="sep">/</span><span style="display: inline-block; text-align: center; vertical-align: middle; line-height: 1;"><t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="2"/><t t-set="valores" t-value="list(d['mes'])"/></t><br/><span style="font-size: 4.5pt; line-height: 1; font-weight: normal; color: #444; display: block; margin-top: -0.3mm;">mes</span></span>
+                                <t t-if="d['anio']"><b style="font-size: 10.5pt;"> / <t t-out="d['anio']"/></b></t>
                             </td>
                             <td style="width: 27mm; vertical-align: middle; white-space: nowrap;">
                                 <b>Turno <span class="ast">*</span></b>
@@ -145,12 +143,12 @@
                             <b>Cédula <span class="ast">*</span></b>&#160;<t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="10"/><t t-set="valores" t-value="[]"/></t>
                             <b style="margin-left: 2mm;">Nombre</b>
                             <span style="display: inline-block; width: 36mm; height: 5mm; border-bottom: 1px solid #000; vertical-align: bottom;"/>
-                            <b style="margin-left: 2mm;">Operarios en esta OP</b>&#160;<t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="2"/><t t-set="valores" t-value="[]"/></t>
+                            <b style="margin-left: 2mm;">Operarios en esta OP</b>&#160;<t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="2"/><t t-set="valores" t-value="[]"/></t><span class="sep">,</span><t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="1"/><t t-set="valores" t-value="[]"/></t>
                         </td></tr>
                     </table>
 
                     <div class="reg">
-                        <b>Cada hora</b>&#160;escriba las <b>piezas buenas</b>&#160;y las <b>malas</b>&#160;en la fila de su código. <b>Si no hubo, deje en blanco</b>&#160;(sin 0, raya ni tachón). Si no trabajó, X en "No operó" y la parada al reverso. No sume: Odoo suma. ¿Cambió de OP o de molde? Hoja nueva. <b>* = obligatorio.</b>
+                        <b>Cada hora</b>&#160;escriba las <b>piezas buenas</b>&#160;y las <b>malas</b>&#160;en la fila de su código. <b>Si no hubo, deje en blanco</b>&#160;(sin 0, raya ni tachón). Si no trabajó, X en "No operó" y la parada al reverso. No sume: Odoo suma. ¿Cambió de OP, de molde o de máquina? Hoja nueva. <b>* = obligatorio.</b>
                     </div>
 
                     <table class="grid" style="margin-top: 1.6mm;">
@@ -184,8 +182,8 @@
                     <table class="grid" style="margin-top: 1.6mm;">
                         <colgroup>
                             <col t-att-style="'width: %smm;' % d['ancho_cod']"/><col t-att-style="'width: %smm;' % d['ancho_nom']"/>
-                            <col style="width: 26.5mm;"/><col style="width: 26.5mm;"/><col style="width: 9mm;"/>
-                            <col style="width: 26.5mm;"/><col style="width: 26.5mm;"/><col style="width: 9mm;"/>
+                            <col style="width: 26.5mm;"/><col style="width: 26.5mm;"/><col style="width: 12mm;"/>
+                            <col style="width: 26.5mm;"/><col style="width: 26.5mm;"/><col style="width: 12mm;"/>
                             <col t-att-style="'width: %smm;' % d['ancho_fin']"/>
                         </colgroup>
                         <thead>
@@ -213,11 +211,13 @@
 
                     <div class="reg" t-if="d['setup_campos']">
                         <b>PARÁMETROS DE CONFIGURACIÓN</b>&#160;(anótelos al hacer el setup; quien tome la máquina la deja igual)
-                        <table style="margin-top: 1mm;"><tr>
-                            <t t-foreach="d['setup_campos']" t-as="sc">
+                        <table style="margin-top: 1mm;">
+                            <t t-foreach="d['setup_campos']" t-as="fila"><tr>
+                            <t t-foreach="fila" t-as="sc">
                                 <td style="border: 0; padding: 0.8mm 1mm 0.8mm 0; white-space: nowrap; font-size: 7.6pt;"><t t-out="sc"/><br/><span style="display: inline-block; width: 22mm; height: 5mm; border-bottom: 1px solid #000;"/></td>
                             </t>
-                        </tr></table>
+                            </tr></t>
+                        </table>
                         <div style="margin-top: 0.8mm; font-size: 7.6pt;">Limpio:&#160;&#9744; Sí&#160;&#160;&#9744; No</div>
                     </div>
                                         <div class="reg">

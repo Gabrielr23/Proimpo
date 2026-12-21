@@ -165,7 +165,7 @@ class ReportHojaHora(models.AbstractModel):
         # más alto = más espacio para escribir. Entre 5,5 y 8 mm.
         alto_av = max(5.4, min(8.0, 146.0 / max(len(averias), 1)))
         # 1.6.0: el reverso suma Total del turno y, en CID, los parámetros de setup.
-        espacio = 160.0 - (24.0 if self.SETUP_CAMPOS.get(tipo) else 0.0)
+        espacio = 160.0 - (8.0 + 11.0 * len(self.SETUP_CAMPOS.get(tipo, [])) if self.SETUP_CAMPOS.get(tipo) else 0.0)
         alto_par = max(5.0, min(8.0, espacio / max(len(planeadas) + len(paradas), 1)))
         return {
             'alto_av': '%.1fmm' % alto_av,
@@ -177,16 +177,19 @@ class ReportHojaHora(models.AbstractModel):
             # Observaciones: 22 mm más lo que sobre del reverso.
             'alto_obs': '%.0fmm' % (22.0 + max(0.0, espacio - alto_par * max(len(planeadas) + len(paradas), 1))
                                      + (0.0 if (wc.hh_tipo_operacion == 'automatica' or tipo in ('inyectoras', 'sopladoras')) else 6.0)),
-            'ancho_fin': 6 if max([len(x[0]) for x in planeadas + paradas] or [0]) <= 3 else 8.5,
-            'ancho_nom': 74 - (7 if max([len(x[0]) for x in averias + planeadas + paradas] or [0]) <= 3 else 11)
-                         - (6 if max([len(x[0]) for x in planeadas + paradas] or [0]) <= 3 else 8.5),
+            'ancho_fin': 4.5 if max([len(x[0]) for x in planeadas + paradas] or [0]) <= 3 else 8.5,
+            'ancho_nom': 63 - (7 if max([len(x[0]) for x in averias + planeadas + paradas] or [0]) <= 3 else 11)
+                         - (4.5 if max([len(x[0]) for x in planeadas + paradas] or [0]) <= 3 else 8.5),
             'ct': wc.name,
             'numero': hoja.name,
             'tipo_nombre': dict(hoja._fields['tipo_centro_trabajo']._description_selection(self.env)).get(tipo, '') or '',
             'turno': hoja.turno or '',
             'dia': fecha.strftime('%d') if fecha else '',
             'mes': fecha.strftime('%m') if fecha else '',
-            'anio': (fecha or hoja.impresa_el or hoja.create_date).strftime('%Y'),
+            # Sin fecha impresa, el año se escribe a mano (20__): una hoja impresa
+            # en diciembre puede usarse en enero.
+            'anio': fecha.strftime('%Y') if fecha else '',
+            'hoja_id': hoja.id,
             'op': list(op[-5:].rjust(5)) if op else [''] * 5,
             'bo': list(bo[-3:].rjust(3, '0')) if bo else [''] * 3,
             'operacion': hoja.workorder_id.name or '',
@@ -210,8 +213,13 @@ class ReportHojaHora(models.AbstractModel):
     # Parámetros de configuración que se anotan al hacer el setup, por tipo de
     # centro (prototipo 15-12: CID). Más adelante salen de la ficha técnica.
     SETUP_CAMPOS = {
-        'cid': ["Perfil asignado", "Resolución", "Altura eje Z", "Pasos de impresión",
-                "Metros", "H/F sellado", "H/F cortado"],
+        # Una lista por renglón. El segundo renglón son los campos que
+        # los operarios de CID escribían a mano (pedido del 21-12).
+        'cid': [
+            ["Perfil asignado", "Resolución", "Altura eje Z", "Pasos de impresión",
+             "Metros", "H/F sellado", "H/F cortado"],
+            ["1er paso · W =", "1er paso · V =", "2do paso · W =", "2do paso · V ="],
+        ],
     }
 
     @api.model
