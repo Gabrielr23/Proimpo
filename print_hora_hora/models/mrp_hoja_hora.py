@@ -6,9 +6,6 @@ from odoo.addons.mrp_averias_execution.models.mrp_workcenter_tipo import opcione
 
 ESTADOS = [
     ('impresa', "Impresa"),
-    ('escaneada', "Escaneada"),
-    ('leida', "Leída"),
-    ('revisada', "Revisada"),
     ('cargada', "Cargada"),
     ('anulada', "Anulada"),
 ]
@@ -21,7 +18,7 @@ class MrpHojaHora(models.Model):
     El consecutivo nace al imprimir y no se repite. Un número que falta
     en la secuencia de una máquina es una hoja que no volvió a registro.
     El PDF no se guarda en Odoo (política de la empresa): en versiones
-    siguientes la hoja escaneada queda como link de Drive.
+    siguientes la hoja escaneada queda como link (link del escaneo).
     """
     _name = 'mrp.hoja.hora'
     _description = "Hoja hora a hora"
@@ -49,7 +46,7 @@ class MrpHojaHora(models.Model):
                                   default=lambda self: self.env.user, readonly=True)
     lote = fields.Char(string="Lote de impresión", readonly=True,
                        help="Identifica las hojas que salieron en la misma impresión.")
-    link_escaneo = fields.Char(string="Link del escaneo (Drive)")
+    link_escaneo = fields.Char(string="Link del escaneo")
     motivo_anulacion = fields.Char(string="Motivo de anulación")
     mapa_codigos = fields.Text(
         string="Códigos impresos", readonly=True, copy=False,

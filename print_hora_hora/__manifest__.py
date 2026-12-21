@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': "Print hora a hora",
-    'version': '18.0.1.6.1',
+    'version': '18.0.1.7.0',
     'category': 'Manufacturing',
     'summary': "Imprime las hojas hora a hora por centro de trabajo, con "
                "consecutivo de control y los códigos de averías y paradas "
@@ -15,7 +15,7 @@ festivos, impresión sin fecha, cantidad por línea, y órdenes (WH/MO) u operac
 opcionales, a mano o traídas del plan.
 
 Cada hoja impresa queda registrada con su consecutivo por máquina (por
-ejemplo INY06-000142) y su estado: Impresa, Escaneada, Leída, Revisada,
+ejemplo INY06-000142) y su estado: Impresa,
 Cargada o Anulada. Un número que falta es una hoja que no volvió.
 
 El PDF (frente y reverso) lista las averías y las paradas del catálogo de

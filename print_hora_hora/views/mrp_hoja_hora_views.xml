@@ -5,6 +5,7 @@
         <field name="model">mrp.hoja.hora</field>
         <field name="arch" type="xml">
             <list string="Hojas hora a hora" decoration-muted="state == 'anulada'" decoration-info="state == 'impresa'" decoration-success="state == 'cargada'">
+                <field name="id" string="ID"/>
                 <field name="name"/>
                 <field name="workcenter_id"/>
                 <field name="tipo_centro_trabajo" optional="hide"/>
@@ -13,6 +14,7 @@
                 <field name="production_id"/>
                 <field name="workorder_id" optional="hide"/>
                 <field name="state" widget="badge"/>
+                <field name="link_escaneo" widget="url" optional="show"/>
                 <field name="impresiones" optional="hide"/>
                 <field name="impresa_el" optional="hide"/>
                 <field name="impresa_por" optional="hide"/>
@@ -28,12 +30,13 @@
             <form string="Hoja hora a hora">
                 <header>
                     <button name="action_anular" type="object" string="Anular" invisible="state in ('anulada', 'cargada')"/>
-                    <field name="state" widget="statusbar" statusbar_visible="impresa,escaneada,leida,revisada,cargada"/>
+                    <field name="state" widget="statusbar" statusbar_visible="impresa,cargada"/>
                 </header>
                 <sheet>
                     <div class="oe_title"><h1><field name="name"/></h1></div>
                     <group>
                         <group>
+                            <field name="id" string="ID"/>
                             <field name="workcenter_id"/>
                             <field name="tipo_centro_trabajo"/>
                             <field name="fecha"/>
@@ -67,11 +70,13 @@
                 <field name="production_id"/>
                 <field name="lote"/>
                 <filter name="pendientes" string="Por volver (impresas)" domain="[('state', '=', 'impresa')]"/>
+                <filter name="cargadas" string="Cargadas" domain="[('state', '=', 'cargada')]"/>
                 <filter name="anuladas" string="Anuladas" domain="[('state', '=', 'anulada')]"/>
                 <separator/>
                 <filter name="fecha" string="Fecha" date="fecha"/>
                 <group>
                     <filter name="g_ct" string="Centro de trabajo" context="{'group_by': 'workcenter_id'}"/>
+                    <filter name="g_ot" string="Orden de trabajo" context="{'group_by': 'workorder_id'}"/>
                     <filter name="g_estado" string="Estado" context="{'group_by': 'state'}"/>
                     <filter name="g_fecha" string="Fecha" context="{'group_by': 'fecha:day'}"/>
                     <filter name="g_lote" string="Lote de impresión" context="{'group_by': 'lote'}"/>
@@ -88,6 +93,24 @@
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Aún no se ha impreso ninguna hoja</p>
             <p>Use Fabricación → Hora a hora → Imprimir hojas.</p>
+        </field>
+    </record>
+
+    <!-- 18.0.1.7.0: botón inteligente en la orden de trabajo -->
+    <record id="view_mrp_workorder_form_hojas" model="ir.ui.view">
+        <field name="name">mrp.workorder.form.hojas.hora</field>
+        <field name="model">mrp.workorder</field>
+        <field name="inherit_id" ref="mrp.mrp_production_workorder_form_view_inherit"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button class="oe_stat_button" name="action_ver_hojas_hora" type="object"
+                        icon="fa-file-text-o" invisible="hh_hojas_count == 0">
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value"><field name="hh_hojas_count"/></span>
+                        <span class="o_stat_text">Hojas hora a hora</span>
+                    </div>
+                </button>
+            </xpath>
         </field>
     </record>
 </odoo>
