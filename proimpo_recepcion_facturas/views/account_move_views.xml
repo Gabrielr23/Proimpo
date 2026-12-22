@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_move_form_pfr" model="ir.ui.view">
+        <field name="name">account.move.form.pfr</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form/header" position="inside">
+                <button name="action_pfr_cruzar" type="object" string="Cruzar con OC"
+                        invisible="not pfr_estado or state != 'draft' or pfr_estado in ('cruzada', 'autorizada', 'sin_xml', 'nota_credito', 'otro_nit')"/>
+                <button name="action_pfr_autorizar" type="object" string="Autorizar sin cruce" groups="account.group_account_manager"
+                        confirm="La factura se podrá causar sin coincidir con una OC y quedará su nombre en el historial. ¿Continuar?"
+                        invisible="not pfr_estado or state != 'draft' or pfr_estado in ('cruzada', 'autorizada', 'sin_xml', 'nota_credito')"/>
+            </xpath>
+            <xpath expr="//form/header" position="after">
+                <div class="alert alert-success mb-0" role="status" invisible="pfr_estado != 'cruzada' or state != 'draft'">
+                    <field name="pfr_nota" readonly="1"/>
+                </div>
+                <div class="alert alert-warning mb-0" role="alert" invisible="not pfr_estado or pfr_estado == 'cruzada' or state != 'draft'">
+                    <strong><field name="pfr_estado" readonly="1"/></strong>: <field name="pfr_nota" readonly="1"/>
+                </div>
+            </xpath>
+            <xpath expr="//sheet//notebook" position="inside">
+                <page string="Recepción" name="pfr" invisible="not pfr_estado">
+                    <group>
+                        <group string="Cruce">
+                            <field name="pfr_estado"/>
+                            <field name="pfr_oc_texto"/>
+                            <field name="pfr_oc_ids" widget="many2many_tags" options="{'no_create': True}"
+                                   domain="[('partner_id', 'child_of', commercial_partner_id), ('state', 'in', ('purchase', 'done')), ('company_id', '=', company_id)]"
+                                   readonly="state != 'draft'"/>
+                            <field name="pfr_responsable_id"/>
+                            <field name="pfr_recepcion"/>
+                            <field name="pfr_fecha_limite"/>
+                        </group>
+                        <group string="Valores">
+                            <field name="pfr_base"/>
+                            <field name="pfr_iva"/>
+                            <field name="pfr_total"/>
+                            <field name="pfr_diferencia"/>
+                            <field name="pfr_cufe"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_radicacion_list" model="ir.ui.view">
+        <field name="name">account.move.radicacion.list</field>
+        <field name="model">account.move</field>
+        <field name="priority">900</field>
+        <field name="arch" type="xml">
+            <list create="0" string="Facturas recibidas" decoration-muted="state == 'cancel'">
+                <field name="pfr_recepcion"/>
+                <field name="partner_id"/>
+                <field name="ref" string="Factura"/>
+                <field name="invoice_date" string="Fecha" optional="show"/>
+                <field name="pfr_oc_ids" widget="many2many_tags" string="OC"/>
+                <field name="pfr_oc_texto" optional="hide"/>
+                <field name="pfr_total" sum="Total"/>
+                <field name="pfr_diferencia" optional="show"/>
+                <field name="pfr_estado" widget="badge" decoration-success="pfr_estado == 'cruzada'" decoration-info="pfr_estado in ('oc_sugerida', 'esperando_entrada', 'autorizada')" decoration-warning="pfr_estado in ('sin_oc', 'sin_xml', 'nota_credito', 'proveedor_nuevo')" decoration-danger="pfr_estado in ('diferencia', 'duplicada', 'otro_nit')"/>
+                <field name="pfr_responsable_id" widget="many2one_avatar_user"/>
+                <field name="pfr_fecha_limite" widget="remaining_days"/>
+                <field name="pfr_nota" optional="hide"/>
+                <field name="state" string="Causación" widget="badge" decoration-success="state == 'posted'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_radicacion_search" model="ir.ui.view">
+        <field name="name">account.move.radicacion.search</field>
+        <field name="model">account.move</field>
+        <field name="priority">900</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="ref" string="Factura"/>
+                <field name="partner_id" operator="child_of"/>
+                <field name="pfr_oc_ids" string="OC"/>
+                <filter name="pendientes" string="Por causar" domain="[('state', '=', 'draft')]"/>
+                <filter name="listas" string="Listas para causar" domain="[('state', '=', 'draft'), ('pfr_estado', 'in', ('cruzada', 'autorizada'))]"/>
+                <filter name="excepciones" string="Excepciones" domain="[('state', '=', 'draft'), ('pfr_estado', 'not in', ('cruzada', 'autorizada'))]"/>
+                <separator/>
+                <filter name="mias" string="A mi cargo" domain="[('pfr_responsable_id', '=', uid)]"/>
+                <filter name="vencidas" string="Límite vencido" domain="[('state', '=', 'draft'), ('pfr_fecha_limite', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="recibidas" string="Fecha de recepción" date="pfr_recepcion"/>
+                <group>
+                    <filter name="g_estado" string="Estado" context="{'group_by': 'pfr_estado'}"/>
+                    <filter name="g_responsable" string="Responsable" context="{'group_by': 'pfr_responsable_id'}"/>
+                    <filter name="g_proveedor" string="Proveedor" context="{'group_by': 'partner_id'}"/>
+                    <filter name="g_dia" string="Día de recepción" context="{'group_by': 'pfr_recepcion:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_radicacion" model="ir.actions.act_window">
+        <field name="name">Facturas recibidas</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_radicacion_search"/>
+        <field name="domain">[('pfr_estado', '!=', False)]</field>
+        <field name="context">{'search_default_pendientes': 1}</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_radicacion_list')}), (0, 0, {'view_mode': 'form', 'view_id': ref('account.view_move_form')})]"/>
+    </record>
+    <menuitem id="menu_radicacion" name="Facturas recibidas" parent="account.menu_finance_payables" action="action_radicacion" sequence="0"/>
+</odoo>

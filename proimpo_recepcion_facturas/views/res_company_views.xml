@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_company_form_pfr" model="ir.ui.view">
+        <field name="name">res.company.form.pfr</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Recepción de facturas" name="pfr">
+                    <group>
+                        <field name="pfr_activo"/>
+                        <field name="pfr_tolerancia"/>
+                        <field name="pfr_causante_id" domain="[('share', '=', False)]" required="pfr_activo"/>
+                        <field name="pfr_excepciones_id" domain="[('share', '=', False)]"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

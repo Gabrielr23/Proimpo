@@ -1,0 +1,320 @@
+from datetime import timedelta
+
+from markupsafe import Markup
+
+from odoo import Command, api, fields, models
+from odoo.exceptions import UserError
+from odoo.tools import formatLang
+
+from . import lector
+
+ESTADOS = [
+    ('cruzada', 'Lista para causar'),
+    ('esperando_entrada', 'Esperando entrada'),
+    ('diferencia', 'Con diferencia'),
+    ('oc_sugerida', 'OC sugerida'),
+    ('sin_oc', 'Sin OC'),
+    ('proveedor_nuevo', 'Proveedor nuevo'),
+    ('otro_nit', 'Facturada a otro NIT'),
+    ('duplicada', 'Posible duplicada'),
+    ('nota_credito', 'Nota por revisar'),
+    ('sin_xml', 'Sin XML'),
+    ('autorizada', 'Autorizada sin cruce'),
+]
+PREFIJO = 'Factura recibida: '
+
+
+class AccountMove(models.Model):
+    _inherit = 'account.move'
+
+    pfr_estado = fields.Selection(ESTADOS, 'Estado de recepción', copy=False, index='btree_not_null', readonly=True)
+    pfr_recepcion = fields.Datetime('Recibida', copy=False, readonly=True)
+    pfr_fecha_limite = fields.Date('Límite para reclamar', copy=False, readonly=True,
+                                   help='Tercer día hábil desde la recepción, sin contar festivos: verificar si hay festivos.')
+    pfr_cufe = fields.Char('CUFE recibido', copy=False, index='btree_not_null', readonly=True)
+    pfr_oc_texto = fields.Char('OC en la factura', copy=False, readonly=True)
+    pfr_ordenes = fields.Char('OC detectadas', copy=False, readonly=True)
+    pfr_oc_ids = fields.Many2many('purchase.order', 'pfr_move_purchase_rel', 'move_id', 'order_id', 'OC para cruzar', copy=False)
+    pfr_responsable_id = fields.Many2one('res.users', 'Responsable', copy=False, readonly=True)
+    pfr_base = fields.Monetary('Base según XML', copy=False, readonly=True)
+    pfr_iva = fields.Monetary('Impuestos según XML', copy=False, readonly=True)
+    pfr_total = fields.Monetary('Total según XML', copy=False, readonly=True)
+    pfr_tiene_iva = fields.Boolean(copy=False, readonly=True)
+    pfr_diferencia = fields.Monetary('Diferencia', copy=False, readonly=True, help='Factura menos lo pendiente por facturar en la OC, antes de retenciones.')
+    pfr_nota = fields.Char('Detalle de recepción', copy=False, readonly=True)
+
+    # ---------------------------------------------------------------- llegada
+
+    @api.model
+    def _pfr_por_cufe(self, cufe, company):
+        if not cufe:
+            return self.browse()
+        return self.search([('pfr_cufe', '=', cufe), ('company_id', '=', company.id), ('state', '!=', 'cancel')], limit=1)
+
+    def _extend_with_attachments(self, attachments, new=False):
+        diario = self.journal_id or self.env['account.journal'].browse(self.env.context.get('default_journal_id'))
+        # Solo facturas nuevas: arrastrar un archivo a una factura existente sigue igual que siempre.
+        if not new or diario.type != 'purchase' or not diario.company_id.pfr_activo:
+            return super()._extend_with_attachments(attachments, new=new)
+        documentos = []
+        for adjunto in attachments:
+            if (adjunto.name or '').lower().endswith('.xml'):
+                datos = lector.leer_xml(adjunto.raw or b'')
+                if datos and datos['tipo'] != 'evento':
+                    documentos.append(datos)
+        datos = documentos[0] if documentos else None
+        ctx = {'pfr_recibida': True}
+        if datos:
+            ctx['pfr_nit_proveedor'] = datos['nit_proveedor'] or '0'
+        resultado = super(AccountMove, self.with_context(**ctx))._extend_with_attachments(attachments, new=new)
+        self.with_context(pfr_nit_proveedor=False)._pfr_registrar(datos)
+        pdf = attachments.filtered(lambda a: (a.name or '').lower().endswith('.pdf'))[:1]
+        if pdf:
+            self.message_main_attachment_id = pdf
+        return resultado
+
+    def _link_bill_origin_to_purchase_orders(self, timeout=10):
+        # El cruce estándar compara contra el total de la OC neto de retenciones; aquí se usa el cruce propio.
+        if self.env.context.get('pfr_recibida'):
+            return self
+        return super()._link_bill_origin_to_purchase_orders(timeout=timeout)
+
+    def _autopost_bill(self):
+        # La causación siempre la confirma una persona.
+        if self.pfr_estado:
+            return None
+        return super()._autopost_bill()
+
+    def _pfr_registrar(self, datos):
+        self.ensure_one()
+        ahora = fields.Datetime.now()
+        vals = {'pfr_recepcion': ahora, 'pfr_fecha_limite': self._pfr_dias_habiles(fields.Date.context_today(self), 3)}
+        if not datos:
+            vals['pfr_estado'] = 'sin_xml'
+            self.write(vals)
+            self._pfr_marcar('sin_xml', 'Llegó sin XML legible. Si es cuenta de cobro, se registra como documento soporte.')
+            return
+        vals.update({
+            'pfr_estado': 'sin_oc',
+            'pfr_cufe': datos['cufe'],
+            'pfr_oc_texto': datos['campo_oc'],
+            'pfr_ordenes': ','.join(datos['ordenes']),
+            'pfr_base': datos['base'],
+            'pfr_iva': datos['iva'] + datos['otros_impuestos'],
+            'pfr_total': datos['total'],
+            'pfr_tiene_iva': bool(datos['iva']),
+        })
+        if not self.ref:
+            vals['ref'] = datos['numero']
+        self.write(vals)
+        nit_propio = self.company_id.vat
+        if datos['nit_cliente'] and nit_propio and not lector.nit_coincide(nit_propio, datos['nit_cliente']):
+            self._pfr_marcar('otro_nit', f"La factura está a nombre del NIT {datos['nit_cliente']}, no de {self.company_id.name}.")
+        elif datos['tipo'] != 'factura':
+            self._pfr_marcar('nota_credito', f"Afecta la factura {datos['factura_afectada'] or 'que indique el proveedor'}. Revisar antes de registrar.")
+        elif not self.partner_id:
+            self._pfr_marcar('proveedor_nuevo', f"{datos['proveedor']} (NIT {datos['nit_proveedor']}) no existe en Odoo. Crear el contacto, elegirlo aquí y pulsar Cruzar con OC.")
+        else:
+            self._pfr_cruzar()
+
+    @api.model
+    def _pfr_dias_habiles(self, fecha, dias):
+        while dias:
+            fecha += timedelta(days=1)
+            if fecha.weekday() < 5:
+                dias -= 1
+        return fecha
+
+    # ----------------------------------------------------------------- cruce
+
+    def _pfr_posible_duplicada(self):
+        numero = lector.normalizar_numero(self.ref)
+        otras = self.search([
+            ('id', '!=', self.id), ('company_id', '=', self.company_id.id), ('state', '!=', 'cancel'),
+            ('move_type', '=', self.move_type), ('ref', '!=', False),
+            ('commercial_partner_id', '=', self.commercial_partner_id.id),
+        ])
+        return otras.filtered(lambda m: lector.normalizar_numero(m.ref) == numero)[:1] if numero else otras[:0]
+
+    @api.model
+    def _pfr_valor_oc(self, ordenes, campo='pendiente'):
+        """Base e impuestos (sin retenciones) de lo pendiente por facturar: lo recibido, o lo pedido."""
+        base = iva = 0.0
+        for linea in ordenes.order_line.filtered(lambda l: not l.display_type):
+            cantidad = linea.qty_to_invoice if campo == 'pendiente' else linea.product_qty - linea.qty_invoiced
+            if cantidad <= 0:
+                continue
+            precio = linea.price_unit * (1 - (linea.discount or 0.0) / 100)
+            calculo = linea.taxes_id.compute_all(
+                precio, linea.order_id.currency_id, cantidad, product=linea.product_id, partner=linea.order_id.partner_id)
+            base += calculo['total_excluded']
+            iva += sum(t['amount'] for t in calculo['taxes'] if t['amount'] > 0)
+        return base, iva
+
+    def _pfr_compara(self, base, iva):
+        """(coincide, diferencia). Acepta la tolerancia en base, impuestos y suma."""
+        tolerancia = self.company_id.pfr_tolerancia
+        d_base, d_iva = self.pfr_base - base, self.pfr_iva - iva
+        diferencia = d_base + d_iva
+        if max(abs(d_base), abs(d_iva), abs(diferencia)) <= tolerancia + 0.005:
+            return True, diferencia
+        # Restaurantes y similares: la OC va por el total pagado, sin impuestos, y la factura no trae IVA.
+        if not self.pfr_tiene_iva and not iva and base and abs(self.pfr_total - base) <= tolerancia + 0.005:
+            return True, self.pfr_total - base
+        return False, diferencia
+
+    def _pfr_plata(self, valor):
+        return formatLang(self.env, valor, currency_obj=self.currency_id)
+
+    def _pfr_cruzar(self):
+        """Busca la OC y, si los valores coinciden, reemplaza las líneas por las de la OC."""
+        self.ensure_one()
+        Orden = self.env['purchase.order']
+        repetida = self._pfr_posible_duplicada()
+        if repetida:
+            return self._pfr_marcar('duplicada', f'Ya existe {repetida.ref} de este proveedor ({repetida.name or "borrador"}).')
+        ordenes = self.pfr_oc_ids if self.env.context.get('pfr_oc_elegida') or self.pfr_estado in ('diferencia', 'esperando_entrada') else Orden
+        nota = ''
+        if not ordenes and self.pfr_ordenes:
+            halladas = Orden.search([('company_id', '=', self.company_id.id), ('name', 'in', self.pfr_ordenes.split(','))])
+            propias = halladas.filtered(lambda o: o.partner_id.commercial_partner_id == self.commercial_partner_id)
+            ordenes = propias.filtered(lambda o: o.state in ('purchase', 'done'))
+            if propias - ordenes:
+                nota = f"La OC {', '.join((propias - ordenes).mapped('name'))} no está confirmada. "
+            elif halladas and not propias:
+                nota = f"La OC {halladas[0].name} es de otro proveedor ({halladas[0].partner_id.name}). "
+            elif not halladas:
+                nota = f"La OC {self.pfr_ordenes} no existe. "
+        if not ordenes:
+            sugeridas = self._pfr_sugerir()
+            if len(sugeridas) == 1:
+                self.pfr_oc_ids = [Command.set(sugeridas.ids)]
+                return self._pfr_marcar('oc_sugerida', f'{nota}El valor coincide con la {sugeridas.name}. Confirmar con Cruzar con OC.', sugeridas.user_id)
+            self.pfr_oc_ids = [Command.clear()]
+            return self._pfr_marcar('sin_oc', nota + 'Indicar la OC en Recepción y pulsar Cruzar con OC.')
+        self.pfr_oc_ids = [Command.set(ordenes.ids)]
+        nombres = ', '.join(ordenes.mapped('name'))
+        comprador = ordenes[:1].user_id
+        if ordenes.partner_id.commercial_partner_id != self.commercial_partner_id:
+            return self._pfr_marcar('diferencia', f'La {nombres} es de otro proveedor.', comprador)
+        if ordenes.filtered(lambda o: o.state not in ('purchase', 'done')):
+            return self._pfr_marcar('diferencia', f'La {nombres} no está confirmada.', comprador)
+        if ordenes.currency_id != self.currency_id:
+            return self._pfr_marcar('diferencia', f'La {nombres} está en otra moneda.', comprador)
+        # Las líneas de esta misma factura no deben contar como ya facturadas.
+        if self.invoice_line_ids.purchase_line_id:
+            self.invoice_line_ids = [Command.clear()]
+        base, iva = self._pfr_valor_oc(ordenes)
+        coincide, diferencia = self._pfr_compara(base, iva)
+        self.pfr_diferencia = diferencia
+        if coincide:
+            self._pfr_traer_lineas(ordenes)
+            extra = f' Diferencia aceptada: {self._pfr_plata(diferencia)}.' if abs(diferencia) >= 0.01 else ''
+            return self._pfr_marcar('cruzada', f'Coincide con la {nombres}.{extra}', self.company_id.pfr_causante_id)
+        coincide_pedido, __ = self._pfr_compara(*self._pfr_valor_oc(ordenes, 'pedido'))
+        if coincide_pedido:
+            return self._pfr_marcar('esperando_entrada', f'Coincide con lo pedido en la {nombres}, pero falta registrar la entrada.', comprador)
+        if not base:
+            detalle = f'La {nombres} no tiene nada pendiente por facturar.'
+        else:
+            detalle = (f'Factura {self._pfr_plata(self.pfr_base + self.pfr_iva)}; {nombres} pendiente '
+                       f'{self._pfr_plata(base + iva)}; diferencia {self._pfr_plata(diferencia)} (antes de retenciones).')
+        return self._pfr_marcar('diferencia', detalle, comprador)
+
+    def _pfr_sugerir(self):
+        desde = fields.Datetime.now() - timedelta(days=365)
+        ordenes = self.env['purchase.order'].search([
+            ('company_id', '=', self.company_id.id), ('state', 'in', ('purchase', 'done')),
+            ('invoice_status', 'in', ('to invoice', 'no')), ('date_order', '>=', desde),
+            ('partner_id', 'child_of', self.commercial_partner_id.id), ('currency_id', '=', self.currency_id.id),
+        ], order='date_order desc', limit=200)
+        return ordenes.filtered(lambda o: self._pfr_compara(*self._pfr_valor_oc(o, 'pedido'))[0])
+
+    def _pfr_traer_lineas(self, ordenes):
+        orden = ordenes[:1]
+        with self._get_edi_creation() as factura:
+            factura.invoice_line_ids = [Command.clear()]
+            factura.write({
+                'invoice_origin': ', '.join(ordenes.mapped('name')),
+                'fiscal_position_id': orden.fiscal_position_id.id or factura.fiscal_position_id.id,
+                'invoice_payment_term_id': orden.payment_term_id.id or factura.invoice_payment_term_id.id,
+            })
+            factura.invoice_line_ids = [
+                Command.create(dict(linea._prepare_account_move_line(factura), sequence=n))
+                for n, linea in enumerate(ordenes.order_line.filtered(lambda l: not l.display_type and l.qty_to_invoice > 0), 1)]
+
+    # ---------------------------------------------------------------- avisos
+
+    def _pfr_marcar(self, estado, nota, responsable=None):
+        self.ensure_one()
+        company = self.company_id
+        usuario = responsable or company.pfr_excepciones_id or company.pfr_causante_id
+        if usuario and not usuario.active:
+            usuario = company.pfr_excepciones_id or company.pfr_causante_id
+        if self.pfr_estado == estado and self.pfr_nota == nota and self.pfr_responsable_id == usuario:
+            return estado
+        self.write({'pfr_estado': estado, 'pfr_nota': nota, 'pfr_responsable_id': usuario.id})
+        self._pfr_cerrar_avisos()
+        self.message_post(body=Markup('<b>%s</b>: %s') % (dict(ESTADOS)[estado], nota))
+        if usuario:
+            self.activity_schedule(
+                'mail.mail_activity_data_todo', user_id=usuario.id,
+                date_deadline=self.pfr_fecha_limite or fields.Date.context_today(self),
+                summary=PREFIJO + dict(ESTADOS)[estado], note=nota)
+        return estado
+
+    def _pfr_cerrar_avisos(self):
+        self.activity_ids.filtered(lambda a: (a.summary or '').startswith(PREFIJO)).sudo().unlink()
+
+    # --------------------------------------------------------------- botones
+
+    def action_pfr_cruzar(self):
+        if not (self.env.user.has_group('purchase.group_purchase_user') or self.env.user.has_group('account.group_account_invoice')):
+            raise UserError('Solo compras o contabilidad pueden cruzar una factura.')
+        self.check_access('read')
+        # Con sudo: el comprador no tiene permiso para reemplazar líneas contables, pero sí puede confirmar la OC.
+        for factura in self.sudo():
+            if factura.state != 'draft' or not factura.pfr_estado:
+                raise UserError('Solo se cruzan facturas recibidas que estén en borrador.')
+            if factura.pfr_estado in ('sin_xml', 'nota_credito', 'otro_nit'):
+                raise UserError('Este documento no se cruza con una OC: ' + (factura.pfr_nota or ''))
+            if not factura.partner_id:
+                raise UserError('Elija primero el proveedor.')
+            factura.with_context(pfr_oc_elegida=bool(factura.pfr_oc_ids))._pfr_cruzar()
+
+    def action_pfr_autorizar(self):
+        if not self.env.user.has_group('account.group_account_manager'):
+            raise UserError('Solo un administrador de contabilidad puede autorizar una factura sin cruce.')
+        for factura in self.filtered('pfr_estado'):
+            factura._pfr_marcar('autorizada', f'{self.env.user.name} autorizó causar sin cruce. Estaba: {dict(ESTADOS)[factura.pfr_estado]}. Revisar cuentas e impuestos: las líneas no vienen de una OC.', factura.company_id.pfr_causante_id)
+
+    @api.model
+    def _pfr_cron_reintentar(self):
+        """Vuelve a cruzar las que esperaban la entrada o un ajuste de la OC."""
+        for factura in self.search([('pfr_estado', 'in', ('esperando_entrada', 'diferencia')), ('state', '=', 'draft'), ('partner_id', '!=', False)]):
+            if factura.invoice_line_ids.purchase_line_id:
+                continue  # alguien ya la está trabajando a mano
+            with self.env.cr.savepoint():
+                factura._pfr_cruzar()
+
+    # --------------------------------------------------------------- control
+
+    def _post(self, soft=True):
+        for factura in self.filtered(lambda m: m.pfr_estado and m.move_type == 'in_invoice'
+                                     and m.pfr_estado not in ('autorizada', 'sin_xml')):
+            factura._pfr_validar_publicacion()
+        res = super()._post(soft=soft)
+        self.filtered('pfr_estado')._pfr_cerrar_avisos()
+        return res
+
+    def _pfr_validar_publicacion(self):
+        nombre = self.ref or 'la factura'
+        if self.pfr_estado in ('duplicada', 'otro_nit', 'proveedor_nuevo'):
+            raise UserError(f'{nombre}: {self.pfr_nota}')
+        lineas = self.invoice_line_ids.filtered(lambda l: l.display_type == 'product')
+        if not lineas.purchase_line_id:
+            raise UserError(f'{nombre} no está vinculada a una orden de compra. {self.pfr_nota or ""}')
+        iva = sum(self.line_ids.filtered(lambda l: l.tax_line_id and l.tax_line_id.amount > 0).mapped('amount_currency'))
+        coincide, diferencia = self._pfr_compara(self.amount_untaxed, iva)
+        if not coincide:
+            raise UserError(f'{nombre} no coincide con el XML del proveedor: diferencia de {self._pfr_plata(diferencia)} antes de retenciones.')
