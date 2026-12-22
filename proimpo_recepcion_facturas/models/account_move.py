@@ -30,7 +30,7 @@ class AccountMove(models.Model):
     pfr_estado = fields.Selection(ESTADOS, 'Estado de recepción', copy=False, index='btree_not_null', readonly=True)
     pfr_recepcion = fields.Datetime('Recibida', copy=False, readonly=True)
     pfr_fecha_limite = fields.Date('Límite para reclamar', copy=False, readonly=True,
-                                   help='Tercer día hábil desde la recepción, sin contar festivos: verificar si hay festivos.')
+                                   help='Tercer día hábil desde la recepción, descontando fines de semana y festivos de Colombia.')
     pfr_cufe = fields.Char('CUFE recibido', copy=False, index='btree_not_null', readonly=True)
     pfr_oc_texto = fields.Char('OC en la factura', copy=False, readonly=True)
     pfr_ordenes = fields.Char('OC detectadas', copy=False, readonly=True)
@@ -121,7 +121,7 @@ class AccountMove(models.Model):
     def _pfr_dias_habiles(self, fecha, dias):
         while dias:
             fecha += timedelta(days=1)
-            if fecha.weekday() < 5:
+            if fecha.weekday() < 5 and fecha not in lector.festivos_colombia(fecha.year):
                 dias -= 1
         return fecha
 
@@ -208,14 +208,20 @@ class AccountMove(models.Model):
         coincide, diferencia = self._pfr_compara(base, iva)
         self.pfr_diferencia = diferencia
         if coincide:
-            self._pfr_traer_lineas(ordenes)
+            retencion = self._pfr_traer_lineas(ordenes)
             extra = f' Diferencia aceptada: {self._pfr_plata(diferencia)}.' if abs(diferencia) >= 0.01 else ''
-            return self._pfr_marcar('cruzada', f'Coincide con la {nombres}.{extra}', self.company_id.pfr_causante_id)
+            return self._pfr_marcar('cruzada', f'Coincide con la {nombres}.{extra} {retencion}', self.company_id.pfr_causante_id)
         coincide_pedido, __ = self._pfr_compara(*self._pfr_valor_oc(ordenes, 'pedido'))
         if coincide_pedido:
             return self._pfr_marcar('esperando_entrada', f'Coincide con lo pedido en la {nombres}, pero falta registrar la entrada.', comprador)
+        pedido = sum(self._pfr_valor_oc(ordenes, 'pedido'))
+        if not base and pedido >= self.pfr_base + self.pfr_iva:
+            return self._pfr_marcar(
+                'esperando_entrada',
+                f'La {nombres} no tiene entradas por facturar. Registrar solo lo que trae la factura '
+                f'({self._pfr_plata(self.pfr_base + self.pfr_iva)}); en la OC quedan {self._pfr_plata(pedido)} por recibir.', comprador)
         if not base:
-            detalle = f'La {nombres} no tiene nada pendiente por facturar.'
+            detalle = f'La {nombres} ya está facturada o el valor supera lo pedido.'
         else:
             detalle = (f'Factura {self._pfr_plata(self.pfr_base + self.pfr_iva)}; {nombres} pendiente '
                        f'{self._pfr_plata(base + iva)}; diferencia {self._pfr_plata(diferencia)} (antes de retenciones).')
@@ -231,7 +237,9 @@ class AccountMove(models.Model):
         return ordenes.filtered(lambda o: self._pfr_compara(*self._pfr_valor_oc(o, 'pedido'))[0])
 
     def _pfr_traer_lineas(self, ordenes):
+        """Reemplaza las líneas por las de la OC y devuelve la nota sobre las retenciones."""
         orden = ordenes[:1]
+        historial, usadas, faltan = self._pfr_historial_retenciones(), [], False
         with self._get_edi_creation() as factura:
             factura.invoice_line_ids = [Command.clear()]
             factura.write({
@@ -239,9 +247,40 @@ class AccountMove(models.Model):
                 'fiscal_position_id': orden.fiscal_position_id.id or factura.fiscal_position_id.id,
                 'invoice_payment_term_id': orden.payment_term_id.id or factura.invoice_payment_term_id.id,
             })
-            factura.invoice_line_ids = [
-                Command.create(dict(linea._prepare_account_move_line(factura), sequence=n))
-                for n, linea in enumerate(ordenes.order_line.filtered(lambda l: not l.display_type and l.qty_to_invoice > 0), 1)]
+            comandos = []
+            for n, linea in enumerate(ordenes.order_line.filtered(lambda l: not l.display_type and l.qty_to_invoice > 0), 1):
+                vals = dict(linea._prepare_account_move_line(factura), sequence=n)
+                anterior = self._pfr_linea_anterior(historial, linea.product_id)
+                if anterior:
+                    retenciones = anterior.tax_ids.filtered(lambda t: t.amount < 0)
+                    faltan = faltan or bool(retenciones.filtered(lambda t: not t.active))
+                    impuestos = linea.taxes_id.filtered(lambda t: t.amount >= 0) | retenciones.filtered('active')
+                    vals['tax_ids'] = [Command.set(impuestos.ids)]
+                    usadas.append((anterior.move_id.name, ', '.join(retenciones.filtered('active').mapped('name')) or 'ninguna'))
+                else:
+                    faltan = True
+                comandos.append(Command.create(vals))
+            factura.invoice_line_ids = comandos
+        nota = '; '.join(f'{ret} (como en {nombre})' for nombre, ret in dict.fromkeys(usadas))
+        nota = f'Retención propuesta: {nota}. ' if nota else ''
+        return nota + ('Verificar retenciones: hay líneas sin historial de este proveedor.' if faltan else 'Revisarla antes de causar.')
+
+    def _pfr_historial_retenciones(self):
+        """Líneas ya causadas del proveedor, de la más reciente a la más antigua."""
+        return self.env['account.move.line'].search([
+            ('company_id', '=', self.company_id.id), ('parent_state', '=', 'posted'), ('move_id.move_type', '=', 'in_invoice'),
+            ('display_type', '=', 'product'), ('move_id.commercial_partner_id', '=', self.commercial_partner_id.id),
+            ('move_id', '!=', self.id), ('date', '>=', fields.Date.context_today(self) - timedelta(days=730)),
+        ], order='date desc, move_id desc, id desc', limit=1000)
+
+    @api.model
+    def _pfr_linea_anterior(self, historial, producto):
+        """Mismo producto; si no, mismo tipo de producto (MP, SERC...); si no, lo último del proveedor."""
+        def tipo(p):
+            return (p.default_code or '').split('-')[0]
+        return (historial.filtered(lambda l: l.product_id == producto)[:1]
+                or historial.filtered(lambda l: l.product_id and tipo(l.product_id) == tipo(producto))[:1]
+                or historial[:1])
 
     # ---------------------------------------------------------------- avisos
 

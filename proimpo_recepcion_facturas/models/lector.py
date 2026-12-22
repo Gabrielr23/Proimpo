@@ -2,6 +2,7 @@
 import io
 import re
 import zipfile
+from datetime import date, timedelta
 
 from lxml import etree
 
@@ -153,3 +154,21 @@ def revisar_archivos(archivos, nit_propio):
             return 'propia', datos
         return 'factura', datos
     return 'sin_xml', None
+
+
+def festivos_colombia(anio):
+    """Festivos de ley: fijos, trasladados al lunes (Ley 51 de 1983) y los que dependen de la Pascua."""
+    a, b, c = anio % 19, anio // 100, anio % 100
+    d, e = divmod(b, 4)
+    g = (b - (b + 8) // 25 + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = divmod(c, 4)
+    m = (32 + 2 * e + 2 * i - h - k) % 7
+    n = (a + 11 * h + 22 * m) // 451
+    mes, dia = divmod(h + m - 7 * n + 114, 31)
+    pascua = date(anio, mes, dia + 1)
+    fijos = [date(anio, *f) for f in ((1, 1), (5, 1), (7, 20), (8, 7), (12, 8), (12, 25))]
+    al_lunes = [date(anio, *f) for f in ((1, 6), (3, 19), (6, 29), (8, 15), (10, 12), (11, 1), (11, 11))]
+    al_lunes = [f + timedelta(days=-f.weekday() % 7) for f in al_lunes]
+    moviles = [pascua + timedelta(days=x) for x in (-3, -2, 43, 64, 71)]
+    return set(fijos + al_lunes + moviles)

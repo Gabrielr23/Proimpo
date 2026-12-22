@@ -14,6 +14,6 @@ Mientras no se active en una compañía, sus facturas siguen funcionando igual q
 Contabilidad → Proveedores → Facturas recibidas.
 
 ## Límites
-- Los días hábiles del límite para reclamar no descuentan festivos.
+- La retención se propone según la última factura causada del proveedor. No valida bases mínimas ni cambios de régimen: revisarla.
 - Si una OC tiene varias entregas pendientes y la factura es solo de una, queda "Con diferencia".
 - Las notas crédito y las cuentas de cobro se clasifican, pero se registran a mano.
