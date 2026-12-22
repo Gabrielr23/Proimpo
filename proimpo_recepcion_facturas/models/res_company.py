@@ -7,6 +7,9 @@ class ResCompany(models.Model):
     pfr_activo = fields.Boolean('Cruzar facturas recibidas con la OC')
     pfr_tolerancia = fields.Float('Diferencia aceptada por factura', default=1000.0)
     pfr_causante_id = fields.Many2one('res.users', 'Quien causa', help='Recibe el aviso de las facturas listas.')
+    pfr_almacen_ids = fields.Many2many(
+        'res.users', 'pfr_company_almacen_rel', 'company_id', 'user_id', 'Quienes reciben en almacén',
+        help='Todos reciben el aviso cuando llega una factura sin entrada. Se cierra cuando cualquiera la registra.')
     pfr_excepciones_id = fields.Many2one(
         'res.users', 'Quien atiende excepciones',
         help='Recibe las facturas sin OC, de proveedor nuevo o sin XML. Si está vacío, las recibe quien causa.')

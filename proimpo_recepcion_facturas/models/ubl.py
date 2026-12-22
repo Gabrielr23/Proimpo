@@ -1,4 +1,4 @@
-from odoo import api, models
+from odoo import api, fields, models
 
 from . import lector
 
@@ -27,6 +27,14 @@ class AccountEdiCommon(models.AbstractModel):
 
 class ResPartner(models.Model):
     _inherit = 'res.partner'
+
+    pfr_rtefte_modo = fields.Selection(
+        [('historial', 'Según historial'), ('no_aplica', 'No aplica'), ('fija', 'Tarifa fija'), ('producto', 'Según el producto')],
+        'ReteFuente compras', company_dependent=True,
+        help='Cómo se propone la retención en la fuente en las facturas recibidas. Vacío equivale a Según historial.')
+    pfr_rtefte_tax_id = fields.Many2one(
+        'account.tax', 'Tarifa ReteFuente', company_dependent=True,
+        domain="[('type_tax_use', '=', 'purchase'), ('amount', '<', 0), ('name', 'ilike', 'RteFte')]")
 
     @api.model
     def _pfr_por_nit(self, nit, company):

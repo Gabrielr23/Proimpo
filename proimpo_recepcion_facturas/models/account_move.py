@@ -191,7 +191,7 @@ class AccountMove(models.Model):
                 self.pfr_oc_ids = [Command.set(sugeridas.ids)]
                 return self._pfr_marcar('oc_sugerida', f'{nota}El valor coincide con la {sugeridas.name}. Confirmar con Cruzar con OC.', sugeridas.user_id)
             self.pfr_oc_ids = [Command.clear()]
-            return self._pfr_marcar('sin_oc', nota + 'Indicar la OC en Recepción y pulsar Cruzar con OC.')
+            return self._pfr_marcar('sin_oc', nota + 'Crear la OC con el número de factura en Referencia del proveedor, o indicarla en Recepción y pulsar Cruzar con OC.')
         self.pfr_oc_ids = [Command.set(ordenes.ids)]
         nombres = ', '.join(ordenes.mapped('name'))
         comprador = ordenes[:1].user_id
@@ -213,13 +213,13 @@ class AccountMove(models.Model):
             return self._pfr_marcar('cruzada', f'Coincide con la {nombres}.{extra} {retencion}', self.company_id.pfr_causante_id)
         coincide_pedido, __ = self._pfr_compara(*self._pfr_valor_oc(ordenes, 'pedido'))
         if coincide_pedido:
-            return self._pfr_marcar('esperando_entrada', f'Coincide con lo pedido en la {nombres}, pero falta registrar la entrada.', comprador)
+            return self._pfr_marcar('esperando_entrada', f'Coincide con lo pedido en la {nombres}, pero falta registrar la entrada.', comprador, ordenes._pfr_entradas_pendientes())
         pedido = sum(self._pfr_valor_oc(ordenes, 'pedido'))
         if not base and pedido >= self.pfr_base + self.pfr_iva:
             return self._pfr_marcar(
                 'esperando_entrada',
                 f'La {nombres} no tiene entradas por facturar. Registrar solo lo que trae la factura '
-                f'({self._pfr_plata(self.pfr_base + self.pfr_iva)}); en la OC quedan {self._pfr_plata(pedido)} por recibir.', comprador)
+                f'({self._pfr_plata(self.pfr_base + self.pfr_iva)}); en la OC quedan {self._pfr_plata(pedido)} por recibir.', comprador, ordenes._pfr_entradas_pendientes())
         if not base:
             detalle = f'La {nombres} ya está facturada o el valor supera lo pedido.'
         else:
@@ -250,20 +250,47 @@ class AccountMove(models.Model):
             comandos = []
             for n, linea in enumerate(ordenes.order_line.filtered(lambda l: not l.display_type and l.qty_to_invoice > 0), 1):
                 vals = dict(linea._prepare_account_move_line(factura), sequence=n)
-                anterior = self._pfr_linea_anterior(historial, linea.product_id)
-                if anterior:
-                    retenciones = anterior.tax_ids.filtered(lambda t: t.amount < 0)
-                    faltan = faltan or bool(retenciones.filtered(lambda t: not t.active))
-                    impuestos = linea.taxes_id.filtered(lambda t: t.amount >= 0) | retenciones.filtered('active')
-                    vals['tax_ids'] = [Command.set(impuestos.ids)]
-                    usadas.append((anterior.move_id.name, ', '.join(retenciones.filtered('active').mapped('name')) or 'ninguna'))
+                retenciones, origen = self._pfr_retenciones(linea, self._pfr_linea_anterior(historial, linea.product_id))
+                if origen:
+                    vals['tax_ids'] = [Command.set((linea.taxes_id.filtered(lambda t: t.amount >= 0) | retenciones).ids)]
+                    usadas.append((', '.join(retenciones.mapped('name')) or 'ninguna', origen))
                 else:
                     faltan = True
                 comandos.append(Command.create(vals))
             factura.invoice_line_ids = comandos
-        nota = '; '.join(f'{ret} (como en {nombre})' for nombre, ret in dict.fromkeys(usadas))
+        nota = '; '.join(f'{ret} ({origen})' for ret, origen in dict.fromkeys(usadas))
         nota = f'Retención propuesta: {nota}. ' if nota else ''
-        return nota + ('Verificar retenciones: hay líneas sin historial de este proveedor.' if faltan else 'Revisarla antes de causar.')
+        return nota + ('Verificar retenciones: hay líneas sin regla ni historial de este proveedor.' if faltan else 'Revisarla antes de causar.')
+
+    def _pfr_retenciones(self, linea, anterior):
+        """(impuestos de retención, de dónde salen). Primero manda el contacto; lo demás sale de la última factura."""
+        def activas(impuestos):
+            return impuestos.filtered(lambda t: t.active and t.amount < 0 and t.company_id == self.company_id)
+        def fuente(impuestos):
+            return impuestos.filtered(lambda t: 'RTEFTE' in (t.name or '').upper().replace(' ', ''))
+        def ica(impuestos):
+            return impuestos.filtered(lambda t: 'ICA' in (t.name or '').upper())
+        contacto = self.commercial_partner_id.with_company(self.company_id)
+        pasadas = activas(anterior.tax_ids)
+        modo, origen = contacto.pfr_rtefte_modo or 'historial', []
+        if modo == 'no_aplica':
+            rtefte = fuente(pasadas).browse()
+        elif modo == 'fija' and contacto.pfr_rtefte_tax_id:
+            rtefte = activas(contacto.pfr_rtefte_tax_id)
+        elif modo == 'producto' and fuente(activas(linea.product_id.supplier_taxes_id)):
+            rtefte = fuente(activas(linea.product_id.supplier_taxes_id))
+        else:
+            if not anterior or anterior.tax_ids.filtered(lambda t: t.amount < 0 and not t.active):
+                return pasadas, ''  # sin regla ni historial utilizable: se deja lo que traiga la OC
+            rtefte, modo = fuente(pasadas), 'historial'
+        origen.append(f'como en {anterior.move_id.name}' if modo == 'historial' else 'ReteFuente según el contacto' if modo != 'producto' else 'ReteFuente según el producto')
+        otras = pasadas - fuente(pasadas)
+        # Campo de ReteICA creado por PROIMPO en el contacto; puede no existir en todas las bases.
+        reteica = contacto.x_reteica_tax_id if 'x_reteica_tax_id' in contacto._fields else rtefte.browse()
+        if activas(reteica):
+            otras = otras - ica(otras) | activas(reteica)
+            origen.append('ReteICA según el contacto')
+        return rtefte | otras, ', '.join(origen)
 
     def _pfr_historial_retenciones(self):
         """Líneas ya causadas del proveedor, de la más reciente a la más antigua."""
@@ -271,7 +298,7 @@ class AccountMove(models.Model):
             ('company_id', '=', self.company_id.id), ('parent_state', '=', 'posted'), ('move_id.move_type', '=', 'in_invoice'),
             ('display_type', '=', 'product'), ('move_id.commercial_partner_id', '=', self.commercial_partner_id.id),
             ('move_id', '!=', self.id), ('date', '>=', fields.Date.context_today(self) - timedelta(days=730)),
-        ], order='date desc, move_id desc, id desc', limit=1000)
+        ], order='date desc, id desc', limit=1000)
 
     @api.model
     def _pfr_linea_anterior(self, historial, producto):
@@ -284,10 +311,13 @@ class AccountMove(models.Model):
 
     # ---------------------------------------------------------------- avisos
 
-    def _pfr_marcar(self, estado, nota, responsable=None):
+    def _pfr_marcar(self, estado, nota, responsable=None, entradas=None):
         self.ensure_one()
         company = self.company_id
         usuario = responsable or company.pfr_excepciones_id or company.pfr_causante_id
+        # Si hay una entrada por registrar, avisa al almacén sobre la propia entrada; si es un servicio sin entrada, al comprador.
+        almacen = company.pfr_almacen_ids.filtered('active') if entradas else self.env['res.users']
+        usuario = almacen[:1] or usuario
         if usuario and not usuario.active:
             usuario = company.pfr_excepciones_id or company.pfr_causante_id
         if self.pfr_estado == estado and self.pfr_nota == nota and self.pfr_responsable_id == usuario:
@@ -295,7 +325,16 @@ class AccountMove(models.Model):
         self.write({'pfr_estado': estado, 'pfr_nota': nota, 'pfr_responsable_id': usuario.id})
         self._pfr_cerrar_avisos()
         self.message_post(body=Markup('<b>%s</b>: %s') % (dict(ESTADOS)[estado], nota))
-        if usuario:
+        if almacen:
+            for entrada in entradas:
+                for persona in almacen:
+                    entrada.sudo().activity_schedule(
+                        'mail.mail_activity_data_todo', user_id=persona.id,
+                        date_deadline=self.pfr_fecha_limite or fields.Date.context_today(self),
+                        summary=f'{PREFIJO}{self.ref} sin entrada',
+                        note=Markup('%s: validar contra la OC y registrar la entrada. <a href="/pfr/factura/%s" target="_blank">Ver factura</a><br/>%s') % (
+                            self.partner_id.name, self.id, nota))
+        elif usuario:
             self.activity_schedule(
                 'mail.mail_activity_data_todo', user_id=usuario.id,
                 date_deadline=self.pfr_fecha_limite or fields.Date.context_today(self),
@@ -304,6 +343,9 @@ class AccountMove(models.Model):
 
     def _pfr_cerrar_avisos(self):
         self.activity_ids.filtered(lambda a: (a.summary or '').startswith(PREFIJO)).sudo().unlink()
+        for factura in self.filtered('ref'):
+            factura.sudo().pfr_oc_ids.picking_ids.activity_ids.filtered(
+                lambda a: a.summary == f'{PREFIJO}{factura.ref} sin entrada').unlink()
 
     # --------------------------------------------------------------- botones
 

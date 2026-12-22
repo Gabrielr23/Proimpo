@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_property_form_pfr" model="ir.ui.view">
+        <field name="name">res.partner.form.pfr</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="account.view_partner_property_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='property_supplier_payment_term_id']" position="after">
+                <field name="pfr_rtefte_modo"/>
+                <field name="pfr_rtefte_tax_id" options="{'no_create': True}"
+                       invisible="pfr_rtefte_modo != 'fija'" required="pfr_rtefte_modo == 'fija'"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

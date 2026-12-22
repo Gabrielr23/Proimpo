@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="purchase_order_form_pfr" model="ir.ui.view">
+        <field name="name">purchase.order.form.pfr</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form/header" position="after">
+                <div class="alert alert-info mb-0" role="status" invisible="not pfr_facturas">
+                    <strong>Factura del proveedor:</strong> <field name="pfr_facturas" readonly="1" nolabel="1"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_picking_form_pfr" model="ir.ui.view">
+        <field name="name">stock.picking.form.pfr</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form/header" position="after">
+                <div class="alert alert-info mb-0" role="status" invisible="not pfr_facturas">
+                    <strong>Factura del proveedor:</strong> <field name="pfr_facturas" readonly="1" nolabel="1"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

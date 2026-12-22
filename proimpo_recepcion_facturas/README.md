@@ -6,7 +6,7 @@ Lee el ZIP o XML de la factura electrónica (carga manual o correo), la cruza co
 1. Subir esta carpeta a la rama Test del repositorio de Odoo.sh y esperar la reconstrucción.
 2. Aplicaciones → Actualizar lista de aplicaciones → instalar "PROIMPO - Recepción de facturas de proveedor".
 3. Ajustes → Usuarios y compañías → Compañías → PROIMPO S.A.S → pestaña "Recepción de facturas":
-   activar, dejar la tolerancia en 1.000 y elegir quien causa y quien atiende excepciones.
+   activar, dejar la tolerancia en 1.000 y elegir quien causa, quienes reciben en almacén y quien atiende excepciones.
 
 Mientras no se active en una compañía, sus facturas siguen funcionando igual que antes.
 
@@ -14,6 +14,6 @@ Mientras no se active en una compañía, sus facturas siguen funcionando igual q
 Contabilidad → Proveedores → Facturas recibidas.
 
 ## Límites
-- La retención se propone según la última factura causada del proveedor. No valida bases mínimas ni cambios de régimen: revisarla.
+- La ReteFuente se propone según el contacto (Contabilidad → Compra → ReteFuente compras); si no tiene regla, según la última factura causada del proveedor. Se aplica desde el primer peso, sin bases mínimas. No detecta cambios de régimen: revisarla.
 - Si una OC tiene varias entregas pendientes y la factura es solo de una, queda "Con diferencia".
 - Las notas crédito y las cuentas de cobro se clasifican, pero se registran a mano.

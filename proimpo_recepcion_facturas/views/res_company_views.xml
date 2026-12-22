@@ -11,6 +11,7 @@
                         <field name="pfr_activo"/>
                         <field name="pfr_tolerancia"/>
                         <field name="pfr_causante_id" domain="[('share', '=', False)]" required="pfr_activo"/>
+                        <field name="pfr_almacen_ids" widget="many2many_tags" domain="[('share', '=', False)]"/>
                         <field name="pfr_excepciones_id" domain="[('share', '=', False)]"/>
                     </group>
                 </page>
