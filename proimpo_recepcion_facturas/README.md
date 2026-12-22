@@ -13,6 +13,8 @@ Mientras no se active en una compañía, sus facturas siguen funcionando igual q
 ## Uso
 Contabilidad → Proveedores → Facturas recibidas.
 
+En la OC se avisa cuando el centro de costo no corresponde a la cuenta de gasto (51, 52, 72 y 73). En la pestaña de la compañía se puede cambiar a "No dejar confirmar la OC". No revisa productos inventariables.
+
 ## Límites
 - La ReteFuente se propone según el contacto (Contabilidad → Compra → ReteFuente compras); si no tiene regla, según la última factura causada del proveedor. Se aplica desde el primer peso, sin bases mínimas. No detecta cambios de régimen: revisarla.
 - Si una OC tiene varias entregas pendientes y la factura es solo de una, queda "Con diferencia".

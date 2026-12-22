@@ -10,6 +10,10 @@ class ResCompany(models.Model):
     pfr_almacen_ids = fields.Many2many(
         'res.users', 'pfr_company_almacen_rel', 'company_id', 'user_id', 'Quienes reciben en almacén',
         help='Todos reciben el aviso cuando llega una factura sin entrada. Se cierra cuando cualquiera la registra.')
+    pfr_ceco_modo = fields.Selection(
+        [('avisar', 'Avisar en la OC'), ('bloquear', 'No dejar confirmar la OC'), ('no', 'No revisar')],
+        'Centro de costo que no corresponde', default='avisar', required=True,
+        help='Compara los dos primeros dígitos de la cuenta (51, 52, 72 o 73) con los del centro de costo de cada línea de la OC.')
     pfr_excepciones_id = fields.Many2one(
         'res.users', 'Quien atiende excepciones',
         help='Recibe las facturas sin OC, de proveedor nuevo o sin XML. Si está vacío, las recibe quien causa.')

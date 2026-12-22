@@ -1,6 +1,6 @@
 {
     'name': 'PROIMPO - Recepción de facturas de proveedor',
-    'version': '18.0.1.3.0',
+    'version': '18.0.1.4.0',
     'category': 'Accounting',
     'summary': 'Lee el ZIP de la factura electrónica, la cruza con la orden de compra y avisa al responsable',
     'author': 'PROIMPO S.A.S',

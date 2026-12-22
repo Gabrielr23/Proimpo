@@ -388,6 +388,11 @@ class AccountMove(models.Model):
         self.filtered('pfr_estado')._pfr_cerrar_avisos()
         return res
 
+    def button_cancel(self):
+        res = super().button_cancel()
+        self.filtered('pfr_estado')._pfr_cerrar_avisos()
+        return res
+
     def _pfr_validar_publicacion(self):
         nombre = self.ref or 'la factura'
         if self.pfr_estado in ('duplicada', 'otro_nit', 'proveedor_nuevo'):

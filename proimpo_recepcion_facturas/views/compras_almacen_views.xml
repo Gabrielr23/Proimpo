@@ -9,6 +9,9 @@
                 <div class="alert alert-info mb-0" role="status" invisible="not pfr_facturas">
                     <strong>Factura del proveedor:</strong> <field name="pfr_facturas" readonly="1" nolabel="1"/>
                 </div>
+                <div class="alert alert-warning mb-0" role="alert" invisible="not pfr_ceco_aviso">
+                    <strong>Centro de costo por corregir:</strong> <field name="pfr_ceco_aviso" readonly="1" nolabel="1"/>
+                </div>
             </xpath>
         </field>
     </record>

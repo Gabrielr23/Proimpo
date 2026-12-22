@@ -60,7 +60,7 @@
                 <field name="pfr_oc_texto" optional="hide"/>
                 <field name="pfr_total" sum="Total"/>
                 <field name="pfr_diferencia" optional="show"/>
-                <field name="pfr_estado" widget="badge" decoration-success="pfr_estado == 'cruzada'" decoration-info="pfr_estado in ('oc_sugerida', 'esperando_entrada', 'autorizada')" decoration-warning="pfr_estado in ('sin_oc', 'sin_xml', 'nota_credito', 'proveedor_nuevo')" decoration-danger="pfr_estado in ('diferencia', 'duplicada', 'otro_nit')"/>
+                <field name="pfr_estado" widget="badge" invisible="state != 'draft'" decoration-success="pfr_estado == 'cruzada'" decoration-info="pfr_estado in ('oc_sugerida', 'esperando_entrada', 'autorizada')" decoration-warning="pfr_estado in ('sin_oc', 'sin_xml', 'nota_credito', 'proveedor_nuevo')" decoration-danger="pfr_estado in ('diferencia', 'duplicada', 'otro_nit')"/>
                 <field name="pfr_responsable_id" widget="many2one_avatar_user"/>
                 <field name="pfr_fecha_limite" widget="remaining_days"/>
                 <field name="pfr_nota" optional="hide"/>
