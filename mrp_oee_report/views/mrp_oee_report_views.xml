@@ -203,6 +203,11 @@
         <field name="tag">mrp_oee_dashboard</field>
     </record>
 
+    <record id="action_mrp_oee_floor" model="ir.actions.client">
+        <field name="name">Horizontal de planta</field>
+        <field name="tag">mrp_oee_floor</field>
+    </record>
+
     <!-- ==================== REGENERAR ==================== -->
     <record id="action_server_rebuild_oee_view" model="ir.actions.server">
         <field name="name">Regenerar informe de OEE</field>
@@ -216,6 +221,8 @@
     <!-- Sin parent: data/menu_placement.xml los cuelga en su lugar -->
     <menuitem id="menu_mrp_oee_dashboard" name="Tablero OEE"
               action="action_mrp_oee_dashboard" sequence="79"/>
+    <menuitem id="menu_mrp_oee_floor" name="Horizontal de planta"
+              action="action_mrp_oee_floor" sequence="78"/>
     <menuitem id="menu_mrp_oee_report" name="OEE por Turno"
               action="action_mrp_oee_report" sequence="80"/>
     <menuitem id="menu_mrp_oee_line" name="Líneas de OEE"

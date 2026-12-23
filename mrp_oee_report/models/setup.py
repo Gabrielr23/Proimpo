@@ -34,6 +34,7 @@ class MrpOeeReportSetup(models.AbstractModel):
             ['Configuración', 'Configuration'])
         placements = (
             ('mrp_oee_report.menu_mrp_oee_dashboard', reporting),
+            ('mrp_oee_report.menu_mrp_oee_floor', reporting),
             ('mrp_oee_report.menu_mrp_oee_report', reporting),
             ('mrp_oee_report.menu_mrp_oee_line', reporting),
             ('mrp_oee_report.menu_mrp_oee_loss', config),

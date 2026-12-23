@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'OEE por Turno y Tablero OEE',
-    'version': '18.0.1.3.0',
+    'version': '18.0.1.4.0',
     'summary': 'OEE con cascada de minutos (paradas autorizadas, no programadas, '
                'velocidad y calidad) y tablero de planta.',
     'description': """
@@ -21,6 +21,10 @@ OEE = D x R x C.
   recalculan solo los últimos 3 días; actualizar el módulo no recalcula nada
   salvo que cambie el cálculo (entonces el histórico se rehace en segundo plano).
 * Botón Recalcular periodo para correcciones más antiguas.
+* 1.4: pestaña Horizontal (pantallas de planta): una tarjeta por máquina con
+  la OT en proceso, pendientes, buenas, averías, turnos previstos, último
+  registro, parciales, OP padre/hijas, FDA. Lee el Seguimiento de tiempo en
+  vivo y se refresca sola cada 5 min.
 """,
     'author': 'PROIMPO S.A.S.',
     'category': 'Manufacturing',
@@ -42,6 +46,9 @@ OEE = D x R x C.
             'mrp_oee_report/static/src/dashboard/oee_dashboard.js',
             'mrp_oee_report/static/src/dashboard/oee_dashboard.xml',
             'mrp_oee_report/static/src/dashboard/oee_dashboard.scss',
+            'mrp_oee_report/static/src/floor/oee_floor.js',
+            'mrp_oee_report/static/src/floor/oee_floor.xml',
+            'mrp_oee_report/static/src/floor/oee_floor.scss',
         ],
     },
     'installable': True,

@@ -1,4 +1,9 @@
-# OEE por Turno y Tablero OEE (`mrp_oee_report`) — 18.0.1.3.0
+# OEE por Turno y Tablero OEE (`mrp_oee_report`) — 18.0.1.4.0
+
+## 1.4: pestaña Horizontal (pantallas de planta)
+
+Menú Fabricación → Informes → **Horizontal de planta**. Una tarjeta por máquina del área (Inyección, Impresión, Soplado, Sellado, Terminado & Empaque, CID; según el *Tipo de Centro de Trabajo* de mrp_averias_execution, o la etiqueta) con la OT en proceso: OP grande, pendientes, buenas y averías del Seguimiento de tiempo, turnos previstos (cantidad × ciclo meta ÷ minutos del turno) frente a hechos, último registro, parciales sumados, sobreproducción, OP padre / hijas (regla: todas las hijas para la última operación), FDA y entrega. Se refresca sola cada 5 min (`mrp_oee_report.floor_refresh_s`). Lee en vivo con SQL agregado; no depende de la tabla del OEE.
+
 
 ## 1.3: actualizar sin afectar a otros usuarios
 

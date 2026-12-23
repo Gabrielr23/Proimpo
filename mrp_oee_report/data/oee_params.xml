@@ -14,4 +14,10 @@
         <field name="key">mrp_oee_report.recalc_days</field>
         <field name="value">3</field>
     </record>
+    <!-- Cada cuántos segundos se refresca sola la pestaña Horizontal
+         (pantallas de planta). Decisión 23-12: 5 minutos. -->
+    <record id="param_floor_refresh" model="ir.config_parameter">
+        <field name="key">mrp_oee_report.floor_refresh_s</field>
+        <field name="value">300</field>
+    </record>
 </odoo>
