@@ -184,9 +184,27 @@ class HrPayslip(models.Model):
 
         # --- Salud ---
         if 's' in sub:
-            rate_s = 0.125 if alto_ingreso else 0.04
-            _put(buf, 310, 3, '%03d' % int(round(rate_s * 1000)))
-            _put(buf, 317, 5, _ap(ibc * rate_s))
+            slip = d.get('slip')
+            if slip is not None and hasattr(slip, '_rescate_vigente') and slip._rescate_vigente():
+                # v2.7.0 Ley de Rescate: tarifa del trabajador por tramos (IBC del mes) y
+                # aporte patronal marginal sobre el exceso de N SMLMV. El campo tarifa (3
+                # digitos) lleva la tarifa total efectiva del registro; el aporte lleva el
+                # valor. PENDIENTE: ajuste del anexo tecnico PILA por el Ministerio.
+                ibc_mes_tot = d.get('ibc') or ibc
+                rate_emp = slip._rescate_tarifa_salud_trabajador(ibc_mes_tot)
+                umbral = float(slip._rescate_param('umbral_exo_sm')) * smmlv
+                marg = float(slip._rescate_param('marg_salud'))
+                # parte del exceso que corresponde a este registro (proporcional al IBC)
+                exceso_tot = max(ibc_mes_tot - umbral, 0.0)
+                exceso = exceso_tot * (ibc / ibc_mes_tot) if ibc_mes_tot else 0.0
+                aporte = ibc * rate_emp + exceso * marg
+                rate_s = (aporte / ibc) if ibc else rate_emp
+                _put(buf, 310, 3, '%03d' % int(round(rate_s * 1000)))
+                _put(buf, 317, 5, _ap(aporte))
+            else:
+                rate_s = 0.125 if alto_ingreso else 0.04
+                _put(buf, 310, 3, '%03d' % int(round(rate_s * 1000)))
+                _put(buf, 317, 5, _ap(ibc * rate_s))
 
         # --- ARL ---
         tarifa, c398, c513 = ARL_MAP.get(ct.pila_arl_class or '5', ARL_MAP['5'])
@@ -205,7 +223,28 @@ class HrPayslip(models.Model):
             _put(buf, 417, 5, 0)
 
         # --- SENA / ICBF (solo linea base con alto ingreso) ---
-        if 'f' in sub and alto_ingreso and not lectiva:
+        slip = d.get('slip')
+        rescate = slip is not None and hasattr(slip, '_rescate_vigente') and slip._rescate_vigente()
+        if rescate and 'f' in sub and not lectiva:
+            # v2.7.0 Ley de Rescate: SENA/ICBF marginales sobre el exceso de N SMLMV del IBC
+            ibc_mes_tot = d.get('ibc') or ibc
+            umbral = float(slip._rescate_param('umbral_exo_sm')) * smmlv
+            exceso_tot = max(ibc_mes_tot - umbral, 0.0)
+            exceso = exceso_tot * (ibc / ibc_mes_tot) if ibc_mes_tot else 0.0
+            if exceso > 0:
+                sena = exceso * float(slip._rescate_param('marg_sena'))
+                icbf = exceso * float(slip._rescate_param('marg_icbf'))
+                _put(buf, 427, 1, '2')   # codigo de tarifa estandar; el valor va marginal
+                _put(buf, 434, 4, _ap(sena))
+                _put(buf, 443, 1, '3')
+                _put(buf, 449, 5, _ap(icbf))
+                _put(buf, 665, 9, ibc)
+            else:
+                _put(buf, 427, 1, '0')
+                _put(buf, 434, 4, 0)
+                _put(buf, 443, 1, '0')
+                _put(buf, 449, 5, 0)
+        elif 'f' in sub and alto_ingreso and not lectiva:
             _put(buf, 427, 1, '2')
             _put(buf, 434, 4, _ap(ibc * 0.02))
             _put(buf, 443, 1, '3')
