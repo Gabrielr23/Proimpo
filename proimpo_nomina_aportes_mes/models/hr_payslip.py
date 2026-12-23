@@ -102,6 +102,75 @@ class HrPayslip(models.Model):
                 fsp_1q = abs(slip1._am_line_total('FSP'))
         return - max(fsp_mes - fsp_1q, 0.0)
 
+
+    # ==================================================================
+    # v1.4.0: LEY DE RESCATE ECONOMICO (PL 328/26 S - 477/26 C, conciliada 21-12-2026)
+    # Parametros en Ajustes > Tecnico > Parametros del sistema (clave: valor):
+    #   proimpo_rescate.activa          1 = aplicar la ley (interruptor; 0 = reglas 2026)
+    #   proimpo_rescate.vigencia        2027-01-01 (fecha desde la que aplica, por date_from)
+    #   proimpo_rescate.umbral_exo_sm   3      (SMLMV: hasta aqui exonerado de salud/SENA/ICBF)
+    #   proimpo_rescate.marg_salud      0.15   (tarifa marginal sobre el exceso)
+    #   proimpo_rescate.marg_sena       0.03
+    #   proimpo_rescate.marg_icbf       0.05
+    #   proimpo_rescate.salud_tramos    3:0.04;4:0.045;10:0.055;20:0.06;25:0.065
+    #                                   (hasta N SMLMV -> tarifa del trabajador, sobre el IBC del mes)
+    # Si un parametro no existe se usa el valor por defecto indicado.
+    # ==================================================================
+    _RESCATE_DEF = {
+        'activa': '0', 'vigencia': '2027-01-01', 'umbral_exo_sm': '3',
+        'marg_salud': '0.15', 'marg_sena': '0.03', 'marg_icbf': '0.05',
+        'salud_tramos': '3:0.04;4:0.045;10:0.055;20:0.06;25:0.065',
+    }
+
+    def _rescate_param(self, key):
+        icp = self.env['ir.config_parameter'].sudo()
+        v = icp.get_param('proimpo_rescate.' + key)
+        return (v if v not in (None, False, '') else self._RESCATE_DEF[key]).strip()
+
+    def _rescate_vigente(self):
+        """True si la Ley de Rescate aplica a este recibo (interruptor + fecha)."""
+        self.ensure_one()
+        if self._rescate_param('activa') not in ('1', 'true', 'True', 'si', 'Si'):
+            return False
+        try:
+            from datetime import date as _d
+            y, mth, dd = [int(x) for x in self._rescate_param('vigencia').split('-')]
+            vig = _d(y, mth, dd)
+        except Exception:  # noqa: BLE001
+            return False
+        return bool(self.date_from and self.date_from >= vig)
+
+    def _rescate_tarifa_salud_trabajador(self, ibc_mes):
+        """Tarifa del trabajador segun el IBC del mes en SMLMV (tabla art. 204 Ley 100)."""
+        smmlv = self.contract_id.company_id.smmlv_value or 0.0
+        r = (ibc_mes / smmlv) if smmlv else 0.0
+        tramos = []
+        for part in self._rescate_param('salud_tramos').split(';'):
+            if ':' in part:
+                a, b = part.split(':')
+                tramos.append((float(a), float(b)))
+        tramos.sort()
+        for lim, tasa in tramos:
+            if r <= lim + 1e-9:
+                return tasa
+        return tramos[-1][1] if tramos else 0.04
+
+    def _proimpo_salud_empleado(self, ibc_quincena):
+        """Salud del TRABAJADOR (valor NEGATIVO). 2026: 4 % del IBC de la quincena.
+        Ley de Rescate: tarifa por tramos sobre el IBC del MES, reconciliando la 1Q."""
+        self.ensure_one()
+        ibc_quincena = ibc_quincena or 0.0
+        if not self._rescate_vigente():
+            return - ibc_quincena * 0.04
+        ibc_mes = self._proimpo_ibc_mes(ibc_quincena)
+        salud_mes = ibc_mes * self._rescate_tarifa_salud_trabajador(ibc_mes)
+        ya_1q = 0.0
+        if self._am_es_2q():
+            slip1 = self._am_slip_1q()
+            if slip1:
+                ya_1q = abs(slip1._am_line_total('SALUD'))
+        return - max(salud_mes - ya_1q, 0.0)
+
     # ------------------------------------------------------------------
     # Parafiscales / salud empleador: exoneración sobre el IBC del MES
     # ------------------------------------------------------------------
@@ -127,10 +196,18 @@ class HrPayslip(models.Model):
         self.ensure_one()
         smmlv = self.contract_id.company_id.smmlv_value or 0.0
         ibc_mes = self._proimpo_ibc_mes(ibc_quincena)
-        dev_mes = self._proimpo_devengado_mes(dev_quincena) if dev_quincena is not None else ibc_mes
-        if smmlv and dev_mes < 10.0 * smmlv:
-            return 0.0  # exonerado (devenga menos de 10 SMMLV en el mes)
-        aporte_mes = ibc_mes * tasa
+        if self._rescate_vigente():
+            # v1.4.0 Ley de Rescate (art. 114-1 ET reformado): exonerado hasta N SMLMV de
+            # BASE DE COTIZACION; por encima se paga la tarifa MARGINAL sobre el exceso.
+            umbral = float(self._rescate_param('umbral_exo_sm')) * smmlv
+            marg = {'APSALUD': 'marg_salud', 'APSENA': 'marg_sena', 'APICBF': 'marg_icbf'}.get(code_1q)
+            tasa_m = float(self._rescate_param(marg)) if marg else tasa
+            aporte_mes = max(ibc_mes - umbral, 0.0) * tasa_m
+        else:
+            dev_mes = self._proimpo_devengado_mes(dev_quincena) if dev_quincena is not None else ibc_mes
+            if smmlv and dev_mes < 10.0 * smmlv:
+                return 0.0  # exonerado (devenga menos de 10 SMMLV en el mes)
+            aporte_mes = ibc_mes * tasa
         ya_1q = 0.0
         if self._am_es_2q():
             slip1 = self._am_slip_1q()
