@@ -69,7 +69,7 @@ class MailThread(models.AbstractModel):
             repetida = self.env['account.move'].sudo()._pfr_por_cufe(datos['cufe'], diario.company_id)
             if repetida:
                 motivo = 'factura ya recibida'
-                repetida.message_post(body=f'El proveedor envió de nuevo esta factura ({fields.Date.context_today(repetida)}). No se creó otra.')
+                repetida.message_post(body=f'Este documento llegó de nuevo por correo ({fields.Date.context_today(repetida).strftime("%d-%m-%Y")}). No se creó otro.')
         if motivo:
             _logger.info('Recepción de facturas: correo omitido (%s): %s', motivo, asunto)
             return False

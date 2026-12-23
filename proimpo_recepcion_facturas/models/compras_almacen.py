@@ -4,7 +4,6 @@ from markupsafe import Markup
 
 from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import formatLang
 
 from . import lector
 
@@ -118,5 +117,5 @@ class AccountMove(models.Model):
         etiquetas = dict(self._fields['pfr_estado'].selection)
         return Markup('<br/>').join(
             Markup('<b>%s</b> · %s · %s · <a href="/pfr/factura/%s" target="_blank">Ver factura</a>') % (
-                m.ref or 'Sin número', formatLang(self.env, m.pfr_total, currency_obj=m.currency_id), 'Causada' if m.state == 'posted' else etiquetas.get(m.pfr_estado, ''), m.id)
+                m.ref or 'Sin número', m._pfr_plata(m.pfr_total), 'Causada' if m.state == 'posted' else etiquetas.get(m.pfr_estado, ''), m.id)
             for m in self.filtered(lambda m: m.state != 'cancel' and m.pfr_estado)) or False

@@ -164,7 +164,10 @@ class AccountMove(models.Model):
         return False, diferencia
 
     def _pfr_plata(self, valor):
-        return formatLang(self.env, valor, currency_obj=self.currency_id)
+        # Lo que llega por correo lo procesa OdooBot, que está en inglés: se fija el formato colombiano.
+        idiomas = [codigo for codigo, __ in self.env['res.lang'].get_installed()]
+        entorno = self.with_context(lang='es_CO').env if 'es_CO' in idiomas else self.env
+        return formatLang(entorno, valor, currency_obj=self.currency_id)
 
     def _pfr_cruzar(self):
         """Busca la OC y, si los valores coinciden, reemplaza las líneas por las de la OC."""
@@ -225,6 +228,10 @@ class AccountMove(models.Model):
         else:
             detalle = (f'Factura {self._pfr_plata(self.pfr_base + self.pfr_iva)}; {nombres} pendiente '
                        f'{self._pfr_plata(base + iva)}; diferencia {self._pfr_plata(diferencia)} (antes de retenciones).')
+        # Facturan más de lo recibido, pero no más de lo pedido: puede faltar una entrada, así que también revisa el almacén.
+        if base and base + iva < self.pfr_base + self.pfr_iva <= pedido + self.company_id.pfr_tolerancia:
+            return self._pfr_marcar('diferencia', detalle + ' Puede faltar registrar una entrada.', comprador,
+                                    ordenes._pfr_entradas_pendientes(), incompleta=True)
         return self._pfr_marcar('diferencia', detalle, comprador)
 
     def _pfr_sugerir(self):
@@ -311,13 +318,14 @@ class AccountMove(models.Model):
 
     # ---------------------------------------------------------------- avisos
 
-    def _pfr_marcar(self, estado, nota, responsable=None, entradas=None):
+    def _pfr_marcar(self, estado, nota, responsable=None, entradas=None, incompleta=False):
         self.ensure_one()
         company = self.company_id
         usuario = responsable or company.pfr_excepciones_id or company.pfr_causante_id
         # Si hay una entrada por registrar, avisa al almacén sobre la propia entrada; si es un servicio sin entrada, al comprador.
         almacen = company.pfr_almacen_ids.filtered('active') if entradas else self.env['res.users']
-        usuario = almacen[:1] or usuario
+        # Con una entrada incompleta el responsable sigue siendo el comprador y el almacén recibe además su aviso.
+        usuario = usuario if incompleta else almacen[:1] or usuario
         if usuario and not usuario.active:
             usuario = company.pfr_excepciones_id or company.pfr_causante_id
         if self.pfr_estado == estado and self.pfr_nota == nota and self.pfr_responsable_id == usuario:
@@ -331,10 +339,10 @@ class AccountMove(models.Model):
                     entrada.sudo().activity_schedule(
                         'mail.mail_activity_data_todo', user_id=persona.id,
                         date_deadline=self.pfr_fecha_limite or fields.Date.context_today(self),
-                        summary=f'{PREFIJO}{self.ref} sin entrada',
+                        summary=f"{PREFIJO}{self.ref} {'entrada incompleta' if incompleta else 'sin entrada'}",
                         note=Markup('%s: validar contra la OC y registrar la entrada. <a href="/pfr/factura/%s" target="_blank">Ver factura</a><br/>%s') % (
                             self.partner_id.name, self.id, nota))
-        elif usuario:
+        if usuario and (incompleta or not almacen):
             self.activity_schedule(
                 'mail.mail_activity_data_todo', user_id=usuario.id,
                 date_deadline=self.pfr_fecha_limite or fields.Date.context_today(self),
@@ -345,7 +353,7 @@ class AccountMove(models.Model):
         self.activity_ids.filtered(lambda a: (a.summary or '').startswith(PREFIJO)).sudo().unlink()
         for factura in self.filtered('ref'):
             factura.sudo().pfr_oc_ids.picking_ids.activity_ids.filtered(
-                lambda a: a.summary == f'{PREFIJO}{factura.ref} sin entrada').unlink()
+                lambda a: a.summary in (f'{PREFIJO}{factura.ref} sin entrada', f'{PREFIJO}{factura.ref} entrada incompleta')).unlink()
 
     # --------------------------------------------------------------- botones
 
