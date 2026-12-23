@@ -88,6 +88,28 @@ class HrPayslip(models.Model):
                 por_mes[k] = pr
         return sum((pr[campo] or 0.0) for pr in por_mes.values())
 
+    def _rtf_param_rescate(self, key, valor_2026, valor_ley):
+        """v1.6.0: valor de un parametro de retencion segun la Ley de Rescate. Usa
+        proimpo_rescate.activa / proimpo_rescate.vigencia (mismos parametros que
+        aportes_mes) y permite sobreescribir el valor con proimpo_rescate.<key>."""
+        self.ensure_one()
+        icp = self.env['ir.config_parameter'].sudo()
+        activa = (icp.get_param('proimpo_rescate.activa') or '0').strip() in ('1', 'true', 'True', 'si', 'Si')
+        vig = (icp.get_param('proimpo_rescate.vigencia') or '2027-01-01').strip()
+        try:
+            from datetime import date as _d
+            y, mth, dd = [int(x) for x in vig.split('-')]
+            vigente = activa and self.date_from and self.date_from >= _d(y, mth, dd)
+        except Exception:  # noqa: BLE001
+            vigente = False
+        if not vigente:
+            return valor_2026
+        v = icp.get_param('proimpo_rescate.' + key)
+        try:
+            return float(v) if v not in (None, False, '') else valor_ley
+        except ValueError:
+            return valor_ley
+
     @staticmethod
     def _proimpo_tabla_383(base_uvt):
         """Tabla del Art. 383 E.T. Devuelve la retención expresada en UVT."""
@@ -237,7 +259,10 @@ class HrPayslip(models.Model):
         # Tope ANUAL acumulado de 790 UVT (Ley 2277): se concede el 25% hasta agotar
         # 790 UVT sumando lo ya concedido en meses anteriores del año (tu fila 44).
         ytd_25 = self._rtf_ytd('rtf_4_25exento')
-        exento_25 = min(exento_25, max(790.0 * uvt - ytd_25, 0.0))
+        # v1.6.0 Ley de Rescate: tope anual de renta exenta parametrizable
+        # (790 UVT hasta 2026; 630 UVT desde la vigencia de la ley).
+        tope_exento_uvt = self._rtf_param_rescate('renta_exenta_uvt', 790.0, 630.0)
+        exento_25 = min(exento_25, max(tope_exento_uvt * uvt - ytd_25, 0.0))
         subtotal_4 = gravable - exento_25
         # === 5. EXCEDENTE (límite 40%, Art. 336) ===
         total_deducciones = total_deducibles + exentas + exento_25
@@ -246,7 +271,9 @@ class HrPayslip(models.Model):
         limite_40 = ingreso_neto * 0.40
         # Tope ANUAL acumulado de 1.340 UVT sobre deducciones + rentas exentas.
         ytd_total = self._rtf_ytd('rtf_5_deducciones')
-        tope_1340 = max(1340.0 * uvt - ytd_total, 0.0)
+        # v1.6.0 Ley de Rescate: tope conjunto anual parametrizable (1.340 -> 1.180 UVT)
+        tope_conj_uvt = self._rtf_param_rescate('tope_deducciones_uvt', 1340.0, 1180.0)
+        tope_1340 = max(tope_conj_uvt * uvt - ytd_total, 0.0)
         limite_efectivo = min(limite_40, tope_1340)
         excedente = max(total_deducciones - limite_efectivo, 0.0)
         base = subtotal_4 + excedente
