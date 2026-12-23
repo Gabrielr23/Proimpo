@@ -1,6 +1,7 @@
 """Lectura de los archivos de factura electrónica de la DIAN (sin acceso a la base de datos)."""
 import io
 import re
+import unicodedata
 import zipfile
 from datetime import date, timedelta
 
@@ -172,3 +173,9 @@ def festivos_colombia(anio):
     al_lunes = [f + timedelta(days=-f.weekday() % 7) for f in al_lunes]
     moviles = [pascua + timedelta(days=x) for x in (-3, -2, 43, 64, 71)]
     return set(fijos + al_lunes + moviles)
+
+
+def palabras(texto):
+    """Palabras y códigos de un nombre, sin tildes ni mayúsculas, para comparar descripciones."""
+    texto = unicodedata.normalize('NFKD', texto or '').encode('ascii', 'ignore').decode().upper()
+    return {p for p in re.findall(r'[A-Z0-9]+', texto) if len(p) > 1}

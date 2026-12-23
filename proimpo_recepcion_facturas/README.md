@@ -17,5 +17,5 @@ En la OC se avisa cuando el centro de costo no corresponde a la cuenta de gasto 
 
 ## Límites
 - La ReteFuente se propone según el contacto (Contabilidad → Compra → ReteFuente compras); si no tiene regla, según la última factura causada del proveedor. Se aplica desde el primer peso, sin bases mínimas. No detecta cambios de régimen: revisarla.
-- Si una OC tiene varias entregas pendientes y la factura es solo de una, queda "Con diferencia". Si facturan más de lo recibido, pero no más de lo pedido, se avisa al comprador y también al almacén.
+- Si la factura cubre solo una parte de lo recibido, se cruza cuando cada línea tiene el mismo precio y un producto claro en la OC. Si hay duda entre productos, queda "Con diferencia". Si facturan más de lo recibido, pero no más de lo pedido, se avisa al comprador y también al almacén.
 - Las notas crédito y las cuentas de cobro se clasifican, pero se registran a mano.

@@ -214,6 +214,14 @@ class AccountMove(models.Model):
             retencion = self._pfr_traer_lineas(ordenes)
             extra = f' Diferencia aceptada: {self._pfr_plata(diferencia)}.' if abs(diferencia) >= 0.01 else ''
             return self._pfr_marcar('cruzada', f'Coincide con la {nombres}.{extra} {retencion}', self.company_id.pfr_causante_id)
+        if base > self.pfr_base:
+            cantidades = self._pfr_entrega_parcial(ordenes)
+            if cantidades:
+                retencion = self._pfr_traer_lineas(ordenes, cantidades)
+                self.pfr_diferencia = 0.0
+                return self._pfr_marcar(
+                    'cruzada', f'Coincide con una parte de lo recibido en la {nombres}; quedan {self._pfr_plata(-diferencia)} por facturar. '
+                    f'Verificar productos y cantidades. {retencion}', self.company_id.pfr_causante_id)
         coincide_pedido, __ = self._pfr_compara(*self._pfr_valor_oc(ordenes, 'pedido'))
         if coincide_pedido:
             return self._pfr_marcar('esperando_entrada', f'Coincide con lo pedido en la {nombres}, pero falta registrar la entrada.', comprador, ordenes._pfr_entradas_pendientes())
@@ -234,6 +242,48 @@ class AccountMove(models.Model):
                                     ordenes._pfr_entradas_pendientes(), incompleta=True)
         return self._pfr_marcar('diferencia', detalle, comprador)
 
+    def _pfr_entrega_parcial(self, ordenes):
+        """{línea de OC: cantidad} si cada línea de la factura corresponde sin duda a una línea recibida; si no, None.
+
+        Exige el mismo precio unitario y que la cantidad no supere lo recibido sin facturar. Si varias líneas de la OC
+        sirven, decide el nombre del producto; si aun así hay empate, no se cruza y lo resuelve una persona.
+        """
+        lineas = self.invoice_line_ids.filtered(lambda l: l.display_type == 'product' and l.quantity > 0 and not l.purchase_line_id)
+        libres = {l: l.qty_to_invoice for l in ordenes.order_line if not l.display_type and l.qty_to_invoice > 0}
+        if not lineas or not libres:
+            return None
+
+        def precio(linea):
+            return linea.price_unit * (1 - (linea.discount or 0.0) / 100)
+
+        def candidatas(linea):
+            valor = linea.price_subtotal / linea.quantity
+            return [l for l, libre in libres.items() if libre >= linea.quantity - 0.001 and abs(precio(l) - valor) <= max(0.01, abs(valor) * 0.001)]
+
+        usadas = {}
+        for linea in lineas.sorted(lambda l: (len(candidatas(l)), -l.quantity)):
+            puntajes = []
+            for oc in candidatas(linea):
+                propias = lector.palabras(oc.product_id.name) | lector.palabras(oc.product_id.default_code)
+                parecido = len(propias & lector.palabras(linea.name)) / len(propias) if propias else 0
+                puntos = 2 * parecido + (linea.product_id == oc.product_id) + 0.5 * (abs(libres[oc] - linea.quantity) < 0.001)
+                puntajes.append((puntos, oc))
+            puntajes.sort(key=lambda p: -p[0])
+            if not puntajes:
+                return None
+            # Empate entre productos distintos: no se adivina.
+            if len(puntajes) > 1 and puntajes[0][0] - puntajes[1][0] < 0.05 and puntajes[0][1].product_id != puntajes[1][1].product_id:
+                return None
+            oc = puntajes[0][1]
+            libres[oc] -= linea.quantity
+            usadas[oc] = usadas.get(oc, 0.0) + linea.quantity
+        base = iva = 0.0
+        for oc, cantidad in usadas.items():
+            calculo = oc.taxes_id.compute_all(precio(oc), oc.order_id.currency_id, cantidad, product=oc.product_id, partner=oc.order_id.partner_id)
+            base += calculo['total_excluded']
+            iva += sum(t['amount'] for t in calculo['taxes'] if t['amount'] > 0)
+        return usadas if self._pfr_compara(base, iva)[0] else None
+
     def _pfr_sugerir(self):
         desde = fields.Datetime.now() - timedelta(days=365)
         ordenes = self.env['purchase.order'].search([
@@ -243,7 +293,7 @@ class AccountMove(models.Model):
         ], order='date_order desc', limit=200)
         return ordenes.filtered(lambda o: self._pfr_compara(*self._pfr_valor_oc(o, 'pedido'))[0])
 
-    def _pfr_traer_lineas(self, ordenes):
+    def _pfr_traer_lineas(self, ordenes, cantidades=None):
         """Reemplaza las líneas por las de la OC y devuelve la nota sobre las retenciones."""
         orden = ordenes[:1]
         historial, usadas, faltan = self._pfr_historial_retenciones(), [], False
@@ -255,8 +305,10 @@ class AccountMove(models.Model):
                 'invoice_payment_term_id': orden.payment_term_id.id or factura.invoice_payment_term_id.id,
             })
             comandos = []
-            for n, linea in enumerate(ordenes.order_line.filtered(lambda l: not l.display_type and l.qty_to_invoice > 0), 1):
+            for n, linea in enumerate(ordenes.order_line.filtered(lambda l: not l.display_type and l.qty_to_invoice > 0 and (cantidades is None or l in cantidades)), 1):
                 vals = dict(linea._prepare_account_move_line(factura), sequence=n)
+                if cantidades is not None:
+                    vals['quantity'] = cantidades[linea]
                 retenciones, origen = self._pfr_retenciones(linea, self._pfr_linea_anterior(historial, linea.product_id))
                 if origen:
                     vals['tax_ids'] = [Command.set((linea.taxes_id.filtered(lambda t: t.amount >= 0) | retenciones).ids)]
