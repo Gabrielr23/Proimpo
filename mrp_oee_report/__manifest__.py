@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'OEE por Turno y Tablero OEE',
-    'version': '18.0.1.4.0',
+    'version': '18.0.1.4.1',
     'summary': 'OEE con cascada de minutos (paradas autorizadas, no programadas, '
                'velocidad y calidad) y tablero de planta.',
     'description': """
@@ -25,6 +25,10 @@ OEE = D x R x C.
   la OT en proceso, pendientes, buenas, averías, turnos previstos, último
   registro, parciales, OP padre/hijas, FDA. Lee el Seguimiento de tiempo en
   vivo y se refresca sola cada 5 min.
+* 1.4.1: solo consulta; solo CT con etiqueta de plástico; una tarjeta por
+  máquina (la OT del registro más reciente) y lista de OT dormidas; OEE de la
+  OT, estado de la OP, origen, cliente, ciclo y metas; Instrucciones y FDA
+  fijables con clic; flechas y rotación de áreas; desplazamiento en laptop.
 """,
     'author': 'PROIMPO S.A.S.',
     'category': 'Manufacturing',
@@ -43,6 +47,9 @@ OEE = D x R x C.
     ],
     'assets': {
         'web.assets_backend': [
+            'mrp_oee_report/static/src/nav/oee_nav.js',
+            'mrp_oee_report/static/src/nav/oee_nav.xml',
+            'mrp_oee_report/static/src/nav/oee_nav.scss',
             'mrp_oee_report/static/src/dashboard/oee_dashboard.js',
             'mrp_oee_report/static/src/dashboard/oee_dashboard.xml',
             'mrp_oee_report/static/src/dashboard/oee_dashboard.scss',

@@ -2,23 +2,40 @@
 <templates xml:space="preserve">
 <t t-name="mrp_oee_report.OeeFloor">
 <div class="o_floor">
+    <OeeScreenNav current="'floor'"/>
     <div class="o_floor_head">
-        <div class="o_floor_title">
-            <h1>Horizontal · <t t-esc="areaLabel"/></h1>
-            <div class="o_floor_sub">Órdenes de trabajo en proceso, por máquina</div>
+        <div class="o_floor_hrow">
+            <div class="o_floor_title">
+                <h1>Horizontal · <t t-esc="areaLabel"/></h1>
+                <div class="o_floor_sub">Órdenes de trabajo en proceso, por máquina · solo consulta</div>
+            </div>
+            <div class="o_floor_spacer"/>
+            <div class="o_floor_clock">
+                <div class="o_floor_time" t-esc="state.clock"/>
+                <div class="o_floor_upd" t-if="state.data">Datos de <t t-esc="state.data.updated"/> · cada <t t-esc="Math.round(state.data.refresh_s / 60)"/> min</div>
+            </div>
         </div>
-        <div class="o_floor_sums" t-if="state.data">
+        <div class="o_floor_hrow">
+            <div class="o_floor_sums" t-if="state.data">
             <span class="sum run"><b t-esc="state.data.sums.run or 0"/> produciendo</span>
             <span class="sum late"><b t-esc="state.data.sums.late or 0"/> en retraso</span>
             <span class="sum wait"><b t-esc="state.data.sums.wait or 0"/> esperando componentes</span>
             <span class="sum close"><b t-esc="state.data.sums.close or 0"/> para cerrar</span>
             <span class="sum idle"><b t-esc="state.data.sums.idle or 0"/> sin producción</span>
+            <button t-att-class="'sum dorm' + (state.data.dormant.length ? ' has' : '')" t-on-click="toggleDorm"
+                    t-att-aria-expanded="state.dorm ? 'true' : 'false'"
+                    t-att-title="'OT en proceso sin registro en más de ' + state.data.dormant_days + ' días'">
+                <b t-esc="state.data.dormant.length"/> <t t-esc="state.data.dormant.length === 1 ? 'dormida' : 'dormidas'"/>
+            </button>
         </div>
-        <div class="o_floor_clock">
-            <div class="o_floor_time" t-esc="state.clock"/>
-            <div class="o_floor_upd" t-if="state.data">Datos de <t t-esc="state.data.updated"/> · cada <t t-esc="Math.round(state.data.refresh_s / 60)"/> min</div>
+            <div class="o_floor_spacer"/>
+            <div class="o_floor_btns">
+            <button t-att-class="'o_floor_btn' + (state.rotate ? ' on' : '')" t-on-click="toggleRotate"
+                    t-att-title="state.rotate ? 'Rotación de áreas activa: clic para detener' : 'Rotar las áreas solas (pantallas de TV)'"
+                    t-att-aria-pressed="state.rotate ? 'true' : 'false'"><i class="fa fa-play-circle-o"/></button>
             <button class="o_floor_btn" t-on-click="() => this.load()" title="Actualizar ahora"><i class="fa fa-refresh"/></button>
             <button class="o_floor_btn" t-on-click="fullscreen" title="Pantalla completa"><i class="fa fa-arrows-alt"/></button>
+            </div>
         </div>
     </div>
 
@@ -56,76 +73,90 @@
     <div class="o_floor_msg" t-if="state.loading and !state.data">Cargando…</div>
     <div class="o_floor_msg err" t-if="state.error" t-esc="state.error"/>
 
-    <div t-att-class="gridClass" t-if="state.data">
-        <t t-foreach="cards" t-as="c" t-key="c.key">
-            <div t-att-class="'o_floor_card st-' + (c.idle ? 'idle' : c.status) + (state.hover === c.key ? ' hover' : '')"
-                 t-on-mouseenter="() => this.enter(c)" t-on-mouseleave="leave">
-                <div class="c_top">
-                    <div class="c_m" t-esc="c.m"/>
-                    <span class="c_several" t-if="c.several" title="Hay más de una OT en proceso en esta máquina">2+ OT</span>
-                    <div class="o_floor_spacer"/>
-                    <span class="c_chip" t-esc="statusLabel(c)"/>
-                </div>
-                <t t-if="c.idle">
-                    <div class="c_idle">
-                        <div class="c_idle_t">Sin producción actual</div>
-                        <div class="c_idle_s" t-esc="c.idle_txt"/>
+    <div class="o_floor_stage" t-if="state.data">
+        <div t-att-class="gridClass">
+            <t t-foreach="cards" t-as="c" t-key="c.key">
+                <div t-att-class="'o_floor_card st-' + (c.idle ? 'idle' : c.status) + (state.hover === c.key ? ' hover' : '')"
+                     t-on-mouseenter="() => this.enter(c)" t-on-mouseleave="leave">
+                    <div class="c_top">
+                        <div class="c_m" t-esc="c.m" t-att-title="c.m"/>
+                        <span class="c_chip" t-esc="statusLabel(c)"/>
                     </div>
-                </t>
-                <t t-else="">
-                    <div class="c_op" t-on-mouseenter="() => this.projectOn(c)" t-on-mouseleave="projectOff" t-on-click="() => this.openWorkorder(c)">
-                        <div class="c_opnum">OP <t t-esc="c.op"/> <span t-if="c.kind" t-att-class="'c_kind ' + c.kind.toLowerCase()" t-esc="c.kind"/></div>
-                        <div class="c_prod" t-esc="c.prod"/>
-                    </div>
-                    <t t-if="state.hover !== c.key">
-                        <div class="c_pend">
-                            <div class="c_pend_l" t-esc="pendLabel(c)"/>
-                            <div class="c_pend_row"><span class="c_pend_v" t-esc="pendValue(c)"/><span class="c_pend_of">de <t t-esc="fmt(c.qty)"/></span></div>
-                        </div>
-                        <div class="c_bar"><div class="c_bar_in" t-att-style="'width:' + c.pct + '%'"/></div>
-                        <div class="c_nums">
-                            <span><em>Buenas</em> <b t-esc="fmt(c.buenas)"/></span>
-                            <span><em>Averías</em> <b t-esc="fmt(c.averias)"/> <em>(<t t-esc="c.av_pct"/> %)</em></span>
-                        </div>
-                        <div t-att-class="'c_turn' + (c.stale ? ' stale' : '') + (c.exp and c.done > c.exp ? ' extra' : '')" t-esc="turnText(c)"/>
-                        <div class="c_segs">
-                            <t t-foreach="segments(c)" t-as="s" t-key="s.k"><div t-att-class="s.cls"/></t>
-                        </div>
-                        <div class="c_rel" t-if="c.rel" t-esc="c.rel"/>
-                        <div class="c_needs" t-if="c.needs.length">
-                            <t t-foreach="c.needs" t-as="n" t-key="n_index"><span t-att-class="'need ' + n.state" t-esc="n.label"/></t>
+                    <div class="c_mant" t-if="c.mant" t-esc="c.mant"/>
+                    <t t-if="c.idle">
+                        <div class="c_idle">
+                            <div class="c_idle_t">Sin producción actual</div>
+                            <div class="c_idle_s" t-esc="c.idle_txt"/>
                         </div>
                     </t>
                     <t t-else="">
-                        <div class="c_detail">
-                            <div t-if="c.needs.length">
-                                <div class="d_h hijas">NECESITA (ÓRDENES HIJAS)</div>
-                                <t t-foreach="c.needs" t-as="r" t-key="r_index"><div class="d_r"><span t-esc="r.name"/><b t-att-class="r.state" t-esc="r.q"/></div></t>
+                        <div class="c_op" t-on-mouseenter="() => this.projectOn(c)" t-on-mouseleave="projectOff">
+                            <div class="c_opnum">OP <t t-esc="c.op"/> <span t-if="c.kind" t-att-class="'c_kind ' + c.kind.toLowerCase()" t-esc="c.kind"/></div>
+                            <div class="c_prod" t-esc="c.prod" t-att-title="c.prod"/>
+                            <div class="c_oper"><t t-esc="c.oper"/> · <span class="c_mo_state" t-esc="c.mo_state"/></div>
+                        </div>
+                        <div class="c_body">
+                            <div t-att-class="'c_prodline' + (c.over > 0 ? ' over' : '')">
+                                <t t-esc="prodText(c)"/><b t-if="c.over > 0"> · SOBRE LO PEDIDO</b>
                             </div>
-                            <div>
-                                <div class="d_h av">AVERÍAS POR CAUSA</div>
-                                <t t-foreach="c.av3" t-as="r" t-key="r_index"><div class="d_r"><span t-esc="r.n"/><b t-esc="r.q"/></div></t>
-                                <div class="d_r muted" t-if="!c.av3.length">Sin averías tipificadas</div>
+                            <div class="c_bar"><div class="c_bar_in" t-att-style="'width:' + c.pct + '%'"/></div>
+                            <div class="c_pend">
+                                <span class="c_pend_l">PENDIENTES</span>
+                                <span class="c_pend_v" t-esc="fmt(c.pend)"/>
                             </div>
-                            <div>
-                                <div class="d_h par">PARADAS</div>
-                                <t t-foreach="c.par3" t-as="r" t-key="r_index"><div class="d_r"><span t-esc="r.n"/><b t-esc="r.q"/></div></t>
-                                <div class="d_r muted" t-if="!c.par3.length">Sin paradas registradas</div>
+                            <div class="c_nums">
+                                <span><em>Buenas</em> <b t-esc="fmt(c.buenas)"/></span>
+                                <span><em>Averías</em> <b t-esc="fmt(c.averias)"/> <em>(<t t-esc="c.av_pct"/> %)</em></span>
+                                <span><em>OEE</em> <b t-att-class="oeeClass(c)" t-esc="oeeText(c)"/></span>
                             </div>
-                            <div t-if="!c.needs.length">
-                                <div class="d_h tur">ÚLTIMOS TURNOS · BUENAS · RITMO</div>
-                                <t t-foreach="c.sh" t-as="r" t-key="r_index"><div class="d_r"><span t-esc="r.t"/><b t-esc="r.q"/><i t-att-class="r.lvl" t-esc="r.p"/></div></t>
+                            <div class="c_info" t-if="c.origin or c.cliente">
+                                <t t-if="c.origin">Origen <b t-esc="c.origin"/></t><t t-if="c.origin and c.cliente"> · </t><t t-if="c.cliente"><b t-esc="c.cliente"/></t>
+                            </div>
+                            <div class="c_info" t-esc="metaText(c)"/>
+                            <div class="c_parada" t-if="c.parada" t-esc="c.parada"/>
+                            <div t-att-class="'c_turn' + (c.stale ? ' stale' : '') + (c.exp and c.done > c.exp ? ' extra' : '')" t-esc="turnText(c)"/>
+                            <div class="c_segs" t-if="c.ciclo">
+                                <t t-foreach="segments(c)" t-as="s" t-key="s.k"><div t-att-class="s.cls"/></t>
+                            </div>
+                            <div class="c_rel" t-if="c.rel" t-esc="c.rel" t-att-title="c.rel"/>
+                            <div class="c_needs" t-if="c.needs.length">
+                                <t t-foreach="c.needs" t-as="n" t-key="n_index"><span t-att-class="'need ' + n.state" t-esc="n.label"/></t>
+                            </div>
+                            <div class="c_also" t-if="c.also">También abiertas: <b t-esc="c.also"/></div>
+
+                            <div class="c_detail" t-if="state.hover === c.key">
+                                <div t-if="c.needs.length">
+                                    <div class="d_h hijas">NECESITA (ÓRDENES HIJAS)</div>
+                                    <t t-foreach="c.needs" t-as="r" t-key="r_index"><div class="d_r"><span t-esc="r.name"/><b t-att-class="r.state" t-esc="r.q"/></div></t>
+                                </div>
+                                <div>
+                                    <div class="d_h av">AVERÍAS</div>
+                                    <t t-foreach="c.av3" t-as="r" t-key="r_index"><div class="d_r"><span t-esc="r.n"/><b t-esc="r.q"/></div></t>
+                                    <div class="d_r muted" t-if="!c.av3.length">Sin averías tipificadas</div>
+                                </div>
+                                <div>
+                                    <div class="d_h par">PARADAS</div>
+                                    <t t-foreach="c.par3" t-as="r" t-key="r_index"><div class="d_r"><span t-esc="r.n"/><b t-esc="r.q"/></div></t>
+                                    <div class="d_r muted" t-if="!c.par3.length">Sin paradas registradas</div>
+                                </div>
+                                <div>
+                                    <div class="d_h tur">ÚLTIMOS TURNOS · BUENAS · RITMO</div>
+                                    <t t-foreach="c.sh" t-as="r" t-key="r_index"><div class="d_r"><span t-esc="r.t"/><b t-esc="r.q"/><i t-att-class="r.lvl" t-esc="r.p"/></div></t>
+                                    <div class="d_r muted" t-if="!c.sh.length">Sin turnos cargados</div>
+                                </div>
                             </div>
                         </div>
+                        <div class="c_foot">
+                            <div t-att-class="'c_ent st-' + c.status" t-esc="c.ent"/>
+                            <button class="c_btn" t-if="c.instr" t-on-mouseenter="() => this.instrOn(c)" t-on-mouseleave="instrOff"
+                                    t-on-click="() => this.instrClick(c)" aria-label="Ver instrucciones de la operación">Instrucciones</button>
+                            <button class="c_btn c_fda" t-if="c.fda" t-on-mouseenter="() => this.fdaOn(c)" t-on-mouseleave="fdaOff"
+                                    t-on-click="() => this.fdaClick(c)" aria-label="Ver ficha FDA">FDA</button>
+                        </div>
                     </t>
-                    <div class="o_floor_spacer_v"/>
-                    <div class="c_foot">
-                        <div t-att-class="'c_ent st-' + c.status" t-esc="c.ent or c.end_txt or c.oper"/>
-                        <button class="c_fda" t-if="c.fda" t-on-mouseenter="() => this.fdaOn(c)" t-on-mouseleave="fdaOff" t-on-focus="() => this.fdaOn(c)" t-on-blur="fdaOff" aria-label="Ver ficha FDA">FDA</button>
-                    </div>
-                </t>
-            </div>
-        </t>
+                </div>
+            </t>
+        </div>
     </div>
 
     <div class="o_floor_legend">
@@ -134,7 +165,7 @@
         <span><i class="seg extra"/>Turno extra</span>
         <span><b class="hija">HIJA</b> alimenta a una OP padre · <b class="padre">PADRE</b> necesita sus hijas</span>
         <div class="o_floor_spacer"/>
-        <span>Puntero sobre la OP: proyecto · sobre FDA: ficha · clic en la OP: abre la orden de trabajo</span>
+        <span>Puntero sobre la tarjeta: detalle · sobre la OP: proyecto · FDA e Instrucciones: puntero para ver, clic para fijar y otro clic para cerrar</span>
     </div>
 
     <div class="o_floor_overlay o_floor_project" t-if="state.project and state.project.mo">
@@ -157,10 +188,43 @@
         <div class="p_note">Mientras las LdM no digan en qué operación se consume cada componente, todas las hijas se exigen para la última operación. Físico = buenas registradas (no el inventario).</div>
     </div>
 
-    <div class="o_floor_overlay o_floor_fda" t-if="state.fda">
-        <div class="p_head"><h2>Ficha (FDA) · OP <t t-esc="state.fda.op"/></h2><span t-esc="state.fda.prod"/></div>
+    <div class="o_floor_backdrop" t-if="state.fdaPinned or state.instrPinned or state.dorm" t-on-click="closeAll"/>
+
+    <div t-att-class="'o_floor_overlay o_floor_fda' + (state.fdaPinned ? ' pinned' : '')" t-if="state.fda">
+        <div class="p_head"><h2>Ficha (FDA) · OP <t t-esc="state.fda.op"/></h2><span t-esc="state.fda.prod"/><span class="o_floor_spacer"/>
+            <button class="p_close" t-if="state.fdaPinned" t-on-click="closePinned">Cerrar ✕</button>
+            <span class="p_hint" t-else="">Clic en FDA para fijarla</span>
+        </div>
         <iframe t-if="state.fda.preview" t-att-src="state.fda.preview" title="Ficha FDA"/>
         <div class="fda_link" t-else="">El enlace no es un archivo de Drive que se pueda mostrar aquí: <t t-esc="state.fda.url"/></div>
+    </div>
+
+    <div t-att-class="'o_floor_overlay o_floor_instr' + (state.instrPinned ? ' pinned' : '')" t-if="state.instr and state.instr.oper">
+        <div class="p_head"><h2>Instrucciones · OP <t t-esc="state.instr.op"/></h2><span t-esc="state.instr.oper"/><span class="o_floor_spacer"/>
+            <button class="p_close" t-if="state.instrPinned" t-on-click="closePinned">Cerrar ✕</button>
+            <span class="p_hint" t-else="">Clic en Instrucciones para fijarlas</span>
+        </div>
+        <div class="i_body">
+            <div class="i_note" t-if="state.instr.note"><div class="d_h tur">NOTA DE LA OPERACIÓN</div><t t-out="state.instr.note"/></div>
+            <t t-foreach="state.instr.steps" t-as="st" t-key="st.i">
+                <div class="i_step"><div class="i_t"><b t-esc="st.i"/>. <t t-esc="st.t"/></div><div class="i_n"><t t-out="st.note"/></div></div>
+            </t>
+            <div class="i_slide" t-if="state.instr.slide">Hoja de trabajo: <t t-esc="state.instr.slide"/></div>
+        </div>
+    </div>
+
+    <div class="o_floor_overlay o_floor_dorm pinned" t-if="state.dorm and state.data">
+        <div class="p_head"><h2>OT dormidas · <t t-esc="areaLabel"/></h2>
+            <span>En proceso y sin registro en más de <t t-esc="state.data.dormant_days"/> días. No tienen tarjeta: revisar si se terminan, se cancelan o siguen.</span>
+            <span class="o_floor_spacer"/><button class="p_close" t-on-click="toggleDorm">Cerrar ✕</button>
+        </div>
+        <div class="dm_list">
+            <div class="dm_row dm_h"><span>OP</span><span>Operación</span><span>Máquina</span><span>Último registro</span><span>Días</span><span>Buenas / pedido</span></div>
+            <t t-foreach="state.data.dormant" t-as="d" t-key="d.key">
+                <div class="dm_row"><b t-esc="d.op"/><span t-esc="d.oper"/><span t-esc="d.m"/><span t-esc="d.last"/><b class="dias" t-esc="d.dias === null ? '—' : d.dias"/><span><t t-esc="fmt(d.buenas)"/> / <t t-esc="fmt(d.qty)"/></span></div>
+            </t>
+            <div class="dm_row muted" t-if="!state.data.dormant.length">No hay OT dormidas en esta área.</div>
+        </div>
     </div>
 </div>
 </t>

@@ -1,7 +1,8 @@
 /** @odoo-module **/
-import { Component, onMounted, onWillStart, onWillUnmount, useState } from "@odoo/owl";
+import { Component, markup, onMounted, onWillStart, onWillUnmount, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
+import { OeeScreenNav } from "../nav/oee_nav";
 
 const STATUS = {
     ok: "A tiempo",
@@ -27,10 +28,10 @@ function drivePreview(url) {
 export class OeeFloor extends Component {
     static template = "mrp_oee_report.OeeFloor";
     static props = ["*"];
+    static components = { OeeScreenNav };
 
     setup() {
         this.orm = useService("orm");
-        this.actionService = useService("action");
         let saved = {};
         try {
             saved = JSON.parse(window.localStorage.getItem(STORE_KEY) || "{}");
@@ -44,6 +45,11 @@ export class OeeFloor extends Component {
             area: saved.area || "inyectoras",
             machines: saved.machines || [],
             opText: saved.opText || "",
+            rotate: !!saved.rotate,
+            fdaPinned: false,
+            instr: null,
+            instrPinned: false,
+            dorm: false,
             panel: false,
             hover: null,
             fda: null,
@@ -55,13 +61,16 @@ export class OeeFloor extends Component {
         onWillStart(() => this.load());
         onMounted(() => {
             this.tickClock();
-            this.clockTimer = setInterval(() => this.tickClock(), 30000);
+            this.clockTimer = setInterval(() => this.tickClock(), 10000);
             this.schedule();
+            this.scheduleRotate();
         });
         onWillUnmount(() => {
             clearInterval(this.clockTimer);
             clearTimeout(this.refreshTimer);
+            clearTimeout(this.rotateTimer);
         });
+        this.instrCache = {};
     }
 
     // ------------------------------------------------------------------ data
@@ -76,14 +85,20 @@ export class OeeFloor extends Component {
 
     tickClock() {
         const d = new Date();
-        this.state.clock = d.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
+        // Hora militar (24 h): 15:13
+        this.state.clock = d.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit", hour12: false });
     }
 
     save() {
         try {
             window.localStorage.setItem(
                 STORE_KEY,
-                JSON.stringify({ area: this.state.area, machines: this.state.machines, opText: this.state.opText })
+                JSON.stringify({
+                    area: this.state.area,
+                    machines: this.state.machines,
+                    opText: this.state.opText,
+                    rotate: this.state.rotate,
+                })
             );
         } catch {
             // navegador sin almacenamiento: el filtro solo dura en esta pantalla
@@ -99,10 +114,52 @@ export class OeeFloor extends Component {
             this.state.data = await this.orm.call("mrp.oee.floor", "get_floor_data", [{ area: this.state.area }]);
             this.state.area = this.state.data.area;
             this.projectCache = {};
+            this.instrCache = {};
         } catch (e) {
             this.state.error = (e && e.message) || "No se pudieron cargar los datos.";
         }
         this.state.loading = false;
+    }
+
+    // ------------------------------------------------------------------ áreas: flechas y rotación
+    stepArea(delta) {
+        const tabs = (this.state.data && this.state.data.tabs) || [];
+        if (!tabs.length) {
+            return;
+        }
+        const i = Math.max(tabs.findIndex((t) => t.key === this.state.area), 0);
+        const next = tabs[(i + delta + tabs.length) % tabs.length];
+        this.setArea(next.key);
+    }
+
+    toggleRotate() {
+        this.state.rotate = !this.state.rotate;
+        this.save();
+        this.scheduleRotate();
+    }
+
+    scheduleRotate() {
+        clearTimeout(this.rotateTimer);
+        if (!this.state.rotate) {
+            return;
+        }
+        const secs = (this.state.data && this.state.data.rotate_s) || 60;
+        this.rotateTimer = setTimeout(() => {
+            // Con algo fijado en pantalla (FDA, instrucciones, dormidas) no rota.
+            if (!this.state.fdaPinned && !this.state.instrPinned && !this.state.dorm && !this.state.panel) {
+                this.stepArea(1);
+            }
+            this.scheduleRotate();
+        }, secs * 1000);
+    }
+
+    closeAll() {
+        this.closePinned();
+        this.state.dorm = false;
+    }
+
+    toggleDorm() {
+        this.state.dorm = !this.state.dorm;
     }
 
     // ------------------------------------------------------------------ filtros
@@ -113,6 +170,7 @@ export class OeeFloor extends Component {
         this.state.area = key;
         this.state.machines = [];
         this.state.hover = null;
+        this.state.dorm = false;
         this.save();
         this.load();
     }
@@ -189,20 +247,37 @@ export class OeeFloor extends Component {
         return STATUS[c.idle ? "idle" : c.status];
     }
 
-    pendLabel(c) {
-        if (c.over > 0) {
-            return `SOBRE LO PEDIDO · ${Math.round((c.buenas / c.qty) * 100)} %`;
-        }
-        return c.pend > 0 ? "PENDIENTES" : "COMPLETA";
+    prodPct(c) {
+        return c.qty ? Math.round((c.buenas / c.qty) * 100) : 0;
     }
 
-    pendValue(c) {
-        return c.over > 0 ? "+" + fmt(c.over) : fmt(c.pend);
+    prodText(c) {
+        return `${fmt(c.buenas)} producidas de ${fmt(c.qty)} (${this.prodPct(c)} %)`;
+    }
+
+    metaText(c) {
+        if (!c.ciclo) {
+            return "Sin ciclo meta";
+        }
+        return `Ciclo ${c.ciclo.toLocaleString("es-CO")} s · ${fmt(c.meta_h)}/hora · ${fmt(c.meta_t)}/turno`;
+    }
+
+    oeeText(c) {
+        return c.oee === null || c.oee === undefined ? "—" : `${Math.round(c.oee)} %`;
+    }
+
+    oeeClass(c) {
+        if (c.oee === null || c.oee === undefined) {
+            return "";
+        }
+        return c.oee >= 85 ? "good" : c.oee >= 60 ? "warn" : "bad";
     }
 
     turnText(c) {
         let t;
-        if (!c.exp) {
+        if (!c.ciclo) {
+            t = c.done ? `${c.done} turno${c.done > 1 ? "s" : ""} con registro` : "Sin turnos aún";
+        } else if (!c.exp) {
             t = c.done ? `${c.done} turnos` : "Sin turnos aún";
         } else if (c.done > c.exp) {
             t = `${c.done} turnos (+${c.done - c.exp} extra)`;
@@ -237,12 +312,77 @@ export class OeeFloor extends Component {
     }
 
     // ------------------------------------------------------------------ FDA
+    // Puntero encima: vista previa. Clic: queda fija y grande. Otro clic: se cierra.
     fdaOn(c) {
+        if (this.state.fdaPinned || this.state.instrPinned) {
+            return;
+        }
         this.state.fda = { op: c.op, prod: c.prod, url: c.fda, preview: drivePreview(c.fda) };
     }
 
     fdaOff() {
+        if (!this.state.fdaPinned) {
+            this.state.fda = null;
+        }
+    }
+
+    fdaClick(c) {
+        if (this.state.fdaPinned) {
+            this.closePinned();
+            return;
+        }
+        this.state.instr = null;
+        this.state.instrPinned = false;
+        this.state.fda = { op: c.op, prod: c.prod, url: c.fda, preview: drivePreview(c.fda) };
+        this.state.fdaPinned = true;
+    }
+
+    closePinned() {
+        this.state.fdaPinned = false;
         this.state.fda = null;
+        this.state.instrPinned = false;
+        this.state.instr = null;
+    }
+
+    // ------------------------------------------------------------------ instrucciones
+    async loadInstr(c) {
+        if (!this.instrCache[c.wo_id]) {
+            const d = await this.orm.call("mrp.oee.floor", "get_instructions", [c.wo_id]);
+            // HTML ya saneado por los campos Html de Odoo (descripción y pasos).
+            d.note = markup(d.note || "");
+            d.steps = (d.steps || []).map((x, i) => ({ i: i + 1, t: x.t, note: markup(x.note || "") }));
+            this.instrCache[c.wo_id] = d;
+        }
+        return this.instrCache[c.wo_id];
+    }
+
+    async instrOn(c) {
+        if (this.state.fdaPinned || this.state.instrPinned) {
+            return;
+        }
+        this.instrKey = c.key;
+        const data = await this.loadInstr(c);
+        if (this.instrKey === c.key && !this.state.instrPinned) {
+            this.state.instr = data;
+        }
+    }
+
+    instrOff() {
+        this.instrKey = null;
+        if (!this.state.instrPinned) {
+            this.state.instr = null;
+        }
+    }
+
+    async instrClick(c) {
+        if (this.state.instrPinned) {
+            this.closePinned();
+            return;
+        }
+        this.state.fda = null;
+        this.state.fdaPinned = false;
+        this.state.instr = await this.loadInstr(c);
+        this.state.instrPinned = true;
     }
 
     // ------------------------------------------------------------------ proyecto
@@ -262,19 +402,6 @@ export class OeeFloor extends Component {
     projectOff() {
         this.state.projectKey = null;
         this.state.project = null;
-    }
-
-    openWorkorder(c) {
-        if (!c.wo_id) {
-            return;
-        }
-        this.actionService.doAction({
-            type: "ir.actions.act_window",
-            res_model: "mrp.workorder",
-            res_id: c.wo_id,
-            views: [[false, "form"]],
-            target: "current",
-        });
     }
 
     fullscreen() {

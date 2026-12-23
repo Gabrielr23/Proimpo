@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Pestaña Horizontal (pantallas de planta), 18.0.1.4.0.
+"""Pestaña Horizontal (pantallas de planta), 18.0.1.4.1.
 
 Una tarjeta por máquina del área con la orden de trabajo EN PROCESO: OP,
 producto, pendientes, buenas y averías (del Seguimiento de tiempo, suma de
@@ -17,6 +17,21 @@ Decisiones de la usuaria (23-12-2026):
   las hijas se necesitan para la ÚLTIMA operación de la OP padre; las
   anteriores no esperan hijas.
 * Refresco de la pantalla cada 5 min (lo maneja el cliente).
+
+1.4.1 (23-12-2026, revisión en test):
+* Solo consulta: la pantalla no abre órdenes.
+* Solo CT con etiqueta de plástico (parámetro mrp_oee_report.floor_tags,
+  por defecto "UNPlastico,Plastico"); externos fuera.
+* Una tarjeta por máquina: la OT con el registro más reciente. Las demás en
+  proceso salen como "También abiertas". En CT con etiqueta de
+  mrp_oee_report.parallel_tags (Terminado & Empaque) una tarjeta por OT.
+* OT dormida = sin registro (ni inicio) en más de N días (parámetro
+  mrp_oee_report.floor_dormant_days, 10): no tiene tarjeta, va a la lista
+  "Dormidas" del área para que no se pierda de vista.
+* OEE de la OT con la misma fórmula del tablero (mrp.oee.line).
+* Estado de la OP, origen, cliente, ciclo meta, meta por hora y por turno.
+* Mantenimiento correctivo abierto del CT y parada en curso (última línea
+  cargada = parada).
 
 Todo se lee con SQL agregado (las 1.715 OT abiertas de test tardan 1,5 s por
 ORM; acá solo se leen las OT en proceso del área). Columnas de Studio y de
@@ -50,6 +65,8 @@ AREA_TAGS = {
     'sellado': 'Sellado', 'terminado & empaque': 'Terminado & Empaque', 'cid': 'CID',
 }
 STALE_HOURS = 9          # sin registro más de un turno: dato viejo
+MO_STATE = {'draft': 'Borrador', 'confirmed': 'Confirmada', 'progress': 'En progreso',
+            'to_close': 'Por cerrar', 'done': 'Hecha', 'cancel': 'Cancelada'}
 RUNNING_TYPES = ('productive', 'performance', 'quality')
 PARTIAL_RE = re.compile(r'-\d{3}$')
 TURN_RE = re.compile(r'Turno ?([0-9]+)', re.I)
@@ -104,6 +121,7 @@ class MrpOeeFloor(models.AbstractModel):
             'entrega': column_exists(cr, 'mrp_production', 'x_studio_fecha_entrega'),
             'fda': column_exists(cr, 'mrp_production', 'x_studio_fda_link'),
             'ov': column_exists(cr, 'mrp_production', 'x_studio_orden_venta'),
+            'cliente': column_exists(cr, 'mrp_production', 'x_studio_cliente'),
             'tipo': column_exists(cr, 'mrp_workcenter', 'tipo_centro_trabajo'),
             'externo': column_exists(cr, 'mrp_workcenter', 'x_studio_ct_externo'),
             'auth': column_exists(cr, 'mrp_workcenter_productivity_loss', 'oee_authorized_stop'),
@@ -118,8 +136,23 @@ class MrpOeeFloor(models.AbstractModel):
     # ------------------------------------------------------------------
     # Centros de trabajo del área
     # ------------------------------------------------------------------
+    def _param_list(self, key, default):
+        val = self.env['ir.config_parameter'].sudo().get_param(key, default) or ''
+        return [v.strip() for v in val.split(',') if v.strip()]
+
+    def _tag_wc_ids(self, names):
+        """CT con alguna de esas etiquetas (None si ninguna etiqueta existe)."""
+        if not names:
+            return None
+        tags = self.env['mrp.workcenter.tag'].search([('name', 'in', names)])
+        if not tags:
+            return None
+        return set(self.env['mrp.workcenter'].with_context(active_test=False).search(
+            [('tag_ids', 'in', tags.ids)]).ids)
+
     def _area_workcenters(self, cols):
-        """{area: [(id, nombre, calendar_id), …]} sin externos, en orden natural."""
+        """{area: [(id, nombre, calendar_id), …]} sin externos y solo con la
+        etiqueta de plástico, en orden natural."""
         cr = self.env.cr
         out = {a: [] for a, _l in AREAS}
         ext = ' AND NOT COALESCE(wc.x_studio_ct_externo, false)' if cols['externo'] else ''
@@ -137,13 +170,14 @@ class MrpOeeFloor(models.AbstractModel):
                 [('name', 'in', [AREA_TAGS[a] for a in missing])])
             for tag in tags:
                 area = next((a for a in missing if AREA_TAGS[a] == tag.name), None)
-                cr.execute("""
-                    SELECT wc.id, wc.name, wc.resource_calendar_id
-                      FROM mrp_workcenter wc
-                      JOIN mrp_workcenter_tag_mrp_workcenter_rel r ON r.mrp_workcenter_id = wc.id
-                     WHERE wc.active AND r.mrp_workcenter_tag_id = %%s%s""" % ext, (tag.id,))
-                out[area] = cr.fetchall()
+                found = self.env['mrp.workcenter'].search([('tag_ids', 'in', tag.ids)])
+                if cols['externo']:
+                    found = found.filtered(lambda w: not w.x_studio_ct_externo)
+                out[area] = [(w.id, w.name, w.resource_calendar_id.id) for w in found]
+        allowed = self._tag_wc_ids(self._param_list('mrp_oee_report.floor_tags', 'UNPlastico,Plastico'))
         for a in out:
+            if allowed is not None:
+                out[a] = [r for r in out[a] if r[0] in allowed]
             out[a].sort(key=lambda r: _natural_key(r[1]))
         return out
 
@@ -274,6 +308,104 @@ class MrpOeeFloor(models.AbstractModel):
             out[k] = [{'n': r['n'], 'q': '%d' % r['q']} for r in lst[:limit]]
         return out
 
+    def _oee(self, wo_ids):
+        """OEE por OT con la misma fórmula y datos del tablero (mrp.oee.line,
+        que se actualiza cada 15 min)."""
+        out = {}
+        if not wo_ids:
+            return out
+        Dash = self.env['mrp.oee.dashboard']
+        try:
+            for key, m in Dash._agg([('workorder_id', 'in', list(wo_ids))], ['workorder_id']):
+                wo = key[0]
+                if wo:
+                    out[wo.id] = Dash._metrics(m)
+        except Exception:
+            _logger.info('Tablero de piso: no se pudo calcular el OEE por OT', exc_info=True)
+        return out
+
+    def _current_stop(self, wo_ids):
+        """Si la última línea cargada de la OT es una parada: motivo y desde."""
+        out = {}
+        if not wo_ids:
+            return out
+        cr = self.env.cr
+        lang = self.env.lang or 'en_US'
+        cr.execute("""
+            SELECT DISTINCT ON (p.workorder_id) p.workorder_id, p.loss_type,
+                   COALESCE(l.name->>%s, l.name->>'en_US'), p.date_start
+              FROM mrp_workcenter_productivity p
+              JOIN mrp_workcenter_productivity_loss l ON l.id = p.loss_id
+             WHERE p.workorder_id = ANY(%s)
+             ORDER BY p.workorder_id, p.date_start DESC, p.id DESC""", (lang, list(wo_ids)))
+        for wo, ltype, motivo, start in cr.fetchall():
+            if ltype not in RUNNING_TYPES:
+                out[wo] = 'PARADA: %s desde %s' % (motivo, self._fmt_dt(start))
+        return out
+
+    def _maintenance(self, wc_ids):
+        """Correctivos abiertos por CT (solo si mantenimiento lo registra)."""
+        out = {}
+        Req = self.env.get('maintenance.request')
+        if Req is None or not wc_ids or 'workcenter_id' not in Req._fields:
+            return out
+        try:
+            reqs = Req.sudo().search([('workcenter_id', 'in', list(wc_ids)),
+                                      ('maintenance_type', '=', 'corrective'),
+                                      ('stage_id.done', '=', False),
+                                      ('archive', '=', False)], order='request_date desc')
+        except Exception:
+            _logger.info('Tablero de piso: no se pudo leer mantenimiento', exc_info=True)
+            return out
+        for r in reqs:
+            wc = r.workcenter_id.id
+            if wc not in out:
+                out[wc] = 'EN MANTENIMIENTO: %s · desde %s' % (
+                    r.name, r.request_date.strftime('%d/%m') if r.request_date else '?')
+        return out
+
+    def _quality_points(self):
+        QP = self.env.get('quality.point')
+        if QP is None or 'operation_id' not in QP._fields:
+            return None
+        return QP.sudo()
+
+    def _instr_flags(self, wos):
+        """{wo: True} si la operación tiene descripción o pasos de instrucciones."""
+        flags = {}
+        ops = wos.mapped('operation_id')
+        if not ops:
+            return flags
+        with_note = {op.id for op in ops if op.note and op.note not in ('<p><br></p>', '<p></p>')}
+        steps = set()
+        QP = self._quality_points()
+        if QP is not None:
+            for op, _c in QP._read_group([('operation_id', 'in', ops.ids)], ['operation_id'], ['__count']):
+                steps.add(op.id)
+        for wo in wos:
+            if wo.operation_id.id in with_note or wo.operation_id.id in steps:
+                flags[wo.id] = True
+        return flags
+
+    @api.model
+    def get_instructions(self, workorder_id):
+        """Descripción e instrucciones (pasos) de la operación. Solo lectura."""
+        wo = self.env['mrp.workorder'].browse(int(workorder_id)).exists()
+        if not wo or not wo.operation_id:
+            return {}
+        op = wo.operation_id
+        steps = []
+        QP = self._quality_points()
+        if QP is not None:
+            for qp in QP.search([('operation_id', '=', op.id)], order='sequence, id'):
+                steps.append({'t': qp.title or qp.name or '',
+                              'note': (qp.note or '') if 'note' in qp._fields else ''})
+        slide = ''
+        if 'worksheet_google_slide' in op._fields and op.worksheet_type == 'google_slide':
+            slide = op.worksheet_google_slide or ''
+        return {'op': wo.production_id.name.replace('WH/MO/', ''), 'oper': wo.name,
+                'note': op.note or '', 'steps': steps, 'slide': slide}
+
     # ------------------------------------------------------------------
     # OP padre / hijas y parciales
     # ------------------------------------------------------------------
@@ -358,17 +490,50 @@ class MrpOeeFloor(models.AbstractModel):
 
         ciclo = 'wo.ciclo_meta' if cols['ciclo'] else 'NULL'
         cr.execute("""
-            SELECT wo.id, wo.workcenter_id, wo.production_id
+            SELECT wo.id, wo.workcenter_id, wo.production_id, wo.date_start
               FROM mrp_workorder wo
-             WHERE wo.state = 'progress' AND wo.workcenter_id = ANY(%s)
-             ORDER BY wo.date_start NULLS LAST, wo.id""", (wc_ids or [0],))
+             WHERE wo.state = 'progress' AND wo.workcenter_id = ANY(%s)""", (wc_ids or [0],))
         rows = cr.fetchall()
+        tots = self._line_totals([r[0] for r in rows], cols)
+        dormant_days = int(self.env['ir.config_parameter'].sudo().get_param(
+            'mrp_oee_report.floor_dormant_days', 10) or 10)
+        limit = now - timedelta(days=dormant_days)
+        parallel = self._tag_wc_ids(self._param_list('mrp_oee_report.parallel_tags', '')) or set()
+        wc_names = {w[0]: w[1] for w in wcs}
         by_wc = defaultdict(list)
-        for wo_id, wc_id, _mo in rows:
-            by_wc[wc_id].append(wo_id)
-        wo_ids = [r[0] for r in rows]
+        dormant = []
+        for wo_id, wc_id, mo_id, dstart in rows:
+            last = tots.get(wo_id, {}).get('last')
+            act = max([d for d in (last, dstart) if d], default=None)
+            if not act or act < limit:
+                dormant.append((wo_id, wc_id, last, act))
+            else:
+                by_wc[wc_id].append((act, wo_id, mo_id))
+        # OT activa = la del registro más reciente; las demás, "también abiertas".
+        also = {}
+        for wc_id in list(by_wc):
+            lst = sorted(by_wc[wc_id], reverse=True)
+            if wc_id in parallel:
+                by_wc[wc_id] = [x[1] for x in lst]
+                continue
+            main = lst[0]
+            by_wc[wc_id] = [main[1]]
+            others = []
+            for _a, _w, mo in lst[1:]:
+                if mo != main[2] and mo not in others:
+                    others.append(mo)
+            also[main[1]] = others
+        wo_ids = [w for lst in by_wc.values() for w in lst]
         Wo = self.env['mrp.workorder'].browse(wo_ids)
-        tots = self._line_totals(wo_ids, cols)
+        mo_names = {}
+        mo_all = {m for lst in also.values() for m in lst}
+        if mo_all:
+            cr.execute('SELECT id, name FROM mrp_production WHERE id = ANY(%s)', (list(mo_all),))
+            mo_names = dict(cr.fetchall())
+        oee = self._oee(wo_ids)
+        cur_stop = self._current_stop(wo_ids)
+        maint = self._maintenance(wc_ids)
+        instr = self._instr_flags(Wo)
         shifts = self._last_shifts(wo_ids, cols)
         stops = self._stops(wo_ids, cols)
         pairs = {(wo.production_id.id, wo.workcenter_id.id) for wo in Wo}
@@ -394,9 +559,16 @@ class MrpOeeFloor(models.AbstractModel):
             sel.append('mp.x_studio_fecha_entrega' if cols['entrega'] else 'NULL')
             sel.append('mp.x_studio_fda_link' if cols['fda'] else 'NULL')
             sel.append('mp.x_studio_orden_venta' if cols['ov'] else 'NULL')
+            sel.append('mp.x_studio_cliente' if cols['cliente'] else 'NULL')
             cr.execute('SELECT %s FROM mrp_production mp WHERE mp.id = ANY(%%s)' % ', '.join(sel), (mo_ids,))
-            for mid, deadline, origin, entrega, fda, ov in cr.fetchall():
-                extra[mid] = {'deadline': entrega or deadline, 'fda': fda or '', 'ov': ov or origin or ''}
+            fetched = cr.fetchall()
+            pids = list({r[6] for r in fetched if r[6]})
+            partners = {}
+            if pids:
+                partners = {p.id: p.name for p in self.env['res.partner'].sudo().browse(pids)}
+            for mid, deadline, origin, entrega, fda, ov, cli in fetched:
+                extra[mid] = {'deadline': entrega or deadline, 'fda': fda or '', 'ov': ov or origin or '',
+                              'origin': origin or '', 'cliente': partners.get(cli, '')}
 
         # Último trabajo de las máquinas sin OT en proceso
         idle_wcs = [w for w in wc_ids if w not in by_wc]
@@ -411,17 +583,45 @@ class MrpOeeFloor(models.AbstractModel):
                 last_done[wcid] = 'Última: OP %s · terminó %s' % (moname.replace('WH/MO/', ''), self._fmt_dt(fin))
 
         parent_cache, source_cache = {}, {}
+        dorm_by_wc = defaultdict(int)
+        for _w, wc_id, _l, _a in dormant:
+            dorm_by_wc[wc_id] += 1
         cards = []
         for wc_id, wc_name, cal in wcs:
             info = cal_info.get(cal) or {'turn_min': 480.0, 'hours_day': 24.0}
             if wc_id not in by_wc:
+                txt = last_done.get(wc_id, 'Sin órdenes terminadas')
+                n = dorm_by_wc.get(wc_id)
+                if n:
+                    txt += ' · %d OT dormida%s' % (n, 's' if n > 1 else '')
                 cards.append({'key': 'wc%d' % wc_id, 'wc_id': wc_id, 'm': wc_name, 'idle': True,
-                              'idle_txt': last_done.get(wc_id, 'Sin órdenes terminadas')})
+                              'idle_txt': txt, 'mant': maint.get(wc_id, '')})
                 continue
             for wo in self.env['mrp.workorder'].browse(by_wc[wc_id]):
-                cards.append(self._card(wo, wc_name, info, tots, shifts, stops, defects,
-                                        ciclos, extra, cols, now, parent_cache, source_cache,
-                                        len(by_wc[wc_id])))
+                card = self._card(wo, wc_name, info, tots, shifts, stops, defects,
+                                  ciclos, extra, cols, now, parent_cache, source_cache)
+                card['also'] = ', '.join(mo_names.get(m, '').replace('WH/MO/', '')
+                                         for m in also.get(wo.id, []))
+                card['oee'] = (oee.get(wo.id) or {}).get('oee')
+                card['parada'] = cur_stop.get(wo.id, '')
+                card['mant'] = maint.get(wc_id, '')
+                card['instr'] = bool(instr.get(wo.id))
+                cards.append(card)
+        dorm_rows = []
+        if dormant:
+            dW = {w.id: w for w in self.env['mrp.workorder'].browse([d[0] for d in dormant])}
+            for wo_id, wc_id, last, act in dormant:
+                w = dW[wo_id]
+                dorm_rows.append({
+                    'key': wo_id,
+                    'op': w.production_id.name.replace('WH/MO/', ''), 'oper': w.name,
+                    'm': wc_names.get(wc_id, ''),
+                    'last': self._fmt_dt(last, with_time=False) if last else 'sin registro',
+                    'dias': int((now - act).total_seconds() // 86400) if act else None,
+                    'buenas': tots.get(wo_id, {}).get('buenas', 0),
+                    'qty': w.qty_production,
+                })
+            dorm_rows.sort(key=lambda r: -(r['dias'] if r['dias'] is not None else 99999))
         tabs = [{'key': a, 'label': lbl, 'count': len(areas[a])} for a, lbl in AREAS if areas[a]]
         sums = defaultdict(int)
         for c in cards:
@@ -430,7 +630,9 @@ class MrpOeeFloor(models.AbstractModel):
             if st not in ('idle', 'close', 'wait'):
                 sums['run'] += 1
         return {
-            'area': area, 'tabs': tabs,
+            'area': area, 'tabs': tabs, 'dormant': dorm_rows, 'dormant_days': dormant_days,
+            'rotate_s': int(self.env['ir.config_parameter'].sudo().get_param(
+                'mrp_oee_report.floor_rotate_s', 60) or 60),
             'machines': [{'id': w[0], 'name': w[1]} for w in wcs],
             'cards': cards,
             'sums': dict(sums),
@@ -440,7 +642,7 @@ class MrpOeeFloor(models.AbstractModel):
         }
 
     def _card(self, wo, wc_name, info, tots, shifts, stops, defects, ciclos, extra, cols,
-              now, parent_cache, source_cache, n_on_wc):
+              now, parent_cache, source_cache):
         mo = wo.production_id
         t = tots.get(wo.id, {'buenas': 0, 'averias': 0, 'last': None, 'open': False,
                              'run_min': 0.0, 'shifts': 0})
@@ -522,6 +724,18 @@ class MrpOeeFloor(models.AbstractModel):
             if src:
                 kind = 'HIJA'
                 rel = 'Para OP padre %s · %s' % (_base(src.name).replace('WH/MO/', ''), src.product_id.name)
+                # La hija se entrega con su padre: se muestra la entrega de la padre.
+                pdl = src.date_deadline
+                if cols['entrega']:
+                    self.env.cr.execute('SELECT x_studio_fecha_entrega FROM mrp_production WHERE id = %s',
+                                        (src.id,))
+                    pdl = self.env.cr.fetchone()[0] or pdl
+                if pdl:
+                    deadline = pdl
+                    if status in ('ok', 'risk') and deadline < now:
+                        status = 'late'
+                    elif status == 'late' and deadline >= now:
+                        status = 'ok'
         rel = can_txt or parc or rel or prev
 
         stale = bool(t['last']) and (now - t['last']).total_seconds() > STALE_HOURS * 3600
@@ -534,21 +748,24 @@ class MrpOeeFloor(models.AbstractModel):
                        'q': '{:,.0f}'.format(s['buenas']).replace(',', '.'),
                        'p': '%d %%' % perf if perf is not None else '—',
                        'lvl': 'good' if perf and perf >= 90 else ('warn' if perf and perf >= 75 else 'bad' if perf else 'none')})
-        ent = ''
         if deadline:
-            # Una hija no tiene entrega propia: su fecha es cuándo la necesita la padre.
-            ent = ('%s %s' % ('Necesaria el' if kind == 'HIJA' else 'Entrega',
-                              self._fmt_dt(deadline, with_time=False)))
+            ent = 'Entrega %s' % self._fmt_dt(deadline, with_time=False)
             if status == 'late':
                 ent += ' · vencida'
-        ov = ex.get('ov') or ''
-        if ov and not ov.startswith('WH/'):
-            ent += (' · ' if ent else '') + ov
+        else:
+            ent = 'Sin fecha de entrega'
+        meta_h = round(3600.0 / ciclo) if ciclo else 0
+        meta_t = round(turn_min * 60.0 / ciclo) if ciclo else 0
         if status == 'close':
             ent = 'Lista: terminar la operación'
         return {
             'key': 'wo%d' % wo.id, 'wo_id': wo.id, 'mo_id': mo.id, 'wc_id': wo.workcenter_id.id,
-            'm': wc_name, 'idle': False, 'status': status, 'several': n_on_wc > 1,
+            'm': wc_name, 'idle': False, 'status': status,
+            'mo_state': MO_STATE.get(mo.state, mo.state or ''),
+            # El origen de una hija es su OP padre (ya está en "Para OP padre").
+            'origin': '' if (ex.get('origin') or '').startswith('WH/') else (ex.get('origin') or ''),
+            'cliente': ex.get('cliente', ''),
+            'meta_h': meta_h, 'meta_t': meta_t,
             'op': mo.name.replace('WH/MO/', ''), 'oper': wo.name,
             'prod': self._product_name(mo.product_id),
             'qty': qty, 'buenas': buenas, 'averias': averias, 'pend': pend,

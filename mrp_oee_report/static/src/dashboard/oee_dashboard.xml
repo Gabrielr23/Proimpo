@@ -3,6 +3,7 @@
 
     <t t-name="mrp_oee_report.OeeDashboard">
         <div class="o_action o_oee h-100 overflow-auto">
+            <OeeScreenNav current="'oee'"/>
 
             <div class="o_oee_sticky">
             <!-- ======================= FILTROS ======================= -->

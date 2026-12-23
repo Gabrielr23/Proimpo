@@ -20,4 +20,21 @@
         <field name="key">mrp_oee_report.floor_refresh_s</field>
         <field name="value">300</field>
     </record>
+    <!-- 1.4.1: la pestaña Horizontal solo muestra CT con alguna de estas
+         etiquetas (plástico). Separadas por coma, nombre exacto. -->
+    <record id="param_floor_tags" model="ir.config_parameter">
+        <field name="key">mrp_oee_report.floor_tags</field>
+        <field name="value">UNPlastico,Plastico</field>
+    </record>
+    <!-- Días sin registro para considerar dormida una OT en proceso
+         (decisión 23-12: 10). No tiene tarjeta; va a la lista "dormidas". -->
+    <record id="param_floor_dormant" model="ir.config_parameter">
+        <field name="key">mrp_oee_report.floor_dormant_days</field>
+        <field name="value">10</field>
+    </record>
+    <!-- Segundos que se queda cada área cuando la pantalla rota sola. -->
+    <record id="param_floor_rotate" model="ir.config_parameter">
+        <field name="key">mrp_oee_report.floor_rotate_s</field>
+        <field name="value">60</field>
+    </record>
 </odoo>

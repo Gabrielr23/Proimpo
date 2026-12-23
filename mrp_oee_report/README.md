@@ -63,3 +63,16 @@ Operando = motivos de categoría Productivo, Rendimiento o Calidad. Autorizada =
 1. Marcar "Parada autorizada" en los motivos que aplique (purga, despeje de línea, parada programada, mantenimiento preventivo, refrigerio...).
 2. Confirmar en planta si "Terminado & Empaque" es el único grupo con OT en paralelo; cambiarlo en Ajustes → Técnico → Parámetros del sistema → `mrp_oee_report.parallel_tags` y pulsar Actualizar.
 3. Al pasar de 1.1 o 1.2 a 1.3 la actualización toma segundos; el histórico se completa solo en segundo plano y el tablero lo indica mientras termina.
+
+
+## 18.0.1.4.1 (23-12-2026) · Horizontal, revisión en test
+
+* Solo consulta: la pantalla no abre órdenes.
+* Solo CT con etiqueta `UNPlastico` o `Plastico` (parámetro `mrp_oee_report.floor_tags`); externos fuera.
+* Una tarjeta por máquina: la OT con el registro más reciente; las demás en proceso salen como "También abiertas". En CT con etiqueta de `mrp_oee_report.parallel_tags` (Terminado & Empaque) una tarjeta por OT.
+* OT dormida = sin registro ni inicio en más de 10 días (`mrp_oee_report.floor_dormant_days`): sin tarjeta, en la lista "dormidas" de cada área.
+* Tarjeta: "X producidas de Y (Z %)", PENDIENTES en grande, OEE de la OT (misma fórmula del tablero), estado de la OP, origen, cliente, ciclo meta con meta por hora y por turno, parada en curso, correctivo abierto del CT.
+* FDA e Instrucciones (nota de la operación y pasos): puntero para ver, clic para fijar, otro clic o "Cerrar" para cerrar.
+* Flechas ‹ › y rotación automática de áreas (`mrp_oee_report.floor_rotate_s`, 60 s).
+* La tarjeta crece con su contenido y la página se desplaza (laptop, zoom 100 %).
+* Corrige la búsqueda por etiqueta (nombre de tabla) del respaldo de la 1.4.0.
