@@ -13,6 +13,7 @@
                     </group>
                     <group string="2 · Días y turnos">
                         <field name="sin_fecha"/>
+                        <field name="anio" invisible="not sin_fecha" required="sin_fecha"/>
                         <field name="fecha_desde" invisible="sin_fecha"/>
                         <field name="fecha_hasta" invisible="sin_fecha"/>
                         <field name="excluir_domingos" invisible="sin_fecha"/>

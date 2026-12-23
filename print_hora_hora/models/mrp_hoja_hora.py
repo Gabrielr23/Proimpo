@@ -32,6 +32,9 @@ class MrpHojaHora(models.Model):
         selection=opciones_tipo_ct, string="Tipo de CT", readonly=True)
     fecha = fields.Date(string="Fecha", readonly=True, index=True,
                         help="Vacía si se imprimió sin fecha (se escribe a mano).")
+    anio = fields.Integer(string="Año", readonly=True,
+                          help="Año impreso en la hoja. Con fecha, el de la fecha; sin fecha, "
+                               "el escogido al imprimir (actual o siguiente).")
     turno = fields.Selection(TURNOS, string="Turno", readonly=True,
                              help="Vacío si se imprimió sin fecha ni turno.")
     production_id = fields.Many2one(

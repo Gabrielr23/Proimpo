@@ -6,7 +6,7 @@ from datetime import datetime, time
 import pytz
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
 # Turnos por defecto (horas decimales) cuando el calendario del CT no
 # tiene líneas con "Turno1/2/3" en el nombre. Se pueden cambiar en el
@@ -65,19 +65,69 @@ class MrpWorkcenter(models.Model):
         string="Serie", default='A', copy=False, readonly=True,
         help="Letra del consecutivo: INY06-A000001 … INY06-A999999, luego "
              "INY06-B000001. Cambia sola.")
+    hh_externo = fields.Boolean(
+        string="CT externo (hoja)", compute='_compute_hh_externo', search='_search_hh_externo',
+        help="Lee el campo 'CT externo' hecho con Studio, para filtrar la lista.")
     hh_turnos_texto = fields.Char(
         string="Turnos en la hoja", compute='_compute_hh_turnos_texto',
         help="Horas de los 3 turnos que se imprimen, leídas del calendario del CT.")
 
+    def _compute_hh_externo(self):
+        campo = self.env['mrp.hoja.hora.imprimir']._campo_externo()
+        for wc in self:
+            wc.hh_externo = bool(campo and wc[campo])
+
+    def _search_hh_externo(self, operador, valor):
+        campo = self.env['mrp.hoja.hora.imprimir']._campo_externo()
+        if not campo:
+            return [] if (operador == '=') != bool(valor) else [('id', '=', 0)]
+        if (operador == '=') == bool(valor):
+            return [(campo, '=', True)]
+        return [(campo, '!=', True)]
+
     # ------------------------------------------------------------------
     # Consecutivo por máquina
     # ------------------------------------------------------------------
-    def _hh_prefijo(self):
+    @api.constrains('hh_prefijo')
+    def _check_hh_prefijo_unico(self):
+        for wc in self.filtered('hh_prefijo'):
+            pref = wc.hh_prefijo.strip().upper()
+            otro = self.search([('id', '!=', wc.id), ('hh_prefijo', '=ilike', pref)], limit=1)
+            if otro:
+                raise ValidationError(_(
+                    "El prefijo %(p)s ya lo usa %(o)s. Cada máquina necesita su propio "
+                    "prefijo para que los números de hoja no se repitan.", p=pref, o=otro.name))
+
+    def _hh_prefijo_base(self):
+        """Prefijo sin revisar repetidos: el escrito, o el código del CT, o
+        uno armado con el nombre: iniciales de las palabras + el número final
+        ("Impresora Digital Mimaki 2" -> IDM2, "Inyectora 10" -> INY10)."""
         self.ensure_one()
         base = (self.hh_prefijo or self.code or '').strip()
         if not base:
-            base = re.sub(r'[^A-Za-z0-9]', '', self.name or '')[:8] or 'CT%s' % self.id
+            palabras = re.findall(r'[A-Za-z0-9]+', self.name or '')
+            numero = palabras[-1] if palabras and palabras[-1].isdigit() else ''
+            letras = [w for w in palabras if not w.isdigit()]
+            if len(letras) == 1:
+                base = letras[0][:3] + numero
+            else:
+                base = ''.join(w[0] for w in letras[:4]) + numero
+            base = base or 'CT%s' % self.id
         return base.upper()
+
+    def _hh_prefijo(self):
+        """Prefijo de la hoja. Debe ser único por máquina: si otra máquina
+        ya usa el mismo (mismo código, o nombres que dan las mismas
+        iniciales), se le agrega el id del CT (IDM-57) para que dos
+        máquinas nunca generen el mismo número de hoja."""
+        self.ensure_one()
+        base = self._hh_prefijo_base()
+        if self.hh_prefijo:
+            return base
+        otros = self.search([('id', '!=', self.id)])
+        if any(o._hh_prefijo_base() == base for o in otros):
+            base = '%s%s' % (base, self.id)
+        return base
 
     def _hh_prefijo_secuencia(self):
         self.ensure_one()
@@ -89,6 +139,10 @@ class MrpWorkcenter(models.Model):
         999999 la serie avanza a la letra siguiente y vuelve a 000001."""
         self.ensure_one()
         wc = self.sudo()
+        if not wc.hh_prefijo:
+            # El prefijo armado se guarda en la máquina la primera vez: queda
+            # fijo y se puede cambiar en Consecutivo por máquina (23-12-2026).
+            wc.hh_prefijo = wc._hh_prefijo()
         if not wc.hh_serie:
             wc.hh_serie = 'A'
         if not wc.hh_sequence_id:
@@ -111,7 +165,16 @@ class MrpWorkcenter(models.Model):
         if secuencia.prefix != wc._hh_prefijo_secuencia() or secuencia.padding != 6:
             # Secuencias creadas por versiones anteriores (INY06-000013).
             secuencia.write({'prefix': wc._hh_prefijo_secuencia(), 'padding': 6})
-        return secuencia.next_by_id()
+        # Un número que ya existe (prefijo repetido en otra máquina, o
+        # secuencia reiniciada en una copia de la base) se salta.
+        Hoja = self.env['mrp.hoja.hora'].sudo()
+        for _intento in range(1000):
+            numero = secuencia.next_by_id()
+            if not Hoja.with_context(active_test=False).search_count([('name', '=', numero)]):
+                return numero
+        raise UserError(_(
+            "No se pudo generar un número de hoja libre para %(m)s (prefijo %(p)s). "
+            "Revise el prefijo en Consecutivo por máquina.", m=wc.name, p=wc._hh_prefijo()))
 
     # ------------------------------------------------------------------
     # Turnos desde el calendario del CT

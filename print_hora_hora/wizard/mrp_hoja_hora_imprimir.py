@@ -43,6 +43,10 @@ class MrpHojaHoraImprimir(models.TransientModel):
         string="Imprimir sin fecha ni turno",
         help="Las hojas salen con fecha y turno en blanco para escribirlos a "
              "mano. Una línea por máquina; ponga la cantidad en cada línea.")
+    anio = fields.Selection(
+        selection='_opciones_anio', string="Año",
+        default=lambda self: str(fields.Date.context_today(self).year),
+        help="Año que sale impreso en las hojas sin fecha: el actual o el siguiente.")
     cantidad_por_linea = fields.Integer(
         string="Cantidad a imprimir por línea", default=1,
         help="Cuántas hojas salen por cada línea al generar. Cada hoja tiene "
@@ -56,6 +60,21 @@ class MrpHojaHoraImprimir(models.TransientModel):
              "solo sus operaciones.")
     linea_ids = fields.One2many('mrp.hoja.hora.imprimir.linea', 'wizard_id', string="Hojas")
     total_hojas = fields.Integer(string="Hojas a imprimir", compute='_compute_total')
+
+    @api.model
+    def _opciones_anio(self):
+        anio = fields.Date.context_today(self).year
+        return [(str(anio), str(anio)), (str(anio + 1), str(anio + 1))]
+
+    @api.model
+    def default_get(self, campos):
+        """Abierto desde la lista Consecutivo por máquina (Acción → Imprimir
+        hojas): trae las máquinas seleccionadas."""
+        res = super().default_get(campos)
+        ctx = self.env.context
+        if ctx.get('active_model') == 'mrp.workcenter' and ctx.get('active_ids') and 'workcenter_ids' in campos:
+            res['workcenter_ids'] = [(6, 0, ctx['active_ids'])]
+        return res
 
     @api.depends('linea_ids.cantidad')
     def _compute_total(self):
@@ -255,6 +274,7 @@ class MrpHojaHoraImprimir(models.TransientModel):
                     'workcenter_id': linea.workcenter_id.id,
                     'tipo_centro_trabajo': linea.workcenter_id.tipo_centro_trabajo,
                     'fecha': linea.fecha, 'turno': linea.turno,
+                    'anio': linea.fecha.year if linea.fecha else int(self.anio or fields.Date.today().year),
                     'production_id': linea.production_id.id,
                     'workorder_id': linea.workorder_id.id,
                     'lote': lote,

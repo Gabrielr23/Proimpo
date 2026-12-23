@@ -186,9 +186,8 @@ class ReportHojaHora(models.AbstractModel):
             'turno': hoja.turno or '',
             'dia': fecha.strftime('%d') if fecha else '',
             'mes': fecha.strftime('%m') if fecha else '',
-            # Sin fecha impresa, el año se escribe a mano (20__): una hoja impresa
-            # en diciembre puede usarse en enero.
-            'anio': fecha.strftime('%Y') if fecha else '',
+            # Sin fecha, el año escogido al imprimir (actual o siguiente, 23-12-2026).
+            'anio': fecha.strftime('%Y') if fecha else (str(hoja.anio) if hoja.anio else ''),
             'hoja_id': hoja.id,
             'op': list(op[-5:].rjust(5)) if op else [''] * 5,
             'bo': list(bo[-3:].rjust(3, '0')) if bo else [''] * 3,

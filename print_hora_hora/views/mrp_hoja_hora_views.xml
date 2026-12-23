@@ -10,6 +10,7 @@
                 <field name="workcenter_id"/>
                 <field name="tipo_centro_trabajo" optional="hide"/>
                 <field name="fecha"/>
+                <field name="anio" optional="show"/>
                 <field name="turno"/>
                 <field name="production_id"/>
                 <field name="workorder_id" optional="hide"/>
@@ -40,6 +41,7 @@
                             <field name="workcenter_id"/>
                             <field name="tipo_centro_trabajo"/>
                             <field name="fecha"/>
+                            <field name="anio"/>
                             <field name="turno"/>
                                     </group>
                         <group>
