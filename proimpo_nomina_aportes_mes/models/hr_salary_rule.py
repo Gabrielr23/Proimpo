@@ -34,6 +34,7 @@ FORMULAS = {
         "+ categories.get('AUXT', 0)"
     ),
     'FSP': "result = payslip._proimpo_fsp(IBC)",
+    'SALUD': "result = payslip._proimpo_salud_empleado(IBC)",  # v1.4.0 tramos Ley de Rescate
     'APSALUD': "result = payslip._proimpo_parafiscal(IBC, 0.085, 'APSALUD', categories.get('GROSS', 0.0))",
     'APSENA': "result = payslip._proimpo_parafiscal(IBC, 0.02, 'APSENA', categories.get('GROSS', 0.0))",
     'APICBF': "result = payslip._proimpo_parafiscal(IBC, 0.03, 'APICBF', categories.get('GROSS', 0.0))",
