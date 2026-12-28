@@ -161,11 +161,12 @@ class ReportHojaHora(models.AbstractModel):
         fecha = hoja.fecha
         cantidad, und_hora, und_turno = self._metas(hoja)
         mostrar_qr = param.get_param('print_hora_hora.mostrar_qr', 'True') == 'True'
-        # Alto de las filas para usar toda la hoja carta sin pasarse:
+        # Alto de las filas para usar toda la hoja carta sin pasarse (1.8.1: 4 mm
+        # menos en cada cara; cada cara mide 263 mm y lo que sobre se corta, nunca pasa a otra hoja):
         # más alto = más espacio para escribir. Entre 5,5 y 8 mm.
-        alto_av = max(5.4, min(8.0, 146.0 / max(len(averias), 1)))
+        alto_av = max(4.6, min(8.0, 142.0 / max(len(averias), 1)))
         # 1.6.0: el reverso suma Total del turno y, en CID, los parámetros de setup.
-        espacio = 160.0 - (8.0 + 11.0 * len(self.SETUP_CAMPOS.get(tipo, [])) if self.SETUP_CAMPOS.get(tipo) else 0.0)
+        espacio = 156.0 - (8.0 + 11.0 * len(self.SETUP_CAMPOS.get(tipo, [])) if self.SETUP_CAMPOS.get(tipo) else 0.0)
         alto_par = max(5.0, min(8.0, espacio / max(len(planeadas) + len(paradas), 1)))
         return {
             'alto_av': '%.1fmm' % alto_av,

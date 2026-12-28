@@ -49,7 +49,7 @@
         <table class="top"><tr>
             <td style="width: 6mm;"><span class="mk"/></td>
             <td style="width: 31mm; font-weight: bold; font-size: 14pt; letter-spacing: 1px; white-space: nowrap;">PROIMPO</td>
-            <td style="font-weight: bold; font-size: 9pt; line-height: 1.15;"><t t-out="titulo"/></td>
+            <td style="font-weight: bold; font-size: 9pt; line-height: 1.15;"><t t-out="titulo"/><div t-if="subtitulo" style="width: 86mm; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;" t-out="subtitulo"/></td>
             <td style="width: 52mm; text-align: right; font-size: 7.6pt;">FTO-IN-002 · v5<br/>Hoja N.º <b t-att-style="'font-size: %s; white-space: nowrap;' % ('11pt' if len(d['numero']) &lt;= 13 else '9pt')"><t t-out="d['numero']"/>-<t t-out="cara"/></b><br/><span style="font-size: 7pt;">Formato: <t t-out="d['tipo_nombre']"/> · ID <b style="font-size: 8pt;" t-out="d['hoja_id']"/></span></td>
             <td t-if="qr" style="width: 17mm; text-align: right;">
                 <img t-att-src="qr" style="width: 15mm; height: 15mm;"/>
@@ -94,8 +94,9 @@
                 <t t-set="d" t-value="datos[hoja.id]"/>
 
                 <!-- ===================== FRENTE ===================== -->
-                <div class="page hh" style="page-break-after: always;">
+                <div class="page hh" style="height: 263mm; overflow: hidden; page-break-after: always;">
                     <t t-set="titulo">REGISTRO HORA A HORA · Producción y averías</t>
+                    <t t-set="subtitulo" t-value="False"/>
                     <t t-set="qr" t-value="d['qr_f']"/>
                     <t t-set="cara">F</t>
                     <t t-call="print_hora_hora.report_hoja_encabezado"/>
@@ -104,7 +105,7 @@
                     <table class="marco" style="margin-top: 1.6mm;">
                         <tr>
                             <td style="vertical-align: middle;">
-                                <span class="big" t-out="d['ct']"/>
+                                <div class="big" t-att-style="'width: 103mm; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;' + ('' if len(d['ct']) &lt;= 28 else ' font-size: 12pt;')" t-out="d['ct']"/>
                             </td>
                             <td style="width: 66mm; vertical-align: middle; white-space: nowrap;">
                                 <b>Fecha <span class="ast">*</span></b>
@@ -124,8 +125,8 @@
                                 <t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="5"/><t t-set="valores" t-value="d['op']"/></t><span class="sep">-</span><t t-call="print_hora_hora.report_hoja_cajas"><t t-set="n" t-value="3"/><t t-set="valores" t-value="d['bo']"/></t>
                             </td>
                             <td style="border-top: 0;">
-                                <div class="lbl">Producto<t t-if="d['operacion']"> · <t t-out="d['operacion']"/></t></div>
-                                <b style="font-size: 8.4pt;" t-out="d['producto']"/>
+                                <div class="lbl" style="width: 70mm; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">Producto<t t-if="d['operacion']"> · <t t-out="d['operacion']"/></t></div>
+                                <div style="width: 70mm; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;"><b style="font-size: 8.4pt;" t-out="d['producto']"/></div>
                             </td>
                             <td style="width: 20mm; text-align: center; border-top: 0;"><div class="lbl" style="white-space: nowrap;">A producir</div><b style="font-size: 10pt;" t-out="d['cantidad']"/></td>
                             <td style="width: 19mm; text-align: center; border-top: 0;"><div class="lbl" style="white-space: nowrap;">Und/hora</div><b style="font-size: 10pt;" t-out="d['und_hora']"/></td>
@@ -169,8 +170,9 @@
                 </div>
 
                 <!-- ===================== REVERSO ===================== -->
-                <div class="page hh" t-att-style="'' if hoja_last else 'page-break-after: always;'">
-                    <t t-set="titulo">REGISTRO HORA A HORA · Paradas y cierre · <t t-out="d['ct']"/></t>
+                <div class="page hh" t-att-style="'height: 263mm; overflow: hidden;' + ('' if hoja_last else ' page-break-after: always;')">
+                    <t t-set="titulo">REGISTRO HORA A HORA · Paradas y cierre</t>
+                    <t t-set="subtitulo" t-value="d['ct']"/>
                     <t t-set="qr" t-value="d['qr_r']"/>
                     <t t-set="cara">R</t>
                     <style t-out="'.hh .cc { height: %s; }' % d['alto_cc']"/>
