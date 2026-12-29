@@ -37,4 +37,15 @@
         <field name="key">mrp_oee_report.floor_rotate_s</field>
         <field name="value">60</field>
     </record>
+    <!-- 1.5.0: pantalla Ejecución. Averías por encima de este % en una
+         operación (con 50 piezas o más) salen como alerta "aguas arriba". -->
+    <record id="param_exec_av_pct" model="ir.config_parameter">
+        <field name="key">mrp_oee_report.exec_av_pct</field>
+        <field name="value">5</field>
+    </record>
+    <!-- 1.5.0: pantalla Huecos. Minutos mínimos para listar un hueco. -->
+    <record id="param_gap_min" model="ir.config_parameter">
+        <field name="key">mrp_oee_report.gap_min_minutes</field>
+        <field name="value">15</field>
+    </record>
 </odoo>

@@ -119,6 +119,7 @@ class MrpOeeFloor(models.AbstractModel):
             'shift': column_exists(cr, 'mrp_workcenter_productivity', 'shift_name'),
             'ciclo': column_exists(cr, 'mrp_workorder', 'ciclo_meta'),
             'entrega': column_exists(cr, 'mrp_production', 'x_studio_fecha_entrega'),
+            'despacho': column_exists(cr, 'mrp_production', 'x_studio_fecha_despacho'),
             'fda': column_exists(cr, 'mrp_production', 'x_studio_fda_link'),
             'ov': column_exists(cr, 'mrp_production', 'x_studio_orden_venta'),
             'cliente': column_exists(cr, 'mrp_production', 'x_studio_cliente'),
@@ -126,6 +127,57 @@ class MrpOeeFloor(models.AbstractModel):
             'externo': column_exists(cr, 'mrp_workcenter', 'x_studio_ct_externo'),
             'auth': column_exists(cr, 'mrp_workcenter_productivity_loss', 'oee_authorized_stop'),
         }
+
+    # ------------------------------------------------------------------
+    # Fechas: despachar a más tardar (común a todas las pantallas, 1.5.0)
+    # ------------------------------------------------------------------
+    def _due_dates(self, mo_ids, cols):
+        """{mo_id: {'max', 'prev', 'desp'}}.
+        max  = Fecha Entrega de la OP (la de la OV). Decisión 29-12: la UN la pone
+               ya restando los días de envío, así que es "despachar a más tardar".
+        prev = fecha límite de la OP, se muestra como "Prevista" si no hay max.
+        desp = Fecha Despacho del plan (acción automática de PROIMPO)."""
+        out = {}
+        if not mo_ids:
+            return out
+        sel = ['id', 'date_deadline',
+               'x_studio_fecha_entrega' if cols['entrega'] else 'NULL',
+               'x_studio_fecha_despacho' if cols['despacho'] else 'NULL']
+        self.env.cr.execute('SELECT %s FROM mrp_production WHERE id = ANY(%%s)' % ', '.join(sel),
+                            (list(mo_ids),))
+        for mid, dl, ent, desp in self.env.cr.fetchall():
+            out[mid] = {'max': ent, 'prev': dl, 'desp': desp}
+        return out
+
+    def _due_info(self, due, now):
+        """Texto, tipo y días de la fecha de despacho de una OP.
+        kind: max (prometida) | prev (prevista) | none."""
+        due = due or {}
+        dt, kind = due.get('max'), 'max'
+        if not dt:
+            dt, kind = due.get('prev'), 'prev'
+        if not dt:
+            return {'kind': 'none', 'txt': 'Sin fecha de entrega', 'days': None, 'date': None,
+                    'late': False, 'risk': False, 'when': '', 'dtxt': ''}
+        today = self._local(now).date()
+        days = (self._local(dt).date() - today).days
+        if days < 0:
+            when = 'vencido hace %d día%s' % (-days, 's' if days < -1 else '')
+        elif days == 0:
+            when = 'hoy'
+        else:
+            when = 'en %d día%s' % (days, 's' if days > 1 else '')
+        dtxt = self._fmt_dt(dt, with_time=False)
+        if kind == 'max':
+            txt = 'Despachar a más tardar %s · %s' % (dtxt, when)
+        else:
+            txt = 'Prevista %s · %s (sin fecha prometida)' % (dtxt, when)
+        desp = due.get('desp')
+        risk = bool(kind == 'max' and desp and days >= 0
+                    and self._local(desp).date() > self._local(dt).date())
+        return {'kind': kind, 'txt': txt, 'days': days, 'date': dt, 'late': days < 0,
+                'risk': risk, 'when': when, 'dtxt': dtxt,
+                'desp_txt': self._fmt_dt(desp, with_time=False) if desp else ''}
 
     def _product_name(self, product):
         name = product.name or ''
@@ -500,20 +552,27 @@ class MrpOeeFloor(models.AbstractModel):
         limit = now - timedelta(days=dormant_days)
         parallel = self._tag_wc_ids(self._param_list('mrp_oee_report.parallel_tags', '')) or set()
         wc_names = {w[0]: w[1] for w in wcs}
+        # 1.5.0: "Ver todas" (por defecto) = una tarjeta por cada OT en proceso,
+        # dormidas incluidas (atenuadas). "Solo activas" = regla de la 1.4.1.
+        show_all = params.get('show_all', True)
         by_wc = defaultdict(list)
         dormant = []
+        dorm_age = {}
         for wo_id, wc_id, mo_id, dstart in rows:
             last = tots.get(wo_id, {}).get('last')
             act = max([d for d in (last, dstart) if d], default=None)
             if not act or act < limit:
                 dormant.append((wo_id, wc_id, last, act))
+                dorm_age[wo_id] = int((now - act).total_seconds() // 86400) if act else None
+                if show_all:
+                    by_wc[wc_id].append((act or datetime.min, wo_id, mo_id))
             else:
                 by_wc[wc_id].append((act, wo_id, mo_id))
         # OT activa = la del registro más reciente; las demás, "también abiertas".
         also = {}
         for wc_id in list(by_wc):
             lst = sorted(by_wc[wc_id], reverse=True)
-            if wc_id in parallel:
+            if wc_id in parallel or show_all:
                 by_wc[wc_id] = [x[1] for x in lst]
                 continue
             main = lst[0]
@@ -554,6 +613,7 @@ class MrpOeeFloor(models.AbstractModel):
         # Datos extra de la OP (Studio)
         extra = {}
         mo_ids = list({wo.production_id.id for wo in Wo})
+        dues = self._due_dates(mo_ids, cols)
         if mo_ids:
             sel = ['mp.id', 'mp.date_deadline', 'mp.origin']
             sel.append('mp.x_studio_fecha_entrega' if cols['entrega'] else 'NULL')
@@ -567,7 +627,7 @@ class MrpOeeFloor(models.AbstractModel):
             if pids:
                 partners = {p.id: p.name for p in self.env['res.partner'].sudo().browse(pids)}
             for mid, deadline, origin, entrega, fda, ov, cli in fetched:
-                extra[mid] = {'deadline': entrega or deadline, 'fda': fda or '', 'ov': ov or origin or '',
+                extra[mid] = {'due': dues.get(mid), 'fda': fda or '', 'ov': ov or origin or '',
                               'origin': origin or '', 'cliente': partners.get(cli, '')}
 
         # Último trabajo de las máquinas sin OT en proceso
@@ -591,7 +651,7 @@ class MrpOeeFloor(models.AbstractModel):
             info = cal_info.get(cal) or {'turn_min': 480.0, 'hours_day': 24.0}
             if wc_id not in by_wc:
                 txt = last_done.get(wc_id, 'Sin órdenes terminadas')
-                n = dorm_by_wc.get(wc_id)
+                n = dorm_by_wc.get(wc_id) if not show_all else 0
                 if n:
                     txt += ' · %d OT dormida%s' % (n, 's' if n > 1 else '')
                 cards.append({'key': 'wc%d' % wc_id, 'wc_id': wc_id, 'm': wc_name, 'idle': True,
@@ -606,6 +666,9 @@ class MrpOeeFloor(models.AbstractModel):
                 card['parada'] = cur_stop.get(wo.id, '')
                 card['mant'] = maint.get(wc_id, '')
                 card['instr'] = bool(instr.get(wo.id))
+                if wo.id in dorm_age:
+                    d = dorm_age[wo.id]
+                    card['dorm'] = 'DORMIDA · %s' % ('sin registro' if d is None else '%d días' % d)
                 cards.append(card)
         dorm_rows = []
         if dormant:
@@ -630,6 +693,7 @@ class MrpOeeFloor(models.AbstractModel):
             if st not in ('idle', 'close', 'wait'):
                 sums['run'] += 1
         return {
+            'show_all': show_all,
             'area': area, 'tabs': tabs, 'dormant': dorm_rows, 'dormant_days': dormant_days,
             'rotate_s': int(self.env['ir.config_parameter'].sudo().get_param(
                 'mrp_oee_report.floor_rotate_s', 60) or 60),
@@ -656,15 +720,26 @@ class MrpOeeFloor(models.AbstractModel):
 
         # Ritmo real (piezas por minuto en marcha) para proyectar.
         rate = (buenas + averias) / t['run_min'] if t['run_min'] else (60.0 / ciclo if ciclo else 0)
-        deadline = ex.get('deadline')
+        due = ex.get('due') or {}
+        # Una hija se despacha con su padre: toma las fechas de la OP padre.
+        if mo.id not in source_cache:
+            source_cache[mo.id] = mo._get_sources().filtered(lambda p: p.state != 'cancel')[:1]
+        src_mo = source_cache[mo.id]
+        if src_mo:
+            due = self._due_dates([src_mo.id], cols).get(src_mo.id, due)
+        dinfo = self._due_info(due, now)
+        deadline = dinfo['date']
         status = 'ok'
         end_txt = ''
         if pend <= 0:
             status = 'close'
         elif buenas <= 0 and not t['run_min']:
             status = 'setup'
-        if status == 'ok' and deadline and deadline < now:
+        if status == 'ok' and dinfo['late']:
             status = 'late'
+        elif status == 'ok' and dinfo['risk']:
+            status = 'risk'
+            end_txt = 'despacho previsto %s' % dinfo['desp_txt']
         elif status == 'ok' and deadline and rate:
             run_hours = pend / rate / 60.0
             days = run_hours / max(info['hours_day'], 1.0)
@@ -716,26 +791,9 @@ class MrpOeeFloor(models.AbstractModel):
                     can_txt = 'Puede avanzar: %s más' % '{:,.0f}'.format(can_units).replace(',', '.')
                     if can_units <= 0 and status not in ('close',):
                         status = 'wait'
-        if not kind:
-            if mo.id not in source_cache:
-                src = mo._get_sources().filtered(lambda p: p.state != 'cancel')
-                source_cache[mo.id] = src[:1]
-            src = source_cache[mo.id]
-            if src:
-                kind = 'HIJA'
-                rel = 'Para OP padre %s · %s' % (_base(src.name).replace('WH/MO/', ''), src.product_id.name)
-                # La hija se entrega con su padre: se muestra la entrega de la padre.
-                pdl = src.date_deadline
-                if cols['entrega']:
-                    self.env.cr.execute('SELECT x_studio_fecha_entrega FROM mrp_production WHERE id = %s',
-                                        (src.id,))
-                    pdl = self.env.cr.fetchone()[0] or pdl
-                if pdl:
-                    deadline = pdl
-                    if status in ('ok', 'risk') and deadline < now:
-                        status = 'late'
-                    elif status == 'late' and deadline >= now:
-                        status = 'ok'
+        if not kind and src_mo:
+            kind = 'HIJA'
+            rel = 'Para OP padre %s · %s' % (_base(src_mo.name).replace('WH/MO/', ''), src_mo.product_id.name)
         rel = can_txt or parc or rel or prev
 
         stale = bool(t['last']) and (now - t['last']).total_seconds() > STALE_HOURS * 3600
@@ -748,12 +806,7 @@ class MrpOeeFloor(models.AbstractModel):
                        'q': '{:,.0f}'.format(s['buenas']).replace(',', '.'),
                        'p': '%d %%' % perf if perf is not None else '—',
                        'lvl': 'good' if perf and perf >= 90 else ('warn' if perf and perf >= 75 else 'bad' if perf else 'none')})
-        if deadline:
-            ent = 'Entrega %s' % self._fmt_dt(deadline, with_time=False)
-            if status == 'late':
-                ent += ' · vencida'
-        else:
-            ent = 'Sin fecha de entrega'
+        ent = dinfo['txt']
         meta_h = round(3600.0 / ciclo) if ciclo else 0
         meta_t = round(turn_min * 60.0 / ciclo) if ciclo else 0
         if status == 'close':
@@ -775,7 +828,7 @@ class MrpOeeFloor(models.AbstractModel):
             'done': t['shifts'], 'exp': exp, 'ciclo': round(ciclo, 2),
             'last': self._ago(t['last']) or 'sin registro', 'stale': stale or not t['last'],
             'open': t['open'], 'kind': kind, 'rel': rel, 'needs': needs,
-            'ent': ent, 'end_txt': end_txt, 'fda': ex.get('fda', ''),
+            'ent': ent, 'ent_kind': dinfo['kind'], 'end_txt': end_txt, 'fda': ex.get('fda', ''),
             'av3': defects.get((mo.id, wo.workcenter_id.id), []),
             'par3': stops.get(wo.id, []), 'sh': sh,
         }
@@ -809,14 +862,11 @@ class MrpOeeFloor(models.AbstractModel):
                 'done': '{:,.0f}'.format(tots.get(w.id, {}).get('buenas', 0)).replace(',', '.'),
                 'need': 'todas las hijas' if (w in last and rows) else '—',
             })
-        deadline = root.date_deadline
-        if cols['entrega']:
-            self.env.cr.execute('SELECT x_studio_fecha_entrega FROM mrp_production WHERE id = %s', (root.id,))
-            deadline = self.env.cr.fetchone()[0] or deadline
+        dinfo = self._due_info(self._due_dates([root.id], cols).get(root.id), fields.Datetime.now())
         return {
             'mo': root.name, 'prod': self._product_name(root.product_id),
             'qty': '{:,.0f}'.format(root.product_qty).replace(',', '.'),
-            'ent': ('Entrega %s' % self._fmt_dt(deadline, with_time=False)) if deadline else '',
+            'ent': dinfo['txt'],
             'kids': [{'mo': ', '.join(r['mos']).replace('WH/MO/', ''),
                       'n': r['name'] + (' (%d parciales)' % r['parciales'] if r['parciales'] > 1 else ''),
                       'q': '%s / %s' % ('{:,.0f}'.format(r['phys']).replace(',', '.'),

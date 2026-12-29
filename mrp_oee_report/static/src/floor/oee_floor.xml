@@ -30,6 +30,10 @@
         </div>
             <div class="o_floor_spacer"/>
             <div class="o_floor_btns">
+            <button t-att-class="'o_floor_vbtn' + (state.showAll ? ' on' : '')" t-on-click="toggleShowAll"
+                    t-att-aria-pressed="state.showAll ? 'true' : 'false'"
+                    t-att-title="state.showAll ? 'Se ven todas las OT en proceso, también las dormidas. Clic para ver solo la activa de cada máquina' : 'Se ve solo la OT activa de cada máquina. Clic para ver todas'">
+                <t t-esc="state.showAll ? 'Viendo todas' : 'Solo activas'"/></button>
             <button t-att-class="'o_floor_btn' + (state.rotate ? ' on' : '')" t-on-click="toggleRotate"
                     t-att-title="state.rotate ? 'Rotación de áreas activa: clic para detener' : 'Rotar las áreas solas (pantallas de TV)'"
                     t-att-aria-pressed="state.rotate ? 'true' : 'false'"><i class="fa fa-play-circle-o"/></button>
@@ -76,13 +80,14 @@
     <div class="o_floor_stage" t-if="state.data">
         <div t-att-class="gridClass">
             <t t-foreach="cards" t-as="c" t-key="c.key">
-                <div t-att-class="'o_floor_card st-' + (c.idle ? 'idle' : c.status) + (state.hover === c.key ? ' hover' : '')"
+                <div t-att-class="'o_floor_card st-' + (c.idle ? 'idle' : c.status) + (state.hover === c.key ? ' hover' : '') + (c.dorm ? ' dorm' : '')"
                      t-on-mouseenter="() => this.enter(c)" t-on-mouseleave="leave">
                     <div class="c_top">
                         <div class="c_m" t-esc="c.m" t-att-title="c.m"/>
                         <span class="c_chip" t-esc="statusLabel(c)"/>
                     </div>
                     <div class="c_mant" t-if="c.mant" t-esc="c.mant"/>
+                    <div class="c_dorm" t-if="c.dorm" t-esc="c.dorm"/>
                     <t t-if="c.idle">
                         <div class="c_idle">
                             <div class="c_idle_t">Sin producción actual</div>
@@ -147,7 +152,7 @@
                             </div>
                         </div>
                         <div class="c_foot">
-                            <div t-att-class="'c_ent st-' + c.status" t-esc="c.ent"/>
+                            <div t-att-class="'c_ent st-' + c.status + (c.ent_kind !== 'max' ? ' prev' : '')" t-esc="c.ent"/>
                             <button class="c_btn" t-if="c.instr" t-on-mouseenter="() => this.instrOn(c)" t-on-mouseleave="instrOff"
                                     t-on-click="() => this.instrClick(c)" aria-label="Ver instrucciones de la operación">Instrucciones</button>
                             <button class="c_btn c_fda" t-if="c.fda" t-on-mouseenter="() => this.fdaOn(c)" t-on-mouseleave="fdaOff"

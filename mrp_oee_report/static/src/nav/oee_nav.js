@@ -7,6 +7,9 @@ import { useService } from "@web/core/utils/hooks";
 export const OEE_SCREENS = [
     { key: "oee", label: "Tablero OEE", action: "mrp_oee_report.action_mrp_oee_dashboard" },
     { key: "floor", label: "Horizontal", action: "mrp_oee_report.action_mrp_oee_floor" },
+    { key: "exec", label: "Ejecución", action: "mrp_oee_report.action_mrp_oee_exec" },
+    { key: "projects", label: "Proyectos", action: "mrp_oee_report.action_mrp_oee_projects" },
+    { key: "gaps", label: "Huecos de registro", action: "mrp_oee_report.action_mrp_oee_gaps" },
 ];
 
 /** Botones laterales ‹ › para pasar de una pantalla del módulo a otra. */

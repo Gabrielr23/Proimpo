@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'OEE por Turno y Tablero OEE',
-    'version': '18.0.1.4.1',
+    'version': '18.0.1.5.0',
     'summary': 'OEE con cascada de minutos (paradas autorizadas, no programadas, '
                'velocidad y calidad) y tablero de planta.',
     'description': """
@@ -29,6 +29,9 @@ OEE = D x R x C.
   máquina (la OT del registro más reciente) y lista de OT dormidas; OEE de la
   OT, estado de la OP, origen, cliente, ciclo y metas; Instrucciones y FDA
   fijables con clic; flechas y rotación de áreas; desplazamiento en laptop.
+* 1.5.0: pantallas Ejecución (qué puede arrancar), Proyectos por OV (con
+  Excel) y Huecos de registro (con Excel); en la Horizontal, "Ver todas /
+  Solo activas" y "Despachar a más tardar" como fecha común.
 """,
     'author': 'PROIMPO S.A.S.',
     'category': 'Manufacturing',
@@ -56,6 +59,13 @@ OEE = D x R x C.
             'mrp_oee_report/static/src/floor/oee_floor.js',
             'mrp_oee_report/static/src/floor/oee_floor.xml',
             'mrp_oee_report/static/src/floor/oee_floor.scss',
+            'mrp_oee_report/static/src/plan/oee_plan.scss',
+            'mrp_oee_report/static/src/plan/oee_exec.js',
+            'mrp_oee_report/static/src/plan/oee_exec.xml',
+            'mrp_oee_report/static/src/plan/oee_projects.js',
+            'mrp_oee_report/static/src/plan/oee_projects.xml',
+            'mrp_oee_report/static/src/plan/oee_gaps.js',
+            'mrp_oee_report/static/src/plan/oee_gaps.xml',
         ],
     },
     'installable': True,

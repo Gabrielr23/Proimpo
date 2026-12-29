@@ -46,6 +46,7 @@ export class OeeFloor extends Component {
             machines: saved.machines || [],
             opText: saved.opText || "",
             rotate: !!saved.rotate,
+            showAll: saved.showAll !== false,
             fdaPinned: false,
             instr: null,
             instrPinned: false,
@@ -98,6 +99,7 @@ export class OeeFloor extends Component {
                     machines: this.state.machines,
                     opText: this.state.opText,
                     rotate: this.state.rotate,
+                    showAll: this.state.showAll,
                 })
             );
         } catch {
@@ -111,7 +113,7 @@ export class OeeFloor extends Component {
         }
         this.state.error = false;
         try {
-            this.state.data = await this.orm.call("mrp.oee.floor", "get_floor_data", [{ area: this.state.area }]);
+            this.state.data = await this.orm.call("mrp.oee.floor", "get_floor_data", [{ area: this.state.area, show_all: this.state.showAll }]);
             this.state.area = this.state.data.area;
             this.projectCache = {};
             this.instrCache = {};
@@ -156,6 +158,12 @@ export class OeeFloor extends Component {
     closeAll() {
         this.closePinned();
         this.state.dorm = false;
+    }
+
+    toggleShowAll() {
+        this.state.showAll = !this.state.showAll;
+        this.save();
+        this.load();
     }
 
     toggleDorm() {

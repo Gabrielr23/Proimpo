@@ -220,3 +220,10 @@ $fl-idle: #8A97A8;
     iframe { flex-grow: 1; width: 100%; border: 0; border-radius: 10px; background: #fff; }
     .fda_link { font-size: 18px; word-break: break-all; }
 }
+
+// 1.5.0: botón Ver todas / Solo activas y tarjetas dormidas atenuadas.
+.o_floor_vbtn { height: 40px; padding: 0 12px; border-radius: 8px; border: 2px solid #2E4363; background: #1E2C42;
+    color: #9CC3FF; font-weight: 700; cursor: pointer; &.on { background: #F6D98A; color: #2A2208; border-color: #F6D98A; } }
+.o_floor_card.dorm { opacity: .55; border-style: dashed; }
+.o_floor_card .c_dorm { font-size: 14px; font-weight: 700; color: #F6D98A; background: #3A2E12; border-radius: 6px; padding: 3px 8px; }
+.o_floor_card .c_ent.prev { color: #AEB8C6; font-style: italic; }

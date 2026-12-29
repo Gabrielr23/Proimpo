@@ -76,3 +76,14 @@ Operando = motivos de categoría Productivo, Rendimiento o Calidad. Autorizada =
 * Flechas ‹ › y rotación automática de áreas (`mrp_oee_report.floor_rotate_s`, 60 s).
 * La tarjeta crece con su contenido y la página se desplaza (laptop, zoom 100 %).
 * Corrige la búsqueda por etiqueta (nombre de tabla) del respaldo de la 1.4.0.
+
+
+## 18.0.1.5.0 (29-12-2026) · Ejecución, Proyectos y Huecos de registro
+
+* **Fechas comunes:** "Despachar a más tardar" = Fecha Entrega de la OP (de la OV; la UN la pone ya restando el envío). Sin ella, "Prevista" = fecha límite de la OP. La hija usa las de su padre. En riesgo si la Fecha Despacho del plan cae después del máximo.
+* **Horizontal:** botón "Ver todas / Solo activas" (por defecto todas; dormidas atenuadas con "DORMIDA · N días").
+* **Ejecución** (`mrp.oee.exec`): operación siguiente de cada OP abierta, necesita / físico / falta y decisión (Arrancar, Arranca corto, No puede, En curso, Cerrar la OP); alertas de averías aguas arriba (`mrp_oee_report.exec_av_pct`, 5 %), sobreproducción, despacho en riesgo, OP sin fecha y OT dormidas. Hijas de las padres calculadas en lote.
+* **Proyectos por OV** (`mrp.oee.projects`): OP padre con hijas y operaciones, agrupadas por OV y cliente, ordenadas por prioridad (1 vencido, 2 en riesgo, 3 a 7 días, 4 resto; desempata la estrella). Excel en `/mrp_oee_report/xlsx/projects`.
+* **Huecos de registro** (`mrp.oee.gaps`): por máquina y turno del calendario, lo registrado y los huecos sin ninguna línea; lista de huecos ≥ `mrp_oee_report.gap_min_minutes` (15). Excel en `/mrp_oee_report/xlsx/gaps`.
+* La cantidad de cada operación descuenta la "Cantidad llevada" (`qty_reported_from_previous_wo`), listo para el cambio de máquina del hora a hora (caso C1).
+* Flechas ‹ ›: Tablero OEE → Horizontal → Ejecución → Proyectos → Huecos.
