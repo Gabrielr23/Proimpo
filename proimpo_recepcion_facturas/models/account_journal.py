@@ -17,7 +17,16 @@ class AccountJournal(models.Model):
         Adjunto = self.env['ir.attachment']
         Factura = self.env['account.move']
         facturas, normales, omitidos = Factura, [], []
-        for adjunto in Adjunto.browse(attachment_ids):
+        pendientes = Adjunto.browse(attachment_ids)
+        # Un ZIP con varias facturas se reparte en un archivo por factura.
+        for adjunto in pendientes:
+            if lector.es_zip(adjunto.name, adjunto.raw or b''):
+                grupos = lector.separar_facturas(lector.abrir_zip(adjunto.raw))
+                if len(grupos) > 1:
+                    pendientes = pendientes - adjunto + Adjunto.create([
+                        {'name': f'{n}_{adjunto.name}', 'raw': lector.hacer_zip(g)} for n, g in enumerate(grupos, 1)])
+                    adjunto.unlink()
+        for adjunto in pendientes:
             contenido = adjunto.raw or b''
             if lector.es_zip(adjunto.name, contenido):
                 archivos = lector.abrir_zip(contenido)

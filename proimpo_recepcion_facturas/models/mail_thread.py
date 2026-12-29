@@ -31,34 +31,47 @@ class MailThread(models.AbstractModel):
 
     @api.model
     def _message_route_process(self, message, message_dict, routes):
-        rutas = []
-        for ruta in routes or ():
+        recibidas = [r for r in routes or () if self._pfr_diario(r)]
+        if not recibidas:
+            return super()._message_route_process(message, message_dict, routes)
+        resultado = False
+        normales = [r for r in routes if r not in recibidas]
+        if normales:
+            resultado = super()._message_route_process(message, dict(message_dict), normales)
+        for ruta in recibidas:
             diario = self._pfr_diario(ruta)
-            if not diario or self._pfr_preparar_correo(diario, message_dict):
-                rutas.append(ruta)
-        if routes and not rutas:
-            return False
-        return super()._message_route_process(message, message_dict, rutas)
+            # Un correo puede traer varias facturas: cada una se procesa como si hubiera llegado sola.
+            for archivos in self._pfr_separar_correo(message_dict):
+                if self._pfr_omitir(diario, archivos, message_dict.get('subject') or ''):
+                    continue
+                parte = dict(message_dict, attachments=[self._Attachment(n, c, {}) for n, c in archivos])
+                resultado = super()._message_route_process(message, parte, [ruta]) or resultado
+        return resultado
 
     @api.model
-    def _pfr_preparar_correo(self, diario, message_dict):
-        """Separa los ZIP y decide si el correo debe crear una factura."""
-        asunto = message_dict.get('subject') or ''
-        adjuntos, archivos = [], []
+    def _pfr_separar_correo(self, message_dict):
+        """Lista de documentos del correo; cada uno es [(nombre, bytes)]. Descarta logos y otros archivos."""
+        grupos, sueltos = [], []
         for adjunto in message_dict.get('attachments') or []:
             contenido = adjunto.content.encode() if isinstance(adjunto.content, str) else adjunto.content
             nombre = adjunto.fname or ''
             nuevos = lector.abrir_zip(contenido) if lector.es_zip(nombre, contenido) else []
             if nuevos:
-                archivos += nuevos
-                adjuntos += [self._Attachment(n, c, {}) for n, c in nuevos]
+                grupos += lector.separar_facturas(nuevos)
             elif nombre.lower().endswith(('.xml', '.pdf')):
-                archivos.append((nombre, contenido))
-                adjuntos.append(adjunto)
+                sueltos.append((nombre, contenido))
             elif nombre.lower().endswith(('.zip', '.rar', '.7z')):
                 # No se pudo abrir: se crea el borrador "Sin XML" para que alguien lo revise.
-                archivos.append((nombre, contenido))
-                adjuntos.append(adjunto)
+                grupos.append([(nombre, contenido)])
+        if any(lector.leer_xml(c) for n, c in sueltos if n.lower().endswith('.xml')) or not grupos:
+            grupos += lector.separar_facturas(sueltos)
+        else:
+            grupos[0] += sueltos  # PDF adicionales al ZIP: quedan como soporte de la factura
+        return grupos or [[]]
+
+    @api.model
+    def _pfr_omitir(self, diario, archivos, asunto):
+        """Motivo para no crear una factura con estos archivos, o False."""
         accion, datos = lector.revisar_archivos(archivos, diario.company_id.vat)
         motivo = False
         if accion in ('evento', 'propia') or ASUNTO_EVENTO.match(asunto):
@@ -71,7 +84,5 @@ class MailThread(models.AbstractModel):
                 motivo = 'factura ya recibida'
                 repetida.message_post(body=f'Este documento llegó de nuevo por correo ({fields.Date.context_today(repetida).strftime("%d-%m-%Y")}). No se creó otro.')
         if motivo:
-            _logger.info('Recepción de facturas: correo omitido (%s): %s', motivo, asunto)
-            return False
-        message_dict['attachments'] = adjuntos  # sin logos ni ZIP: una sola copia de cada archivo
-        return True
+            _logger.info('Recepción de facturas: documento omitido (%s): %s', motivo, asunto)
+        return motivo

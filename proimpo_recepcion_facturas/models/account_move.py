@@ -1,3 +1,4 @@
+import logging
 from datetime import timedelta
 
 from markupsafe import Markup
@@ -7,6 +8,8 @@ from odoo.exceptions import UserError
 from odoo.tools import formatLang
 
 from . import lector
+
+_logger = logging.getLogger(__name__)
 
 ESTADOS = [
     ('cruzada', 'Lista para causar'),
@@ -66,11 +69,16 @@ class AccountMove(models.Model):
         ctx = {'pfr_recibida': True}
         if datos:
             ctx['pfr_nit_proveedor'] = datos['nit_proveedor'] or '0'
-        resultado = super(AccountMove, self.with_context(**ctx))._extend_with_attachments(attachments, new=new)
+        # Odoo crearía otra factura por cada PDF adicional: solo recibe el XML y su PDF; los demás quedan como soporte.
+        pdfs = attachments.filtered(lambda a: (a.name or '').lower().endswith('.pdf'))
+        extras = pdfs[1:]
+        resultado = super(AccountMove, self.with_context(**ctx))._extend_with_attachments(attachments - extras, new=new)
+        if extras and isinstance(resultado, dict):
+            extras.filtered(lambda a: not a.res_id).write({'res_model': self._name, 'res_id': self.id})
+            resultado.update({extra: self for extra in extras})
         self.with_context(pfr_nit_proveedor=False)._pfr_registrar(datos)
-        pdf = attachments.filtered(lambda a: (a.name or '').lower().endswith('.pdf'))[:1]
-        if pdf:
-            self.message_main_attachment_id = pdf
+        if pdfs:
+            self.message_main_attachment_id = pdfs[0]
         return resultado
 
     def _link_bill_origin_to_purchase_orders(self, timeout=10):
@@ -431,8 +439,8 @@ class AccountMove(models.Model):
 
     @api.model
     def _pfr_cron_reintentar(self):
-        """Vuelve a cruzar las que esperaban la entrada o un ajuste de la OC."""
-        for factura in self.search([('pfr_estado', 'in', ('esperando_entrada', 'diferencia')), ('state', '=', 'draft'), ('partner_id', '!=', False)]):
+        """Vuelve a cruzar las que esperaban la entrada, un ajuste de la OC o que se quitara la repetida."""
+        for factura in self.search([('pfr_estado', 'in', ('esperando_entrada', 'diferencia', 'duplicada')), ('state', '=', 'draft'), ('partner_id', '!=', False)]):
             if factura.invoice_line_ids.purchase_line_id:
                 continue  # alguien ya la está trabajando a mano
             with self.env.cr.savepoint():
@@ -449,9 +457,37 @@ class AccountMove(models.Model):
         return res
 
     def button_cancel(self):
+        liberadas = self._pfr_marcadas_por_repeticion()
         res = super().button_cancel()
         self.filtered('pfr_estado')._pfr_cerrar_avisos()
+        liberadas._pfr_liberar()
         return res
+
+    def unlink(self):
+        liberadas = self._pfr_marcadas_por_repeticion()
+        res = super().unlink()
+        liberadas._pfr_liberar()
+        return res
+
+    def _pfr_marcadas_por_repeticion(self):
+        """Facturas que están en "Posible duplicada" por culpa de estas."""
+        compras = self.filtered(lambda m: m.move_type == 'in_invoice' and m.ref and m.commercial_partner_id)
+        if not compras:
+            return self.browse()
+        claves = {(m.company_id.id, m.commercial_partner_id.id, lector.normalizar_numero(m.ref)) for m in compras}
+        candidatas = self.sudo().search([
+            ('pfr_estado', '=', 'duplicada'), ('state', '=', 'draft'), ('id', 'not in', self.ids),
+            ('commercial_partner_id', 'in', compras.commercial_partner_id.ids)])
+        return candidatas.filtered(lambda m: (m.company_id.id, m.commercial_partner_id.id, lector.normalizar_numero(m.ref)) in claves)
+
+    def _pfr_liberar(self):
+        """Al eliminar o cancelar la repetida, la que queda se revisa de nuevo."""
+        for factura in self:
+            try:
+                with self.env.cr.savepoint():
+                    factura._pfr_cruzar()
+            except Exception:  # nunca debe impedir eliminar o cancelar la otra
+                _logger.exception('Recepción de facturas: no se pudo revisar %s', factura.ref)
 
     def _pfr_validar_publicacion(self):
         nombre = self.ref or 'la factura'

@@ -179,3 +179,33 @@ def palabras(texto):
     """Palabras y códigos de un nombre, sin tildes ni mayúsculas, para comparar descripciones."""
     texto = unicodedata.normalize('NFKD', texto or '').encode('ascii', 'ignore').decode().upper()
     return {p for p in re.findall(r'[A-Z0-9]+', texto) if len(p) > 1}
+
+
+def separar_facturas(archivos):
+    """Divide [(nombre, bytes)] en grupos de un solo documento, cada uno con su PDF.
+
+    Un ZIP o un correo puede traer varias facturas; cada PDF va con el XML del mismo nombre y, si no hay
+    coincidencia, con el primero.
+    """
+    xmls = [a for a in archivos if a[0].lower().endswith('.xml') and leer_xml(a[1])]
+    if len(xmls) <= 1:
+        return [archivos] if archivos else []
+    otros = [a for a in archivos if a not in xmls]
+
+    def clave(nombre):
+        # ad0901... (XML) y fv0901... (PDF) comparten el número y solo cambian las letras iniciales.
+        return re.sub(r'^[a-z]{1,3}(?=\d)', '', nombre.lower().rsplit('.', 1)[0])
+
+    grupos = [[xml] for xml in xmls]
+    for archivo in otros:
+        destino = next((g for g in grupos if clave(g[0][0]) == clave(archivo[0])), grupos[0])
+        destino.append(archivo)
+    return grupos
+
+
+def hacer_zip(archivos):
+    salida = io.BytesIO()
+    with zipfile.ZipFile(salida, 'w', zipfile.ZIP_DEFLATED) as z:
+        for nombre, datos in archivos:
+            z.writestr(nombre, datos)
+    return salida.getvalue()
