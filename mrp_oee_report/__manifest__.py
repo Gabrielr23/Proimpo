@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'OEE por Turno y Tablero OEE',
-    'version': '18.0.1.5.0',
+    'version': '18.0.1.5.1',
     'summary': 'OEE con cascada de minutos (paradas autorizadas, no programadas, '
                'velocidad y calidad) y tablero de planta.',
     'description': """
@@ -32,6 +32,9 @@ OEE = D x R x C.
 * 1.5.0: pantallas Ejecución (qué puede arrancar), Proyectos por OV (con
   Excel) y Huecos de registro (con Excel); en la Horizontal, "Ver todas /
   Solo activas" y "Despachar a más tardar" como fecha común.
+* 1.5.1: pantalla OP por cerrar (con Excel); alertas de averías con a producir
+  frente a buenas y faltante; filtro por decisión de Ejecución en el servidor;
+  menú único Informes > Tablero OEE con todas las pantallas debajo.
 """,
     'author': 'PROIMPO S.A.S.',
     'category': 'Manufacturing',
@@ -64,6 +67,8 @@ OEE = D x R x C.
             'mrp_oee_report/static/src/plan/oee_exec.xml',
             'mrp_oee_report/static/src/plan/oee_projects.js',
             'mrp_oee_report/static/src/plan/oee_projects.xml',
+            'mrp_oee_report/static/src/plan/oee_close.js',
+            'mrp_oee_report/static/src/plan/oee_close.xml',
             'mrp_oee_report/static/src/plan/oee_gaps.js',
             'mrp_oee_report/static/src/plan/oee_gaps.xml',
         ],

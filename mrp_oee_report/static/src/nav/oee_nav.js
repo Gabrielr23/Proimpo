@@ -9,6 +9,7 @@ export const OEE_SCREENS = [
     { key: "floor", label: "Horizontal", action: "mrp_oee_report.action_mrp_oee_floor" },
     { key: "exec", label: "Ejecución", action: "mrp_oee_report.action_mrp_oee_exec" },
     { key: "projects", label: "Proyectos", action: "mrp_oee_report.action_mrp_oee_projects" },
+    { key: "close", label: "OP por cerrar", action: "mrp_oee_report.action_mrp_oee_close" },
     { key: "gaps", label: "Huecos de registro", action: "mrp_oee_report.action_mrp_oee_gaps" },
 ];
 

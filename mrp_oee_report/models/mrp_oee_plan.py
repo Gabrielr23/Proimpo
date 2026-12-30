@@ -245,10 +245,23 @@ class MrpOeeExec(models.AbstractModel):
             for o in lst:
                 tot = o['buenas'] + o['averias']
                 if tot >= 50 and o['averias'] / tot * 100 > av_lim:
-                    alerts.append({'k': 'av', 'tag': 'AVERÍAS', 'o': dinfo['days'] if dinfo['days'] is not None else 999,
-                                   'title': 'OP %s · %s' % (m['name'].replace('WH/MO/', ''), o['name']),
-                                   'txt': '%s averías (%.1f %%) en %s. Revisar antes de la operación siguiente.'
-                                          % (_n(o['averias']), o['averias'] / tot * 100, o['wcn'])})
+                    # 1.5.1: a producir frente a buenas, para saber si las averías dejan faltante.
+                    falta = max(o['qty'] - o['buenas'], 0.0)
+                    pct = o['averias'] / tot * 100
+                    head = 'A producir %s · buenas %s · averías %s (%.1f %%) en %s.' % (
+                        _n(o['qty']), _n(o['buenas']), _n(o['averias']), pct, o['wcn'])
+                    if o['state'] == 'done' and falta > 0:
+                        tag, sev = 'FALTANTE POR AVERÍAS', -2
+                        txt = head + ' Terminó con %s menos: la operación siguiente arranca corta o hay que reponer.' % _n(falta)
+                    elif falta > 0:
+                        brutas = falta / (1 - pct / 100.0) if pct < 100 else falta
+                        tag, sev = 'AVERÍAS · FALTAN %s' % _n(falta), -1
+                        txt = head + ' Faltan %s buenas; con este %% de averías hay que fabricar unas %s más.' % (_n(falta), _n(brutas))
+                    else:
+                        tag, sev = 'AVERÍAS · CUMPLIÓ', 600
+                        txt = head + ' Cumplió la cantidad, pero el % de averías es alto: revisar la causa.'
+                    alerts.append({'k': 'av', 'tag': tag, 'o': sev * 1000 + (dinfo['days'] if dinfo['days'] is not None else 999),
+                                   'title': 'OP %s · %s' % (m['name'].replace('WH/MO/', ''), o['name']), 'txt': txt})
                 if o['state'] != 'done' and o['qty'] and o['buenas'] > o['qty'] * 1.1:
                     alerts.append({'k': 'over', 'tag': 'SOBRE LO PEDIDO', 'o': 500,
                                    'title': 'OP %s · %s' % (m['name'].replace('WH/MO/', ''), o['name']),
@@ -309,6 +322,8 @@ class MrpOeeExec(models.AbstractModel):
             cli = partners.get(m['cli'] or m['so_partner'], '')
             ov = m['ov'] or m['so'] or ''
             if text and text not in ('%s %s %s %s' % (m['name'], ov, cli, op['wcn'])).upper():
+                continue
+            if params.get('dk') and dkind != params['dk']:
                 continue
             rows.append({
                 'key': mid, 'op': m['name'].replace('WH/MO/', ''),
@@ -383,7 +398,6 @@ class MrpOeeProjects(models.AbstractModel):
               FROM mrp_workcenter_productivity p JOIN mrp_workorder wo ON wo.id = p.workorder_id
              WHERE wo.production_id = ANY(%s) GROUP BY wo.production_id""", (list(mos),))
         last_reg = dict(self.env.cr.fetchall())
-        flt = params.get('filter') or 'all'
         text = (params.get('search') or '').strip().upper()
         out = []
         for mid, m in mos.items():
@@ -434,14 +448,6 @@ class MrpOeeProjects(models.AbstractModel):
                 'kids': kids,
                 'last': F._ago(last) or 'sin registro',
             }
-            if flt == 'late' and not row['late']:
-                continue
-            if flt in ('week', 'two') and not self._in_horizon(dinfo, flt):
-                continue
-            if flt == 'close' and not closing:
-                continue
-            if flt == 'nodate' and dinfo['kind'] != 'none':
-                continue
             if text and text not in ('%s %s %s %s %s' % (row['name'], row['ov'], row['cli'], row['prod'],
                                                          ' '.join(k['op'] for k in kids))).upper():
                 continue
@@ -449,10 +455,24 @@ class MrpOeeProjects(models.AbstractModel):
         out.sort(key=lambda r: (r['prio'], r['days'] if r['days'] is not None else 99999, -r['star'], r['op']))
         return out
 
+    def _filtered(self, rows, flt):
+        if flt == 'late':
+            return [r for r in rows if r['late']]
+        if flt == 'week':
+            return [r for r in rows if r['days'] is not None and r['days'] <= 7]
+        if flt == 'two':
+            return [r for r in rows if r['days'] is not None and r['days'] <= 14]
+        if flt == 'close':
+            return [r for r in rows if r['closing']]
+        if flt == 'nodate':
+            return [r for r in rows if r['due_kind'] == 'none']
+        return rows
+
     @api.model
     def get_projects_data(self, params=None):
         params = params or {}
-        rows = self._project_rows(params)
+        all_rows = self._project_rows(params)
+        rows = self._filtered(all_rows, params.get('filter') or 'all')
         groups, idx = [], {}
         for r in rows:
             k = (r['ov'] or 'Sin OV', r['cli'])
@@ -462,7 +482,6 @@ class MrpOeeProjects(models.AbstractModel):
                                'due': r['due'], 'when': r['when'], 'late': r['late'], 'risk': r['risk'],
                                'due_kind': r['due_kind']})
             groups[idx[k]]['projects'].append(r)
-        all_rows = self._project_rows({'filter': 'all'}) if params.get('filter') not in (None, '', 'all') or params.get('search') else rows
         counts = {
             'all': len(all_rows),
             'late': sum(1 for r in all_rows if r['late']),
@@ -480,7 +499,7 @@ class MrpOeeProjects(models.AbstractModel):
         """Filas planas para el Excel: la padre y debajo sus hijas."""
         prio_txt = {1: '1 Vencido', 2: '2 En riesgo', 3: '3 A 7 días o menos', 4: '4 Resto', 5: 'Sin fecha'}
         out = []
-        for r in self._project_rows(params):
+        for r in self._filtered(self._project_rows(params), params.get('filter') or 'all'):
             base = [r['ov'], r['cli']]
             out.append(base + [r['name'], 'Padre' if r['kids'] else '', r['prod'], r['qty'], r['buenas'],
                                r['pct'] / 100.0, r['due_full'] if r['due_kind'] == 'max' else '',
@@ -576,8 +595,10 @@ class MrpOeeGaps(models.AbstractModel):
                     bands.append({'l': pos(ws), 'w': pos(we) - pos(ws), 't': sname})
                     mins_turno += (we - ws).total_seconds() / 60.0
                     # Intervalos registrados dentro de la ventana
-                    cov = sorted((max(s, ws), min(e, we), lt, mo) for s, e, lt, mo in segs.get(wid, [])
-                                 if s < we and e > ws)
+                    # Ordenar solo por inicio y fin: con traslapes (dos líneas a la misma
+                    # hora) comparar el resto de la tupla falla si una no tiene OP (None).
+                    cov = sorted(((max(s, ws), min(e, we), lt, mo) for s, e, lt, mo in segs.get(wid, [])
+                                  if s < we and e > ws), key=lambda x: (x[0], x[1]))
                     for s, e, lt, mo in cov:
                         blocks.append({'l': pos(s), 'w': max(pos(e) - pos(s), 0.15),
                                        'k': 'prod' if lt in ('productive', 'performance', 'quality') else 'stop',
@@ -640,3 +661,110 @@ class MrpOeeGaps(models.AbstractModel):
         data = self._gap_data(params or {})
         data['gaps_shown'] = data['gaps'][:300]
         return data
+
+
+class MrpOeeClose(models.AbstractModel):
+    """Pantalla Por cerrar (1.5.1): OP que se pueden o se deben cerrar.
+
+    Motivos, en orden de prioridad:
+    1. Todas las operaciones hechas → cerrar la OP (producir). Si es una hija,
+       hasta que se cierre su padre no recibe el material.
+    2. La última operación ya cubre lo pedido pero sigue abierta → terminar la
+       operación y cerrar.
+    3. Operación en proceso sin registro en más de N días (dormida) → revisar:
+       terminar con faltante, cancelar o seguir.
+    """
+    _name = 'mrp.oee.close'
+    _inherit = 'mrp.oee.plan.base'
+    _description = 'Pantalla Por cerrar'
+
+    def _close_rows(self, params):
+        F = self._floor
+        cols = F._cols()
+        now = fields.Datetime.now()
+        mos = self._open_mos(cols)
+        ops = self._ops(list(mos))
+        parents = self._parents(mos)
+        partners = self._partners([m['cli'] or m['so_partner'] for m in mos.values()])
+        self.env['product.product'].browse({m['product_id'] for m in mos.values()}).mapped('name')  # precarga
+        dorm_days = int(self.env['ir.config_parameter'].sudo().get_param(
+            'mrp_oee_report.floor_dormant_days', 10) or 10)
+        par_names = {}
+        if parents:
+            self.env.cr.execute('SELECT id, name FROM mrp_production WHERE id = ANY(%s)', (list(set(parents.values())),))
+            par_names = dict(self.env.cr.fetchall())
+        area_wcs = self._area_wc(params.get('area'))
+        text = (params.get('search') or '').strip().upper()
+        out = []
+        for mid, m in mos.items():
+            lst = ops.get(mid) or []
+            if not lst:
+                continue
+            last_op = lst[-1]
+            buenas, qty = last_op['buenas'], m['qty']
+            averias = sum(o['averias'] for o in lst)
+            lasts = [o['last'] for o in lst if o['last']] + [o['fin'] for o in lst if o['fin']]
+            last_act = max(lasts) if lasts else None
+            idle = int((now - last_act).total_seconds() // 86400) if last_act else None
+            reason = None
+            if all(o['state'] == 'done' for o in lst):
+                fin = max([o['fin'] for o in lst if o['fin']], default=last_act)
+                days = int((now - fin).total_seconds() // 86400) if fin else None
+                reason, k, accion = ('Todas las operaciones están hechas', 1,
+                                     'Cerrar la OP (Producir)')
+            elif last_op['state'] != 'done' and qty and buenas >= qty:
+                days = idle
+                reason, k, accion = ('La última operación ya cubre lo pedido (%d %%)' % round(100 * buenas / qty), 2,
+                                     'Terminar la operación y cerrar la OP')
+            else:
+                dormant = [o for o in lst if o['state'] == 'progress'
+                           and (not o['last'] or (now - o['last']).days > dorm_days)]
+                if not dormant:
+                    continue
+                o = dormant[0]
+                days = int((now - o['last']).total_seconds() // 86400) if o['last'] else None
+                reason, k, accion = ('%s en proceso sin registro hace %s' % (
+                    o['name'], ('%d días' % days) if days is not None else 'siempre'), 3,
+                    'Revisar: terminar con faltante, cancelar o seguir')
+            wc = last_op['wc']
+            if area_wcs is not None and wc not in area_wcs and not any(o['wc'] in area_wcs for o in lst):
+                continue
+            par = parents.get(mid)
+            row = {
+                'key': mid, 'op': m['name'].replace('WH/MO/', ''), 'name': m['name'],
+                'kind': 'HIJA' if par else '',
+                'padre': (par_names.get(par) or '').replace('WH/MO/', ''),
+                'prod': F._product_name(self.env['product.product'].browse(m['product_id'])),
+                'ov': m['ov'] or m['so'] or (m['origin'] if m['origin'] and not m['origin'].startswith('WH/') else ''),
+                'cli': partners.get(m['cli'] or m['so_partner'], ''),
+                'qty': qty, 'buenas': buenas, 'averias': averias,
+                'pct': round(100 * buenas / qty) if qty else 0,
+                'falta': max(qty - buenas, 0.0),
+                'motivo': reason, 'k': k, 'accion': accion,
+                'dias': days, 'last': F._ago(last_act) or 'sin registro',
+                'ct': last_op['wcn'], 'oper': last_op['name'],
+                'state': {'confirmed': 'Confirmada', 'progress': 'En progreso', 'to_close': 'Por cerrar'}.get(m['state'], m['state']),
+            }
+            if text and text not in ('%s %s %s %s %s' % (row['name'], row['ov'], row['cli'], row['prod'], row['ct'])).upper():
+                continue
+            out.append(row)
+        out.sort(key=lambda r: (r['k'], -(r['dias'] if r['dias'] is not None else 99999)))
+        return out
+
+    @api.model
+    def get_close_data(self, params=None):
+        params = params or {}
+        rows = self._close_rows(params)
+        k = params.get('k')
+        counts = {1: 0, 2: 0, 3: 0}
+        for r in rows:
+            counts[r['k']] += 1
+        shown = [r for r in rows if not k or r['k'] == int(k)]
+        return {
+            'rows': shown[:500], 'total': len(shown), 'cut': len(shown) > 500,
+            'counts': {'1': counts[1], '2': counts[2], '3': counts[3], 'all': len(rows)},
+            'hijas': sum(1 for r in rows if r['kind'] == 'HIJA' and r['k'] == 1),
+            'areas': [{'key': 'all', 'label': 'Todas'}] + [{'key': a, 'label': l} for a, l in AREAS],
+            'dorm_days': int(self.env['ir.config_parameter'].sudo().get_param('mrp_oee_report.floor_dormant_days', 10) or 10),
+            'updated': self._floor._fmt_dt(fields.Datetime.now()),
+        }

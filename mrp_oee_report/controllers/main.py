@@ -67,3 +67,19 @@ class OeeXlsx(http.Controller):
         data = self._book('Huecos de registro %s a %s' % (d['date_from'], d['date_to']), headers, rows,
                           [34, 9, 22, 13, 13, 12, 26], num_cols=(5,))
         return self._send(data, 'huecos_registro_%s_%s.xlsx' % (d['date_from'], d['date_to']))
+
+    @http.route('/mrp_oee_report/xlsx/close', type='http', auth='user')
+    def close(self, params='{}', **kw):
+        p = json.loads(params or '{}')
+        rows = request.env['mrp.oee.close']._close_rows(p)
+        if p.get('k'):
+            rows = [r for r in rows if r['k'] == int(p['k'])]
+        data = self._book('OP por cerrar', [
+            'OP', 'Hija de', 'Producto', 'OV', 'Cliente', 'Cantidad', 'Buenas', 'Avance', 'Falta', 'Averías',
+            'Motivo', 'Acción', 'Días', 'Última actividad', 'Última operación', 'Máquina', 'Estado OP'],
+            [[r['name'], r['padre'], r['prod'], r['ov'], r['cli'], r['qty'], r['buenas'], r['pct'] / 100.0,
+              r['falta'], r['averias'], r['motivo'], r['accion'], r['dias'] if r['dias'] is not None else '',
+              r['last'], r['oper'], r['ct'], r['state']] for r in rows],
+            [16, 10, 38, 12, 28, 10, 10, 8, 9, 9, 40, 34, 7, 14, 28, 26, 12],
+            pct_cols=(7,), num_cols=(5, 6, 8, 9))
+        return self._send(data, 'op_por_cerrar_%s.xlsx' % self._now().strftime('%Y%m%d_%H%M'))

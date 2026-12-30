@@ -87,3 +87,18 @@ Operando = motivos de categoría Productivo, Rendimiento o Calidad. Autorizada =
 * **Huecos de registro** (`mrp.oee.gaps`): por máquina y turno del calendario, lo registrado y los huecos sin ninguna línea; lista de huecos ≥ `mrp_oee_report.gap_min_minutes` (15). Excel en `/mrp_oee_report/xlsx/gaps`.
 * La cantidad de cada operación descuenta la "Cantidad llevada" (`qty_reported_from_previous_wo`), listo para el cambio de máquina del hora a hora (caso C1).
 * Flechas ‹ ›: Tablero OEE → Horizontal → Ejecución → Proyectos → Huecos.
+
+
+## 18.0.1.5.1 (30-12-2026) · OP por cerrar, averías con faltante y menú
+* **OP por cerrar** (`mrp.oee.close`):
+  * listas para cerrar: todas las operaciones hechas;
+  * ya cubren lo pedido: la última operación tiene buenas ≥ cantidad y sigue abierta;
+  * dormidas por revisar.
+  * Muestra si es hija y de qué padre, buenas, falta, averías, días y acción. Excel en `/mrp_oee_report/xlsx/close`.
+* **Ejecución, alertas de averías:** a producir · buenas · averías (%) y la conclusión:
+  * *FALTANTE POR AVERÍAS* (terminó con menos);
+  * *FALTAN N* (con este % hay que fabricar unas M más);
+  * *CUMPLIÓ* (cumplió, pero el % es alto).
+* **Ejecución, filtro por decisión:** los contadores filtran en el servidor, antes del corte de 400 filas. Antes, "por cerrar" mostraba 0 filas en test porque las 56 quedaban fuera del corte.
+* **Proyectos:** las filas se calculan una sola vez (antes, dos veces con filtro).
+* **Menú:** Fabricación > Informes > **Tablero OEE**, con todas las pantallas debajo: Indicadores OEE, Horizontal, Ejecución, Proyectos, OP por cerrar, Huecos, OEE por turno y Líneas de OEE. Motivos de pérdida sigue en Configuración.

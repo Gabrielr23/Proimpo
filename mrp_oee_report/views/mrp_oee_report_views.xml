@@ -217,6 +217,10 @@
         <field name="name">Proyectos por OV</field>
         <field name="tag">mrp_oee_projects</field>
     </record>
+    <record id="action_mrp_oee_close" model="ir.actions.client">
+        <field name="name">OP por cerrar</field>
+        <field name="tag">mrp_oee_close</field>
+    </record>
     <record id="action_mrp_oee_gaps" model="ir.actions.client">
         <field name="name">Huecos de registro</field>
         <field name="tag">mrp_oee_gaps</field>
@@ -233,20 +237,25 @@
     </record>
 
     <!-- Sin parent: data/menu_placement.xml los cuelga en su lugar -->
-    <menuitem id="menu_mrp_oee_dashboard" name="Tablero OEE"
-              action="action_mrp_oee_dashboard" sequence="79"/>
-    <menuitem id="menu_mrp_oee_floor" name="Horizontal de planta"
-              action="action_mrp_oee_floor" sequence="78"/>
-    <menuitem id="menu_mrp_oee_exec" name="Ejecución: qué puede arrancar"
-              action="action_mrp_oee_exec" sequence="78"/>
-    <menuitem id="menu_mrp_oee_projects" name="Proyectos por OV"
-              action="action_mrp_oee_projects" sequence="78"/>
-    <menuitem id="menu_mrp_oee_gaps" name="Huecos de registro"
-              action="action_mrp_oee_gaps" sequence="79"/>
-    <menuitem id="menu_mrp_oee_report" name="OEE por Turno"
-              action="action_mrp_oee_report" sequence="80"/>
-    <menuitem id="menu_mrp_oee_line" name="Líneas de OEE"
-              action="action_mrp_oee_line" sequence="81"/>
+    <!-- 1.5.1: un solo menú "Tablero OEE" en Fabricación > Informes con todas
+         las pantallas del módulo debajo (setup.py lo cuelga de Informes). -->
+    <menuitem id="menu_mrp_oee_root" name="Tablero OEE" sequence="78"/>
+    <menuitem id="menu_mrp_oee_dashboard" name="Indicadores OEE" parent="menu_mrp_oee_root"
+              action="action_mrp_oee_dashboard" sequence="1"/>
+    <menuitem id="menu_mrp_oee_floor" name="Horizontal de planta" parent="menu_mrp_oee_root"
+              action="action_mrp_oee_floor" sequence="2"/>
+    <menuitem id="menu_mrp_oee_exec" name="Ejecución: qué puede arrancar" parent="menu_mrp_oee_root"
+              action="action_mrp_oee_exec" sequence="3"/>
+    <menuitem id="menu_mrp_oee_projects" name="Proyectos por OV" parent="menu_mrp_oee_root"
+              action="action_mrp_oee_projects" sequence="4"/>
+    <menuitem id="menu_mrp_oee_close" name="OP por cerrar" parent="menu_mrp_oee_root"
+              action="action_mrp_oee_close" sequence="5"/>
+    <menuitem id="menu_mrp_oee_gaps" name="Huecos de registro" parent="menu_mrp_oee_root"
+              action="action_mrp_oee_gaps" sequence="6"/>
+    <menuitem id="menu_mrp_oee_report" name="OEE por Turno" parent="menu_mrp_oee_root"
+              action="action_mrp_oee_report" sequence="7"/>
+    <menuitem id="menu_mrp_oee_line" name="Líneas de OEE" parent="menu_mrp_oee_root"
+              action="action_mrp_oee_line" sequence="8"/>
     <menuitem id="menu_mrp_oee_loss" name="Motivos de pérdida (OEE)"
               action="action_oee_loss" sequence="90"/>
 

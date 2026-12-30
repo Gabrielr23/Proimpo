@@ -53,6 +53,7 @@ export class OeeExec extends Component {
         try {
             this.state.data = await this.orm.call("mrp.oee.exec", "get_exec_data", [{
                 area: this.state.area, horizon: this.state.horizon, search: this.state.search,
+                dk: this.state.dk,
             }]);
             this.state.error = "";
         } catch (e) {
@@ -74,7 +75,9 @@ export class OeeExec extends Component {
     }
 
     toggleDk(dk) {
+        // El filtro por decisión se aplica en el servidor (antes del corte de 400 filas).
         this.state.dk = this.state.dk === dk ? "" : dk;
+        this.load();
     }
 
     get rows() {
@@ -82,7 +85,7 @@ export class OeeExec extends Component {
         if (!d) {
             return [];
         }
-        return this.state.dk ? d.rows.filter((r) => r.dk === this.state.dk) : d.rows;
+        return d.rows;
     }
 
     dueClass(r) {
