@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+<t t-name="mrp_oee_report.OeeClose">
+<div class="o_action o_oee_plan h-100 overflow-auto">
+    <OeeScreenNav current="'close'"/>
+    <div class="p_hd">
+        <div>
+            <h1>OP por cerrar</h1>
+            <div class="p_sub">Órdenes de fabricación que se pueden o se deben cerrar · solo consulta</div>
+        </div>
+        <div class="p_upd" t-if="state.data">Datos de <t t-esc="state.data.updated"/> · cada 5 min
+            <button class="btn btn-sm btn-light ms-2" t-on-click="() => this.load()" title="Actualizar ahora"><i class="fa fa-refresh"/></button>
+            <button class="btn btn-sm btn-primary ms-2" t-on-click="download"><i class="fa fa-download"/> Descargar Excel</button>
+        </div>
+    </div>
+    <div class="p_bar">
+        <t t-if="state.data">
+            <button t-att-class="'p_kpi close' + (state.k === '1' ? ' on' : '')" t-on-click="() => this.toggleK('1')"><b t-esc="state.data.counts['1']"/> listas para cerrar</button>
+            <button t-att-class="'p_kpi go' + (state.k === '2' ? ' on' : '')" t-on-click="() => this.toggleK('2')"><b t-esc="state.data.counts['2']"/> ya cubren lo pedido</button>
+            <button t-att-class="'p_kpi short' + (state.k === '3' ? ' on' : '')" t-on-click="() => this.toggleK('3')"><b t-esc="state.data.counts['3']"/> dormidas por revisar</button>
+        </t>
+        <select class="form-select form-select-sm w-auto" t-on-change="(ev) => this.set('area', ev.target.value)" aria-label="Área">
+            <t t-if="state.data"><t t-foreach="state.data.areas" t-as="a" t-key="a.key">
+                <option t-att-value="a.key" t-att-selected="a.key === state.area" t-esc="a.label"/>
+            </t></t>
+        </select>
+        <input class="form-control form-control-sm w-auto" placeholder="OP, OV, cliente, producto o máquina" t-on-input="onSearch" aria-label="Buscar"/>
+        <div class="flex-grow-1"/>
+        <div class="sm muted" t-if="state.data and state.data.hijas"><b t-esc="state.data.hijas"/> son hijas: hasta cerrarlas, su OP padre no recibe el material.</div>
+    </div>
+    <div class="p_err" t-if="state.error" t-esc="state.error"/>
+    <div class="p_msg" t-if="state.loading and !state.data">Cargando…</div>
+    <div class="p_main" t-if="state.data">
+        <table class="table table-sm p_tbl">
+            <thead><tr><th>OP</th><th>Producto · OV · cliente</th><th class="num">Cantidad</th><th class="num">Buenas</th><th class="num">Falta</th><th class="num">Averías</th><th>Motivo</th><th class="num">Días</th><th>Acción</th></tr></thead>
+            <tbody>
+                <tr t-foreach="state.data.rows" t-as="r" t-key="r.key">
+                    <td><b t-esc="r.op"/> <span t-if="r.kind" class="kind hija">HIJA</span>
+                        <div class="sm muted" t-if="r.padre">de OP <t t-esc="r.padre"/></div>
+                        <div class="sm muted" t-esc="r.state"/></td>
+                    <td><t t-esc="r.prod"/><div class="sm muted"><t t-esc="r.ov"/><t t-if="r.ov and r.cli"> · </t><t t-esc="r.cli"/></div>
+                        <div class="sm muted">Última: <t t-esc="r.oper"/> · <t t-esc="r.ct"/></div></td>
+                    <td class="num" t-esc="fmt(r.qty)"/>
+                    <td class="num"><t t-esc="fmt(r.buenas)"/><div class="sm muted"><t t-esc="r.pct"/> %</div></td>
+                    <td t-att-class="'num ' + (r.falta > 0 ? 'bad' : '')" t-esc="fmt(r.falta)"/>
+                    <td class="num" t-esc="fmt(r.averias)"/>
+                    <td class="sm" t-esc="r.motivo"/>
+                    <td class="num"><t t-esc="r.dias === null ? '—' : r.dias"/><div class="sm muted" t-esc="r.last"/></td>
+                    <td><span t-att-class="'dec ' + (r.k === 1 ? 'close' : r.k === 2 ? 'go' : 'short')" t-esc="r.accion"/></td>
+                </tr>
+                <tr t-if="!state.data.rows.length"><td colspan="9" class="muted p-4 text-center">No hay OP por cerrar en este filtro.</td></tr>
+            </tbody>
+        </table>
+        <div class="p_note" t-if="state.data.cut">Se muestran 500 de <t t-esc="state.data.total"/>; el Excel trae todas.</div>
+        <div class="p_note">Listas para cerrar = todas sus operaciones están hechas (Días = desde que terminó la última). Ya cubren lo pedido = la última operación tiene buenas ≥ cantidad pero sigue abierta. Dormidas = una operación en proceso sin registro en más de <t t-esc="state.data.dorm_days"/> días: decidir si se termina con faltante, se cancela o sigue. Falta = cantidad − buenas de la última operación.</div>
+    </div>
+</div>
+</t>
+</templates>

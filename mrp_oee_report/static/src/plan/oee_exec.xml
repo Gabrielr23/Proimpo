@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+<t t-name="mrp_oee_report.OeeExec">
+<div class="o_action o_oee_plan h-100 overflow-auto">
+    <OeeScreenNav current="'exec'"/>
+    <div class="p_hd">
+        <div>
+            <h1>Ejecución · ¿qué puede arrancar?</h1>
+            <div class="p_sub">Operación siguiente de cada OP abierta, ordenada por "despachar a más tardar" · solo consulta</div>
+        </div>
+        <div class="p_upd" t-if="state.data">Datos de <t t-esc="state.data.updated"/> · cada 5 min
+            <button class="btn btn-sm btn-light ms-2" t-on-click="() => this.load()" title="Actualizar ahora"><i class="fa fa-refresh"/></button>
+        </div>
+    </div>
+    <div class="p_bar">
+        <div class="btn-group btn-group-sm">
+            <t t-foreach="horizons" t-as="h" t-key="h[0]">
+                <button t-att-class="'btn ' + (state.horizon === h[0] ? 'btn-primary' : 'btn-secondary')" t-on-click="() => this.set('horizon', h[0])" t-esc="h[1]"/>
+            </t>
+        </div>
+        <select class="form-select form-select-sm w-auto" t-on-change="(ev) => this.set('area', ev.target.value)" aria-label="Área">
+            <t t-if="state.data"><t t-foreach="state.data.areas" t-as="a" t-key="a.key">
+                <option t-att-value="a.key" t-att-selected="a.key === state.area" t-esc="a.label"/>
+            </t></t>
+        </select>
+        <input class="form-control form-control-sm w-auto" placeholder="OP, OV, cliente o máquina" t-att-value="state.search" t-on-input="onSearch" aria-label="Buscar"/>
+        <div class="flex-grow-1"/>
+        <t t-if="state.data">
+            <button t-att-class="'p_kpi go' + (state.dk === 'go' ? ' on' : '')" t-on-click="() => this.toggleDk('go')"><b t-esc="state.data.counts.go"/> listas para arrancar</button>
+            <button t-att-class="'p_kpi short' + (state.dk === 'short' ? ' on' : '')" t-on-click="() => this.toggleDk('short')"><b t-esc="state.data.counts.short"/> arrancan corto</button>
+            <button t-att-class="'p_kpi no' + (state.dk === 'no' ? ' on' : '')" t-on-click="() => this.toggleDk('no')"><b t-esc="state.data.counts.no"/> no pueden</button>
+            <button t-att-class="'p_kpi run' + (state.dk === 'run' ? ' on' : '')" t-on-click="() => this.toggleDk('run')"><b t-esc="state.data.counts.run"/> en curso</button>
+            <button t-att-class="'p_kpi close' + (state.dk === 'close' ? ' on' : '')" t-on-click="() => this.toggleDk('close')"><b t-esc="state.data.counts.close"/> por cerrar</button>
+        </t>
+    </div>
+    <div class="p_err" t-if="state.error" t-esc="state.error"/>
+    <div class="p_msg" t-if="state.loading and !state.data">Cargando…</div>
+    <div class="p_body" t-if="state.data">
+        <div class="p_main">
+            <table class="table table-sm p_tbl">
+                <thead><tr>
+                    <th>Despachar a más tardar</th><th>OP</th><th>Operación siguiente · máquina</th>
+                    <th>Qué necesita</th><th class="num">Necesita</th><th class="num">Físico</th><th class="num">Falta</th><th>Decisión</th>
+                </tr></thead>
+                <tbody>
+                    <tr t-foreach="rows" t-as="r" t-key="r.key">
+                        <td t-att-class="'due ' + dueClass(r)">
+                            <t t-if="r.due_kind === 'none'">Sin fecha</t>
+                            <t t-else=""><b t-esc="r.due"/><t t-if="r.due_kind === 'prev'"> <em>prevista</em></t><div class="when" t-esc="r.when"/></t>
+                            <div class="when risk" t-if="r.risk">despacho previsto <t t-esc="r.desp"/></div>
+                        </td>
+                        <td><b t-esc="r.op"/> <span t-if="r.kind" t-att-class="'kind ' + r.kind.toLowerCase()" t-esc="r.kind"/>
+                            <div class="sm" t-esc="r.prod"/><div class="sm muted"><t t-esc="r.ov"/><t t-if="r.ov and r.cli"> · </t><t t-esc="r.cli"/></div></td>
+                        <td><t t-esc="r.oper"/> <span class="sm muted">(paso <t t-esc="r.paso"/>)</span>
+                            <div class="sm"><t t-esc="r.ct"/> · <t t-esc="r.op_state"/></div></td>
+                        <td class="sm" t-esc="r.comp"/>
+                        <td class="num" t-esc="r.need"/><td class="num" t-esc="r.phys"/>
+                        <td t-att-class="'num ' + (r.falta and r.falta !== '0' ? 'bad' : '')" t-esc="r.falta"/>
+                        <td><span t-att-class="'dec ' + r.dk" t-esc="r.dec"/></td>
+                    </tr>
+                    <tr t-if="!rows.length"><td colspan="8" class="muted p-4 text-center">No hay OP en este filtro.</td></tr>
+                </tbody>
+            </table>
+            <div class="p_note" t-if="state.data.cut">Se muestran las primeras 400 de <t t-esc="state.data.total"/>. Acote con el horizonte, el área o la búsqueda.</div>
+            <div class="p_note">Físico = buenas registradas (seguimiento de tiempo, no inventario): de la operación anterior de la OP o, en la última operación de una OP padre, de sus hijas (todas se exigen para la última operación). En la primera operación se muestra si la materia prima está reservada en Odoo. Los contadores de arriba cuentan todas las OP abiertas.</div>
+        </div>
+        <div class="p_side">
+            <div class="p_side_h">ALERTAS <span class="badge text-bg-secondary" t-esc="state.data.n_alerts"/></div>
+            <div t-foreach="state.data.alerts" t-as="a" t-key="a_index" t-att-class="'p_alert ' + a.k">
+                <div class="tag" t-esc="a.tag"/><div class="ttl" t-esc="a.title"/><div class="txt" t-esc="a.txt"/>
+            </div>
+            <div class="muted sm" t-if="!state.data.alerts.length">Sin alertas.</div>
+        </div>
+    </div>
+</div>
+</t>
+</templates>

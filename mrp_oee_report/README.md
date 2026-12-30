@@ -1,4 +1,9 @@
-# OEE por Turno y Tablero OEE (`mrp_oee_report`) — 18.0.1.3.0
+# OEE por Turno y Tablero OEE (`mrp_oee_report`) — 18.0.1.4.0
+
+## 1.4: pestaña Horizontal (pantallas de planta)
+
+Menú Fabricación → Informes → **Horizontal de planta**. Una tarjeta por máquina del área (Inyección, Impresión, Soplado, Sellado, Terminado & Empaque, CID; según el *Tipo de Centro de Trabajo* de mrp_averias_execution, o la etiqueta) con la OT en proceso: OP grande, pendientes, buenas y averías del Seguimiento de tiempo, turnos previstos (cantidad × ciclo meta ÷ minutos del turno) frente a hechos, último registro, parciales sumados, sobreproducción, OP padre / hijas (regla: todas las hijas para la última operación), FDA y entrega. Se refresca sola cada 5 min (`mrp_oee_report.floor_refresh_s`). Lee en vivo con SQL agregado; no depende de la tabla del OEE.
+
 
 ## 1.3: actualizar sin afectar a otros usuarios
 
@@ -58,3 +63,42 @@ Operando = motivos de categoría Productivo, Rendimiento o Calidad. Autorizada =
 1. Marcar "Parada autorizada" en los motivos que aplique (purga, despeje de línea, parada programada, mantenimiento preventivo, refrigerio...).
 2. Confirmar en planta si "Terminado & Empaque" es el único grupo con OT en paralelo; cambiarlo en Ajustes → Técnico → Parámetros del sistema → `mrp_oee_report.parallel_tags` y pulsar Actualizar.
 3. Al pasar de 1.1 o 1.2 a 1.3 la actualización toma segundos; el histórico se completa solo en segundo plano y el tablero lo indica mientras termina.
+
+
+## 18.0.1.4.1 (23-12-2026) · Horizontal, revisión en test
+
+* Solo consulta: la pantalla no abre órdenes.
+* Solo CT con etiqueta `UNPlastico` o `Plastico` (parámetro `mrp_oee_report.floor_tags`); externos fuera.
+* Una tarjeta por máquina: la OT con el registro más reciente; las demás en proceso salen como "También abiertas". En CT con etiqueta de `mrp_oee_report.parallel_tags` (Terminado & Empaque) una tarjeta por OT.
+* OT dormida = sin registro ni inicio en más de 10 días (`mrp_oee_report.floor_dormant_days`): sin tarjeta, en la lista "dormidas" de cada área.
+* Tarjeta: "X producidas de Y (Z %)", PENDIENTES en grande, OEE de la OT (misma fórmula del tablero), estado de la OP, origen, cliente, ciclo meta con meta por hora y por turno, parada en curso, correctivo abierto del CT.
+* FDA e Instrucciones (nota de la operación y pasos): puntero para ver, clic para fijar, otro clic o "Cerrar" para cerrar.
+* Flechas ‹ › y rotación automática de áreas (`mrp_oee_report.floor_rotate_s`, 60 s).
+* La tarjeta crece con su contenido y la página se desplaza (laptop, zoom 100 %).
+* Corrige la búsqueda por etiqueta (nombre de tabla) del respaldo de la 1.4.0.
+
+
+## 18.0.1.5.0 (29-12-2026) · Ejecución, Proyectos y Huecos de registro
+
+* **Fechas comunes:** "Despachar a más tardar" = Fecha Entrega de la OP (de la OV; la UN la pone ya restando el envío). Sin ella, "Prevista" = fecha límite de la OP. La hija usa las de su padre. En riesgo si la Fecha Despacho del plan cae después del máximo.
+* **Horizontal:** botón "Ver todas / Solo activas" (por defecto todas; dormidas atenuadas con "DORMIDA · N días").
+* **Ejecución** (`mrp.oee.exec`): operación siguiente de cada OP abierta, necesita / físico / falta y decisión (Arrancar, Arranca corto, No puede, En curso, Cerrar la OP); alertas de averías aguas arriba (`mrp_oee_report.exec_av_pct`, 5 %), sobreproducción, despacho en riesgo, OP sin fecha y OT dormidas. Hijas de las padres calculadas en lote.
+* **Proyectos por OV** (`mrp.oee.projects`): OP padre con hijas y operaciones, agrupadas por OV y cliente, ordenadas por prioridad (1 vencido, 2 en riesgo, 3 a 7 días, 4 resto; desempata la estrella). Excel en `/mrp_oee_report/xlsx/projects`.
+* **Huecos de registro** (`mrp.oee.gaps`): por máquina y turno del calendario, lo registrado y los huecos sin ninguna línea; lista de huecos ≥ `mrp_oee_report.gap_min_minutes` (15). Excel en `/mrp_oee_report/xlsx/gaps`.
+* La cantidad de cada operación descuenta la "Cantidad llevada" (`qty_reported_from_previous_wo`), listo para el cambio de máquina del hora a hora (caso C1).
+* Flechas ‹ ›: Tablero OEE → Horizontal → Ejecución → Proyectos → Huecos.
+
+
+## 18.0.1.5.1 (30-12-2026) · OP por cerrar, averías con faltante y menú
+* **OP por cerrar** (`mrp.oee.close`):
+  * listas para cerrar: todas las operaciones hechas;
+  * ya cubren lo pedido: la última operación tiene buenas ≥ cantidad y sigue abierta;
+  * dormidas por revisar.
+  * Muestra si es hija y de qué padre, buenas, falta, averías, días y acción. Excel en `/mrp_oee_report/xlsx/close`.
+* **Ejecución, alertas de averías:** a producir · buenas · averías (%) y la conclusión:
+  * *FALTANTE POR AVERÍAS* (terminó con menos);
+  * *FALTAN N* (con este % hay que fabricar unas M más);
+  * *CUMPLIÓ* (cumplió, pero el % es alto).
+* **Ejecución, filtro por decisión:** los contadores filtran en el servidor, antes del corte de 400 filas. Antes, "por cerrar" mostraba 0 filas en test porque las 56 quedaban fuera del corte.
+* **Proyectos:** las filas se calculan una sola vez (antes, dos veces con filtro).
+* **Menú:** Fabricación > Informes > **Tablero OEE**, con todas las pantallas debajo: Indicadores OEE, Horizontal, Ejecución, Proyectos, OP por cerrar, Huecos, OEE por turno y Líneas de OEE. Motivos de pérdida sigue en Configuración.

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+<t t-name="mrp_oee_report.OeeScreenNav">
+    <t t-if="show">
+        <button class="o_oee_nav left" t-on-click="() => this.go(prev)" t-att-title="'Ir a ' + prev.label" t-att-aria-label="'Ir a ' + prev.label">
+            <span class="arr">‹</span><span class="lbl" t-esc="prev.label"/>
+        </button>
+        <button class="o_oee_nav right" t-on-click="() => this.go(next)" t-att-title="'Ir a ' + next.label" t-att-aria-label="'Ir a ' + next.label">
+            <span class="lbl" t-esc="next.label"/><span class="arr">›</span>
+        </button>
+    </t>
+</t>
+</templates>

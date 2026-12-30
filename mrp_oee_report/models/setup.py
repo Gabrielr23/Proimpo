@@ -32,10 +32,10 @@ class MrpOeeReportSetup(models.AbstractModel):
         config = self._find_parent(
             ('mrp.menu_mrp_configuration',),
             ['Configuración', 'Configuration'])
+        # 1.5.1: solo el menú raíz "Tablero OEE" va a Informes; las pantallas
+        # cuelgan de él desde el XML.
         placements = (
-            ('mrp_oee_report.menu_mrp_oee_dashboard', reporting),
-            ('mrp_oee_report.menu_mrp_oee_report', reporting),
-            ('mrp_oee_report.menu_mrp_oee_line', reporting),
+            ('mrp_oee_report.menu_mrp_oee_root', reporting),
             ('mrp_oee_report.menu_mrp_oee_loss', config),
         )
         for xmlid, parent in placements:

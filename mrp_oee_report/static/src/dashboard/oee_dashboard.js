@@ -2,6 +2,7 @@
 import { Component, onWillStart, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
+import { OeeScreenNav } from "../nav/oee_nav";
 
 const RANGES = [
     ["today", "Hoy"],
@@ -17,6 +18,7 @@ const STATUS_ICON = { good: "fa-check-circle", warn: "fa-exclamation-circle", ba
 export class OeeDashboard extends Component {
     static template = "mrp_oee_report.OeeDashboard";
     static props = ["*"];
+    static components = { OeeScreenNav };
 
     setup() {
         this.orm = useService("orm");

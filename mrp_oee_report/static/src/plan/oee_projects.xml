@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+<t t-name="mrp_oee_report.OeeProjects">
+<div class="o_action o_oee_plan h-100 overflow-auto">
+    <OeeScreenNav current="'projects'"/>
+    <div class="p_hd">
+        <div>
+            <h1>Proyectos por OV</h1>
+            <div class="p_sub">OP padre con sus hijas, por OV y cliente, ordenadas por prioridad y "despachar a más tardar" · solo consulta</div>
+        </div>
+        <div class="p_upd" t-if="state.data">Datos de <t t-esc="state.data.updated"/> · cada 5 min
+            <button class="btn btn-sm btn-light ms-2" t-on-click="() => this.load()" title="Actualizar ahora"><i class="fa fa-refresh"/></button>
+            <button class="btn btn-sm btn-primary ms-2" t-on-click="download"><i class="fa fa-download"/> Descargar Excel</button>
+        </div>
+    </div>
+    <div class="p_bar">
+        <div class="btn-group btn-group-sm flex-wrap">
+            <t t-foreach="filters" t-as="f" t-key="f[0]">
+                <button t-att-class="'btn ' + (state.filter === f[0] ? 'btn-primary' : 'btn-secondary')" t-on-click="() => this.setFilter(f[0])">
+                    <t t-esc="f[1]"/> <span class="badge text-bg-light ms-1" t-if="state.data" t-esc="state.data.counts[f[0]]"/>
+                </button>
+            </t>
+        </div>
+        <input class="form-control form-control-sm w-auto" placeholder="OP, OV, cliente o producto" t-att-value="state.search" t-on-input="onSearch" aria-label="Buscar"/>
+    </div>
+    <div class="p_err" t-if="state.error" t-esc="state.error"/>
+    <div class="p_msg" t-if="state.loading and !state.data">Cargando…</div>
+    <div class="p_groups" t-if="state.data">
+        <div class="p_note" t-if="state.data.cut">Se muestran las primeras 150 OV de <t t-esc="state.data.n_groups"/>. El Excel trae todas.</div>
+        <div class="p_group" t-foreach="state.data.groups" t-as="g" t-key="g.key">
+            <div class="g_hd"><b t-esc="g.ov"/><span class="cli" t-esc="g.cli"/></div>
+            <div class="p_proj" t-foreach="g.projects" t-as="p" t-key="p.key">
+                <div t-att-class="'pj_due ' + dueClass(p)">
+                    <t t-if="p.due_kind === 'none'"><b>Sin fecha</b></t>
+                    <t t-else=""><div class="lbl" t-esc="p.due_kind === 'max' ? 'Despachar a más tardar' : 'Prevista'"/><b t-esc="p.due"/><div class="when" t-esc="p.when"/></t>
+                    <div class="when risk" t-if="p.risk">despacho previsto <t t-esc="p.desp"/></div>
+                    <div class="prio">Prioridad <t t-esc="p.prio === 5 ? '—' : p.prio"/><t t-if="p.star"> · ★</t></div>
+                </div>
+                <div class="pj_main">
+                    <div class="pj_t"><b>OP <t t-esc="p.op"/></b> <span t-if="p.kids.length" class="kind padre">PADRE</span>
+                        <span class="pj_prod" t-esc="p.prod"/>
+                        <span t-att-class="'pj_est ' + (p.closing ? 'close' : '')" t-esc="p.est"/></div>
+                    <div class="pj_bar"><div t-att-style="'width:' + p.pct + '%'"/></div>
+                    <div class="sm"><b t-esc="fmt(p.buenas)"/> de <t t-esc="fmt(p.qty)"/> en la última operación (<t t-esc="p.pct"/> %) · último registro <t t-esc="p.last"/></div>
+                    <div class="pj_cols">
+                        <div t-if="p.kids.length">
+                            <div class="h">HIJAS · BUENAS / CANTIDAD</div>
+                            <div class="row_k" t-foreach="p.kids" t-as="k" t-key="k_index"><i t-att-class="'dot ' + k.state"/><b t-esc="k.op"/> <span class="nm" t-esc="k.prod"/><span class="q"><t t-esc="fmt(k.buenas)"/> / <t t-esc="fmt(k.qty)"/></span><span class="st" t-esc="k.st"/></div>
+                        </div>
+                        <div>
+                            <div class="h">OPERACIONES EN ORDEN</div>
+                            <div t-foreach="p.ops" t-as="o" t-key="o.i" t-att-class="'row_o st-' + o.state"><b t-esc="o.i"/> <span class="nm" t-esc="o.n"/><span class="ct" t-esc="o.ct"/><span class="q"><t t-esc="o.done"/> hechas</span><span class="st" t-esc="o.st"/></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="muted p-4" t-if="!state.data.groups.length">No hay proyectos en este filtro.</div>
+        <div class="p_note">Prioridad: 1 vencido · 2 en riesgo (despacho previsto después del máximo) · 3 a 7 días o menos · 4 resto; desempata la estrella de prioridad de la OP. "Despachar a más tardar" = Fecha Entrega de la OV (la UN la pone ya restando el envío); sin ella, la fecha límite de la OP como "Prevista". Buenas = seguimiento de tiempo.</div>
+    </div>
+</div>
+</t>
+</templates>

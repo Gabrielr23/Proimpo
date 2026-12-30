@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+<t t-name="mrp_oee_report.OeeGaps">
+<div class="o_action o_oee_plan h-100 overflow-auto">
+    <OeeScreenNav current="'gaps'"/>
+    <div class="p_hd">
+        <div>
+            <h1>Huecos de registro</h1>
+            <div class="p_sub">Tiempo de turno del calendario sin ninguna línea en el Seguimiento de tiempo · solo consulta</div>
+        </div>
+        <div class="p_upd" t-if="state.data">Datos de <t t-esc="state.data.updated"/>
+            <button class="btn btn-sm btn-light ms-2" t-on-click="() => this.load()" title="Actualizar ahora"><i class="fa fa-refresh"/></button>
+            <button class="btn btn-sm btn-primary ms-2" t-on-click="download"><i class="fa fa-download"/> Descargar Excel</button>
+        </div>
+    </div>
+    <div class="p_bar">
+        <select class="form-select form-select-sm w-auto" t-on-change="(ev) => this.set('area', ev.target.value)" aria-label="Área">
+            <t t-if="state.data"><t t-foreach="state.data.areas" t-as="a" t-key="a.key">
+                <option t-att-value="a.key" t-att-selected="a.key === state.area" t-esc="a.label"/>
+            </t></t>
+        </select>
+        <label class="sm">Desde</label>
+        <input type="date" class="form-control form-control-sm w-auto" t-att-value="state.date_from" t-on-change="(ev) => this.set('date_from', ev.target.value)"/>
+        <label class="sm">Hasta</label>
+        <input type="date" class="form-control form-control-sm w-auto" t-att-value="state.date_to" t-on-change="(ev) => this.set('date_to', ev.target.value)"/>
+        <label class="sm">Huecos de</label>
+        <input type="number" min="1" class="form-control form-control-sm" style="width:80px" t-att-value="state.min_gap" t-on-change="(ev) => this.set('min_gap', parseInt(ev.target.value) || 15)"/>
+        <span class="sm">min o más · máximo 7 días</span>
+        <div class="flex-grow-1"/>
+        <div class="p_kpi_s" t-if="state.data"><b t-esc="state.data.pct"/> % del turno sin registro · <t t-esc="Math.round(state.data.tot_hueco / 60)"/> h de <t t-esc="Math.round(state.data.tot_turno / 60)"/> h</div>
+    </div>
+    <div class="p_err" t-if="state.error" t-esc="state.error"/>
+    <div class="p_msg" t-if="state.loading and !state.data">Cargando…</div>
+    <t t-if="state.data">
+        <div class="g_legend"><span><i class="b band"/>Turno del calendario</span><span><i class="b prod"/>Producción registrada</span><span><i class="b stop"/>Parada registrada</span><span><i class="b hole"/>Hueco sin registro</span><span class="muted">Puntero encima para ver horas y OP</span></div>
+        <div class="g_day" t-foreach="state.data.days" t-as="d" t-key="d.key">
+            <div class="g_day_h" t-esc="d.label"/>
+            <div class="g_axis"><div class="g_lbl"/><div class="g_track"><span t-foreach="d.ticks" t-as="tk" t-key="tk_index" class="tick" t-att-style="'left:' + tk.l + '%'" t-esc="tk.t"/></div><div class="g_pct"/></div>
+            <div class="g_row" t-foreach="d.rows" t-as="r" t-key="r.key">
+                <div class="g_lbl" t-esc="r.ct" t-att-title="r.ct"/>
+                <div class="g_track">
+                    <div t-foreach="r.bands" t-as="b" t-key="b_index" class="seg band" t-att-style="style(b)" t-att-title="b.t"/>
+                    <div t-foreach="r.holes" t-as="h" t-key="h_index" class="seg hole" t-att-style="style(h)" t-att-title="'Sin registro ' + h.t"/>
+                    <div t-foreach="r.blocks" t-as="k" t-key="k_index" t-att-class="'seg ' + k.k" t-att-style="style(k)" t-att-title="k.t"/>
+                </div>
+                <div t-att-class="'g_pct ' + (r.pct >= 30 ? 'bad' : r.pct >= 10 ? 'warn' : '')"><t t-esc="r.pct"/> %</div>
+            </div>
+        </div>
+        <div class="muted p-4" t-if="!state.data.days.length">No hay turnos del calendario en ese rango para esta área.</div>
+        <div class="p_main mt-3">
+            <div class="p_side_h">HUECOS DE <t t-esc="state.data.min_gap"/> MIN O MÁS · <t t-esc="state.data.gaps.length"/></div>
+            <table class="table table-sm p_tbl">
+                <thead><tr><th>Máquina</th><th>Fecha</th><th>Turno</th><th>Desde</th><th>Hasta</th><th class="num">Minutos</th><th>Dónde</th></tr></thead>
+                <tbody>
+                    <tr t-foreach="state.data.gaps_shown" t-as="g" t-key="g.key">
+                        <td t-esc="g.ct"/><td t-esc="g.fecha"/><td t-esc="g.turno"/><td t-esc="g.desde"/><td t-esc="g.hasta"/>
+                        <td class="num"><b t-esc="g.min"/></td><td t-esc="g.tipo"/>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="p_note" t-if="state.data.gaps.length > 300">Se muestran 300 de <t t-esc="state.data.gaps.length"/>; el Excel trae todos.</div>
+            <div class="p_note">Turno = franjas planeadas del calendario de la máquina (sin "Descanso"), hasta ahora. Registrado = cualquier línea del Seguimiento de tiempo de esa máquina (producción o parada). Un hueco es tiempo de turno sin ninguna línea: la máquina pudo estar parada sin reportar o la hoja no se cargó.</div>
+        </div>
+    </t>
+</div>
+</t>
+</templates>

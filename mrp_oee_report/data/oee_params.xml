@@ -14,4 +14,38 @@
         <field name="key">mrp_oee_report.recalc_days</field>
         <field name="value">3</field>
     </record>
+    <!-- Cada cuántos segundos se refresca sola la pestaña Horizontal
+         (pantallas de planta). Decisión 23-12: 5 minutos. -->
+    <record id="param_floor_refresh" model="ir.config_parameter">
+        <field name="key">mrp_oee_report.floor_refresh_s</field>
+        <field name="value">300</field>
+    </record>
+    <!-- 1.4.1: la pestaña Horizontal solo muestra CT con alguna de estas
+         etiquetas (plástico). Separadas por coma, nombre exacto. -->
+    <record id="param_floor_tags" model="ir.config_parameter">
+        <field name="key">mrp_oee_report.floor_tags</field>
+        <field name="value">UNPlastico,Plastico</field>
+    </record>
+    <!-- Días sin registro para considerar dormida una OT en proceso
+         (decisión 23-12: 10). No tiene tarjeta; va a la lista "dormidas". -->
+    <record id="param_floor_dormant" model="ir.config_parameter">
+        <field name="key">mrp_oee_report.floor_dormant_days</field>
+        <field name="value">10</field>
+    </record>
+    <!-- Segundos que se queda cada área cuando la pantalla rota sola. -->
+    <record id="param_floor_rotate" model="ir.config_parameter">
+        <field name="key">mrp_oee_report.floor_rotate_s</field>
+        <field name="value">60</field>
+    </record>
+    <!-- 1.5.0: pantalla Ejecución. Averías por encima de este % en una
+         operación (con 50 piezas o más) salen como alerta "aguas arriba". -->
+    <record id="param_exec_av_pct" model="ir.config_parameter">
+        <field name="key">mrp_oee_report.exec_av_pct</field>
+        <field name="value">5</field>
+    </record>
+    <!-- 1.5.0: pantalla Huecos. Minutos mínimos para listar un hueco. -->
+    <record id="param_gap_min" model="ir.config_parameter">
+        <field name="key">mrp_oee_report.gap_min_minutes</field>
+        <field name="value">15</field>
+    </record>
 </odoo>
