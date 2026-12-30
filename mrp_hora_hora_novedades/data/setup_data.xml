@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- En cada instalación y actualización: crea el parámetro del bloqueo si
+     falta (encendido) y ubica los menús bajo Fabricación > Hora a hora. -->
+<odoo>
+    <function model="mrp.hora.hora.novedad.setup" name="configurar"/>
+</odoo>

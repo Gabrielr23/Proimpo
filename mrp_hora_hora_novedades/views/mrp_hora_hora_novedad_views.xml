@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_novedad_list" model="ir.ui.view">
+        <field name="name">mrp.hora.hora.novedad.list</field>
+        <field name="model">mrp.hora.hora.novedad</field>
+        <field name="arch" type="xml">
+            <list string="Novedades de máquina" create="false" edit="false" delete="false">
+                <field name="name"/>
+                <field name="fecha"/>
+                <field name="tipo"/>
+                <field name="production_id"/>
+                <field name="workcenter_origen_id"/>
+                <field name="workcenter_nuevo_id"/>
+                <field name="buenas_anteriores" optional="show"/>
+                <field name="pendiente" optional="show"/>
+                <field name="lineas_borradas" optional="show"/>
+                <field name="hoja_id"/>
+                <field name="usuario_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_novedad_form" model="ir.ui.view">
+        <field name="name">mrp.hora.hora.novedad.form</field>
+        <field name="model">mrp.hora.hora.novedad</field>
+        <field name="arch" type="xml">
+            <form string="Novedad" create="false" edit="false" delete="false">
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="tipo"/>
+                            <field name="fecha"/>
+                            <field name="usuario_id"/>
+                            <field name="hoja_id"/>
+                        </group>
+                        <group>
+                            <field name="production_id"/>
+                            <field name="workorder_origen_id"/>
+                            <field name="workorder_nuevo_id"/>
+                        </group>
+                        <group string="Máquinas">
+                            <field name="workcenter_origen_id"/>
+                            <field name="workcenter_nuevo_id"/>
+                        </group>
+                        <group string="Cantidades">
+                            <field name="buenas_anteriores"/>
+                            <field name="cantidad_llevada"/>
+                            <field name="pendiente"/>
+                        </group>
+                    </group>
+                    <group string="Líneas vacías borradas" invisible="not lineas_borradas">
+                        <field name="lineas_borradas"/>
+                        <field name="detalle_borradas" nolabel="1" colspan="2"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_novedad_search" model="ir.ui.view">
+        <field name="name">mrp.hora.hora.novedad.search</field>
+        <field name="model">mrp.hora.hora.novedad</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="production_id"/>
+                <field name="hoja_id"/>
+                <field name="workcenter_origen_id"/>
+                <field name="workcenter_nuevo_id"/>
+                <filter name="caso_a" string="A · Antes de iniciar" domain="[('tipo', '=', 'a')]"/>
+                <filter name="caso_b" string="B · Reemplazada" domain="[('tipo', '=', 'b')]"/>
+                <filter name="caso_c" string="C · Continuación" domain="[('tipo', '=', 'c')]"/>
+                <separator/>
+                <filter name="fecha" string="Fecha" date="fecha"/>
+                <group>
+                    <filter name="g_tipo" string="Caso" context="{'group_by': 'tipo'}"/>
+                    <filter name="g_origen" string="Máquina anterior" context="{'group_by': 'workcenter_origen_id'}"/>
+                    <filter name="g_nuevo" string="Máquina nueva" context="{'group_by': 'workcenter_nuevo_id'}"/>
+                    <filter name="g_fecha" string="Fecha" context="{'group_by': 'fecha:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_novedades" model="ir.actions.act_window">
+        <field name="name">Novedades de máquina</field>
+        <field name="res_model">mrp.hora.hora.novedad</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Sin cambios de máquina registrados</p>
+            <p>Aquí queda cada hoja que llegó con otro centro de trabajo que el de su operación.</p>
+        </field>
+    </record>
+</odoo>
