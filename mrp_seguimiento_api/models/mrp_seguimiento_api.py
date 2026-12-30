@@ -13,7 +13,7 @@ PATRON_FECHA = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 ZONA_DEFECTO = 'America/Bogota'
 
 CAMPOS = {'hoja_id', 'link_escaneo', 'motivo_anulacion', 'fecha',
-          'workorder_id', 'workcenter_id', 'termino_op', 'lineas'}
+          'workorder_id', 'workcenter_id', 'termino_op', 'confirmar_cambio_ct', 'lineas'}
 CAMPOS_ANULACION = {'hoja_id', 'link_escaneo', 'motivo_anulacion', 'fecha', 'workorder_id'}
 # Una hoja en estos estados ya no recibe datos.
 ESTADOS_HOJA_CERRADA = ('cargada', 'anulada')
@@ -36,12 +36,13 @@ ESTADOS_CAMBIO_CT = ('pending', 'waiting', 'ready')
 class ApiError(Exception):
     """Error que se devuelve a quien llama, con su código HTTP."""
 
-    def __init__(self, status, codigo, mensaje, linea=None):
+    def __init__(self, status, codigo, mensaje, linea=None, detalle=None):
         super().__init__(mensaje)
         self.status = status
         self.codigo = codigo
         self.mensaje = mensaje
         self.linea = linea
+        self.detalle = detalle
 
 
 class MrpSeguimientoApi(models.AbstractModel):
@@ -81,22 +82,21 @@ class MrpSeguimientoApi(models.AbstractModel):
         # Dos peticiones de la misma orden no se validan a la vez.
         self.env.cr.execute(
             "SELECT id FROM mrp_workorder WHERE id = %s FOR UPDATE", [orden.id])
+        avisos = []
         if orden.state in ('done', 'cancel'):
-            raise ApiError(422, 'ORDEN_CERRADA',
-                           "La orden de trabajo %s está terminada o cancelada." % orden.display_name)
+            orden = self._operacion_cerrada(orden, datos['workcenter_id'], avisos)
         descripcion = "HH:%s" % hoja.name
         Productividad = self.env['mrp.workcenter.productivity']
         if Productividad.search_count([('description', '=', descripcion)], limit=1):
             raise ApiError(409, 'HOJA_YA_CARGADA',
                            "Ya hay líneas de la hoja %s en Seguimiento de tiempo." % hoja.name)
 
-        avisos = []
         if hoja.workcenter_id.id != datos['workcenter_id']:
             avisos.append(self._aviso(
                 'CENTRO_DISTINTO_HOJA',
                 "La hoja %s se imprimió para %s; los datos se cargan en el centro "
                 "workcenter_id %s." % (hoja.name, hoja.workcenter_id.name, datos['workcenter_id'])))
-        self._ajustar_centro(orden, datos['workcenter_id'], avisos)
+        orden = self._ajustar_centro(orden, datos['workcenter_id'], avisos, datos, hoja)
         self._validar_lineas(orden, datos['lineas'])
         self._validar_cruces(orden, datos['lineas'], avisos)
         lineas = self._crear_lineas(orden, datos['lineas'], descripcion)
@@ -180,6 +180,7 @@ class MrpSeguimientoApi(models.AbstractModel):
             'workorder_id': self._entero(datos, 'workorder_id', minimo=1),
             'workcenter_id': self._entero(datos, 'workcenter_id', minimo=1),
             'termino_op': termino,
+            'confirmar_cambio_ct': self._booleano(datos, 'confirmar_cambio_ct'),
             'lineas': [self._validar_estructura_linea(l, n) for n, l in enumerate(lineas, 1)],
         }
 
@@ -232,6 +233,12 @@ class MrpSeguimientoApi(models.AbstractModel):
                            "%s debe ser un número entero de %s o más." % (campo, minimo), linea)
         return valor
 
+    def _booleano(self, datos, campo):
+        valor = datos.get(campo, False)
+        if not isinstance(valor, bool):
+            raise ApiError(400, 'CAMPO_INVALIDO', "%s debe ser true o false." % campo)
+        return valor
+
     def _link(self, datos):
         link = datos.get('link_escaneo')
         if not isinstance(link, str) or not link.startswith('https://') or len(link) > 2000 \
@@ -274,18 +281,39 @@ class MrpSeguimientoApi(models.AbstractModel):
                            linea)
         return registro.sudo(False)
 
-    def _ajustar_centro(self, orden, workcenter_id, avisos):
+    def _ajustar_centro(self, orden, workcenter_id, avisos, datos=None, hoja=None):
+        """Devuelve la operación donde se carga la hoja.
+
+        Sin cambio de máquina, la misma. Operación sin empezar: le cambia
+        el centro (caso A). Operación ya empezada: la API sola no puede;
+        el módulo mrp_hora_hora_novedades, si está instalado, extiende
+        _resolver_centro_iniciado para los casos B y C.
+        """
         if not workcenter_id or workcenter_id == orden.workcenter_id.id:
-            return
+            return orden
         centro = self._buscar('mrp.workcenter', workcenter_id, "el centro de trabajo")
         if orden.state not in ESTADOS_CAMBIO_CT:
-            raise ApiError(409, 'CENTRO_NO_MODIFICABLE',
-                           "La orden está en %s en %s: Odoo ya no permite cambiarla a %s." % (
-                               self._estado(orden), orden.workcenter_id.name, centro.name))
-        anterior = orden.workcenter_id.name
+            return self._resolver_centro_iniciado(orden, centro, avisos, datos or {}, hoja)
+        anterior = orden.workcenter_id
         orden.write({'workcenter_id': centro.id})
         avisos.append(self._aviso(
-            'CENTRO_CAMBIADO', "El centro de trabajo pasó de %s a %s." % (anterior, centro.name)))
+            'CENTRO_CAMBIADO', "El centro de trabajo pasó de %s a %s." % (anterior.name, centro.name)))
+        self._centro_cambiado(orden, anterior, hoja, avisos)
+        return orden
+
+    def _operacion_cerrada(self, orden, workcenter_id, avisos):
+        """Operación terminada o cancelada: se rechaza. mrp_hora_hora_novedades
+        la cambia por su continuación abierta en esa máquina, si existe."""
+        raise ApiError(422, 'ORDEN_CERRADA',
+                       "La orden de trabajo %s está terminada o cancelada." % orden.display_name)
+
+    def _resolver_centro_iniciado(self, orden, centro, avisos, datos, hoja):
+        raise ApiError(409, 'CENTRO_NO_MODIFICABLE',
+                       "La orden está en %s en %s: Odoo ya no permite cambiarla a %s." % (
+                           self._estado(orden), orden.workcenter_id.name, centro.name))
+
+    def _centro_cambiado(self, orden, anterior, hoja, avisos):
+        """Gancho: caso A hecho. mrp_hora_hora_novedades lo registra."""
 
     def _validar_lineas(self, orden, lineas):
         tipo_ct = orden.workcenter_id.tipo_centro_trabajo
@@ -406,13 +434,15 @@ class MrpSeguimientoApi(models.AbstractModel):
         """Marcar como hecha, solo la operación: nunca cierra la OF. Si
         Odoo no deja, el tiempo ya cargado se conserva y sale un aviso."""
         buenas = sum(orden.time_ids.mapped('x_studio_cantidad'))
+        # Una continuación en otra máquina solo debe lo que no se hizo en la
+        # anterior (Cantidad llevada).
+        meta = orden.qty_production - orden.qty_reported_from_previous_wo
         con_faltante = self.env['ir.config_parameter'].sudo().get_param(
             'mrp_seguimiento_api.terminar_con_faltante') == '1'
-        if buenas < orden.qty_production and not con_faltante:
+        if buenas < meta and not con_faltante:
             avisos.append(self._aviso(
                 'OPERACION_NO_TERMINADA',
-                "Faltan piezas: %g buenas de %g. Revisar con el supervisor." % (
-                    buenas, orden.qty_production)))
+                "Faltan piezas: %g buenas de %g. Revisar con el supervisor." % (buenas, meta)))
             return False
         try:
             with self.env.cr.savepoint():
@@ -421,6 +451,9 @@ class MrpSeguimientoApi(models.AbstractModel):
             avisos.append(self._aviso(
                 'OPERACION_NO_TERMINADA', "Odoo no dejó marcarla como hecha: %s" % error))
             return False
+        if orden.state == 'done' and orden.qty_reported_from_previous_wo:
+            # Odoo la cierra con la cantidad de la orden: se deja lo que hizo.
+            orden.with_context(bypass_duration_calculation=True).write({'qty_produced': buenas})
         return orden.state == 'done'
 
     # --- respuesta ------------------------------------------------------------

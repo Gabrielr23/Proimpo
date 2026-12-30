@@ -35,7 +35,8 @@ class SeguimientoTiempoApi(http.Controller):
                          len(respuesta['lineas']))
             return request.make_json_response(respuesta, status=201)
         except ApiError as error:
-            return self._error(error.status, error.codigo, error.mensaje, error.linea)
+            return self._error(error.status, error.codigo, error.mensaje, error.linea,
+                               error.detalle)
         except UserError as error:
             # Reglas propias de Odoo (permisos, compañía, centro de trabajo...).
             return self._error(422, 'ODOO_RECHAZA', str(error))
@@ -47,10 +48,12 @@ class SeguimientoTiempoApi(http.Controller):
             return self._error(500, 'ERROR_INTERNO',
                                "Error inesperado. No se guardó nada. Revisar el log de Odoo.")
 
-    def _error(self, status, codigo, mensaje, linea=None):
+    def _error(self, status, codigo, mensaje, linea=None, detalle=None):
         error = {'codigo': codigo, 'mensaje': mensaje}
         if linea:
             error['linea'] = linea
+        if detalle:
+            error['detalle'] = detalle
         return request.make_json_response({'ok': False, 'error': error}, status=status)
 
     def _autenticar(self):

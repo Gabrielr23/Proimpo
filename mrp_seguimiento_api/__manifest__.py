@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': "API de Seguimiento de tiempo",
-    'version': '18.0.1.1.0',
+    'version': '18.0.1.2.0',
     'category': 'Manufacturing',
     'summary': "Recibe por POST buenas, averías tipificadas y paradas, y las "
                "carga en el Seguimiento de tiempo de la orden de trabajo",
